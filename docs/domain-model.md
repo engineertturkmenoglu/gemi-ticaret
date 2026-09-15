@@ -106,6 +106,13 @@ Strategies: BulkWeightReconciliation ✔P4 · UnitCountReconciliation ✔P4 ·
 `DataConfidence` (all KPIs): confirmed · surveyor · imported · ai_extracted · calculated ·
 estimated · missing · disputed.
 
+## 3b. Fleet (Phase 3.1)
+
+✅ `TransportAsset` (kind truck/trailer/rail wagon/barge/container → `TransportMode`; carrier = counterparty of
+type carrier or own fleet; normalized `identifier` + display form; ISO 6346 check for containers; capacity
+and tare in kg), ✅ `Driver` (no login; carrier; name/phone/licence as personal data; national ID only as
+HMAC fingerprint + last 4; anonymizable).
+
 ## 4. Port operation (Phase 2)
 
 ✅ `SofEventType` (global system vocabulary with `SofCategory`, optional `SofMilestone` reserved to system

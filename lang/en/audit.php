@@ -34,6 +34,8 @@ return [
         'contract' => 'Contract',
         'sof_event' => 'SOF event',
         'sof_event_type' => 'SOF event type',
+        'transport_asset' => 'Transport asset',
+        'driver' => 'Driver',
         'role' => 'Role',
         'audit_log' => 'Audit entry',
     ],

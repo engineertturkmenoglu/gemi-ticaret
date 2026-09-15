@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'title' => 'Logistics',
+    'tabs' => [
+        'assets' => 'Assets',
+        'drivers' => 'Drivers',
+    ],
+    'assets' => [
+        'title' => 'Transport assets',
+        'subtitle' => 'Trucks, trailers, wagons, barges and containers of your carriers and own fleet.',
+        'new' => 'New asset',
+        'edit' => 'Edit asset',
+        'empty' => 'No assets match your filters.',
+        'search' => 'Search plate or number',
+        'all_kinds' => 'All kinds',
+        'all_carriers' => 'All carriers',
+        'own_fleet' => 'Own fleet',
+    ],
+    'drivers' => [
+        'title' => 'Drivers',
+        'subtitle' => 'Drivers never need an account. Personal data is kept to the minimum and can be erased.',
+        'new' => 'New driver',
+        'edit' => 'Edit driver',
+        'empty' => 'No drivers match your filters.',
+        'search' => 'Search name or last 4 ID digits',
+        'anonymize' => 'Erase personal data',
+        'anonymize_confirm' => 'Permanently erase this driver\'s personal data? Trips keep pointing to an anonymous driver.',
+        'anonymized_name' => 'Erased driver',
+        'national_id_hint' => 'Stored only as a keyed fingerprint plus the last 4 digits, to recognise the same driver. Leave empty to keep the stored value.',
+        'id_ending' => 'ID …:digits',
+    ],
+    'fields' => [
+        'kind' => 'Kind',
+        'identifier' => 'Plate / number',
+        'carrier' => 'Carrier',
+        'capacity' => 'Capacity',
+        'tare' => 'Tare weight',
+        'unit' => 'Unit',
+        'notes' => 'Notes',
+        'full_name' => 'Full name',
+        'phone' => 'Phone',
+        'license_number' => 'Driving licence number',
+        'national_id' => 'National ID number',
+    ],
+    'asset_kinds' => [
+        'truck' => 'Truck',
+        'trailer' => 'Trailer',
+        'rail_wagon' => 'Rail wagon',
+        'barge' => 'Barge',
+        'container' => 'Container',
+    ],
+    'errors' => [
+        'identifier_invalid' => 'Enter a valid plate or number.',
+        'container_number' => 'Not a valid ISO 6346 container number (check digit).',
+        'not_a_carrier' => 'This counterparty is not registered as a carrier.',
+        'mass_positive' => 'Enter a positive weight.',
+        'tare_exceeds_capacity' => 'Tare weight must be below capacity.',
+        'identifier_exists' => 'An asset of this kind with this plate or number already exists.',
+        'driver_anonymized' => 'This driver has been anonymized and cannot be edited.',
+        'national_id' => 'Enter 5 to 20 digits.',
+        'driver_exists' => 'A driver with this national ID already exists.',
+    ],
+    'flash' => [
+        'asset_saved' => 'Asset saved.',
+        'driver_saved' => 'Driver saved.',
+        'driver_anonymized' => 'Driver personal data erased.',
+    ],
+];

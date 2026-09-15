@@ -23,6 +23,7 @@ return [
         'dashboard' => 'Kontrol paneli',
         'operations' => 'Operasyonlar',
         'contracts' => 'Sözleşmeler',
+        'logistics' => 'Lojistik',
         'counterparties' => 'Karşı taraflar',
         'commodities' => 'Yük tanımları',
         'vessels' => 'Gemiler',

@@ -8,6 +8,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documents\DocumentController;
 use App\Http\Controllers\Invitations\InvitationAcceptanceController;
 use App\Http\Controllers\Localization\GuestLocaleController;
+use App\Http\Controllers\Logistics\DriverController;
+use App\Http\Controllers\Logistics\TransportAssetController;
 use App\Http\Controllers\MasterData\CommodityController;
 use App\Http\Controllers\MasterData\CounterpartyContactController;
 use App\Http\Controllers\MasterData\CounterpartyController;
@@ -67,6 +69,11 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('counterparties/{counterparty}/restore', [CounterpartyController::class, 'restore'])->name('counterparties.restore');
         Route::post('counterparties/{counterparty}/contacts', [CounterpartyContactController::class, 'store'])->name('counterparties.contacts.store');
         Route::put('counterparties/{counterparty}/contacts/{contact}', [CounterpartyContactController::class, 'update'])->name('counterparties.contacts.update');
+        Route::prefix('logistics')->name('logistics.')->group(function (): void {
+            Route::resource('assets', TransportAssetController::class)->except(['show', 'destroy']);
+            Route::resource('drivers', DriverController::class)->except(['show', 'destroy']);
+            Route::post('drivers/{driver}/anonymize', [DriverController::class, 'anonymize'])->name('drivers.anonymize');
+        });
         Route::resource('ports', PortController::class)->except('destroy');
         Route::resource('commodities', CommodityController::class)->except('destroy');
         Route::post('commodities/{commodity}/tolerance-profiles', [ToleranceProfileController::class, 'store'])->name('tolerance-profiles.store');

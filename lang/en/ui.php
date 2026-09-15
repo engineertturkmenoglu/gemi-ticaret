@@ -23,6 +23,7 @@ return [
         'dashboard' => 'Dashboard',
         'operations' => 'Operations',
         'contracts' => 'Contracts',
+        'logistics' => 'Logistics',
         'counterparties' => 'Counterparties',
         'commodities' => 'Commodities',
         'vessels' => 'Vessels',

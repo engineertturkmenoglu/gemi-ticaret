@@ -390,3 +390,16 @@ plausibility-checked). It is **not** tagged into `reconciliation.strategies`, an
 throws `ReconciliationNotAvailable`, so liquid cargo is never presented as reconciled. ASTM D1250
 table lookups, BS&W, vessel experience factor and volume-to-mass conversion are left for the real
 implementation; they map to Phase 3 `MeasurementEvent` points without schema change.
+
+## ADR-031 — Fleet identity and driver data minimisation
+
+**Decision.**
+- Asset identifiers are matched on a normalized key (ASCII, upper case, alphanumerics only) so a
+  weighbridge ticket "31-abc-123", a spreadsheet "31 ABC 123" and a clerk's "31ABC123" resolve to the
+  same truck; uniqueness is per company and asset kind. Containers must pass the ISO 6346 check digit.
+- Drivers are records, never users. National ID numbers are not stored: an HMAC-SHA256 fingerprint
+  (keyed with `APP_KEY`) detects duplicates and the last four digits help people recognise the
+  driver. Name, phone, licence, fingerprint and last four are `PERSONAL_DATA` (audited without
+  values) and are wiped by anonymization; the anonymous driver record remains so trips and
+  measurements keep their evidence chain. Rotating `APP_KEY` invalidates duplicate detection for
+  existing fingerprints (acceptable; noted for key-rotation runbooks).

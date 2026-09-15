@@ -34,6 +34,8 @@ return [
         'contract' => 'Sözleşme',
         'sof_event' => 'SOF olayı',
         'sof_event_type' => 'SOF olay tipi',
+        'transport_asset' => 'Taşıma aracı',
+        'driver' => 'Sürücü',
         'role' => 'Rol',
         'audit_log' => 'Denetim kaydı',
     ],

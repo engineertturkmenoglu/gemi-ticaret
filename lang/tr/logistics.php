@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'title' => 'Lojistik',
+    'tabs' => [
+        'assets' => 'Araçlar',
+        'drivers' => 'Sürücüler',
+    ],
+    'assets' => [
+        'title' => 'Taşıma araçları',
+        'subtitle' => 'Taşıyıcılarınızın ve kendi filonuzun kamyon, dorse, vagon, mavna ve konteynerleri.',
+        'new' => 'Yeni araç',
+        'edit' => 'Aracı düzenle',
+        'empty' => 'Filtrelerinize uyan araç yok.',
+        'search' => 'Plaka veya numara ara',
+        'all_kinds' => 'Tüm türler',
+        'all_carriers' => 'Tüm taşıyıcılar',
+        'own_fleet' => 'Kendi filomuz',
+    ],
+    'drivers' => [
+        'title' => 'Sürücüler',
+        'subtitle' => 'Sürücülerin hesap açması gerekmez. Kişisel veriler en az düzeyde tutulur ve silinebilir.',
+        'new' => 'Yeni sürücü',
+        'edit' => 'Sürücüyü düzenle',
+        'empty' => 'Filtrelerinize uyan sürücü yok.',
+        'search' => 'Ad veya kimlik son 4 hane ara',
+        'anonymize' => 'Kişisel verileri sil',
+        'anonymize_confirm' => 'Bu sürücünün kişisel verileri kalıcı olarak silinsin mi? Seferler anonim bir sürücüyü göstermeye devam eder.',
+        'anonymized_name' => 'Silinmiş sürücü',
+        'national_id_hint' => 'Aynı sürücüyü tanımak için yalnızca anahtarlı parmak izi ve son 4 hane saklanır. Kayıtlı değeri korumak için boş bırakın.',
+        'id_ending' => 'Kimlik …:digits',
+    ],
+    'fields' => [
+        'kind' => 'Tür',
+        'identifier' => 'Plaka / numara',
+        'carrier' => 'Taşıyıcı',
+        'capacity' => 'Kapasite',
+        'tare' => 'Dara ağırlığı',
+        'unit' => 'Birim',
+        'notes' => 'Notlar',
+        'full_name' => 'Ad soyad',
+        'phone' => 'Telefon',
+        'license_number' => 'Ehliyet numarası',
+        'national_id' => 'T.C. kimlik / pasaport no',
+    ],
+    'asset_kinds' => [
+        'truck' => 'Kamyon',
+        'trailer' => 'Dorse',
+        'rail_wagon' => 'Vagon',
+        'barge' => 'Mavna',
+        'container' => 'Konteyner',
+    ],
+    'errors' => [
+        'identifier_invalid' => 'Geçerli bir plaka veya numara girin.',
+        'container_number' => 'Geçerli bir ISO 6346 konteyner numarası değil (kontrol hanesi).',
+        'not_a_carrier' => 'Bu karşı taraf taşıyıcı olarak kayıtlı değil.',
+        'mass_positive' => 'Pozitif bir ağırlık girin.',
+        'tare_exceeds_capacity' => 'Dara ağırlığı kapasiteden küçük olmalıdır.',
+        'identifier_exists' => 'Bu tür ve plaka/numarayla bir araç zaten var.',
+        'driver_anonymized' => 'Bu sürücü anonimleştirildi ve düzenlenemez.',
+        'national_id' => '5 ile 20 arasında rakam girin.',
+        'driver_exists' => 'Bu kimlik numarasına sahip bir sürücü zaten var.',
+    ],
+    'flash' => [
+        'asset_saved' => 'Araç kaydedildi.',
+        'driver_saved' => 'Sürücü kaydedildi.',
+        'driver_anonymized' => 'Sürücünün kişisel verileri silindi.',
+    ],
+];

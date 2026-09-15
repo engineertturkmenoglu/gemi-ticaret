@@ -31,6 +31,13 @@ enum AuditEvent: string
 
     case ProfileUpdated = 'user.profile_updated';
 
+    case MemberInvited = 'member.invited';
+    case InvitationRevoked = 'member.invitation_revoked';
+    case InvitationAccepted = 'member.invitation_accepted';
+    case MemberRolesChanged = 'member.roles_changed';
+    case MemberSuspended = 'member.suspended';
+    case MemberReactivated = 'member.reactivated';
+
     public function label(): string
     {
         // Translation keys cannot contain dots (they would be read as nesting).

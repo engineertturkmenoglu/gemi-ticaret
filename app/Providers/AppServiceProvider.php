@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Listeners\RecordAuthenticationEvents;
 use App\Models\AuditLog;
 use App\Models\Company;
+use App\Models\CompanyInvitation;
 use App\Models\CompanyMembership;
 use App\Models\Role;
 use App\Models\User;
@@ -37,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class,
             'company' => Company::class,
             'company_membership' => CompanyMembership::class,
+            'company_invitation' => CompanyInvitation::class,
             'role' => Role::class,
             'audit_log' => AuditLog::class,
         ]);

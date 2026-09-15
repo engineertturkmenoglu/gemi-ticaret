@@ -102,6 +102,17 @@ enum Permission: string
     }
 
     /**
+     * Holding all of these means someone can still administer the company. At least one active
+     * member must always hold them (MembershipAuthority::assertAdministrationRetained).
+     *
+     * @return list<self>
+     */
+    public static function administration(): array
+    {
+        return [self::UsersManage, self::RolesManage, self::CompanySettingsManage];
+    }
+
+    /**
      * @return list<self>
      */
     public static function except(self ...$excluded): array

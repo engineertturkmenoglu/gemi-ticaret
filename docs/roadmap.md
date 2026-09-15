@@ -20,13 +20,15 @@ clean `migrate:fresh --seed` and full rollback, audit chain verification, headle
 at 375–1440 px.
 
 ## Phase 1 — Core operation
-Companies (settings, branding) · user invitations + membership management (last-owner
-protection) · counterparties (no forced logins) · ports (UN/LOCODE, IANA tz) · vessels
-(`VesselDataProviderInterface` + null provider) · **commodity-agnostic Cargo** (`CargoType`,
-`PrimaryMeasure`, `ToleranceProfile`) · operations (explicit status machine) · contracts
-(structured terms vs original document, time-bar days, price formula field) · documents (private
-disk, authorized download, SHA-256). Commit reconciliation interfaces/enums/`ReconciliationResult`,
-`MeasurementEvent`, `TransportLeg` schema. KVKK/GDPR data-subject groundwork for personal data.
+
+| # | Slice | Status |
+|---|---|---|
+| 1.1 | Members: email invitations (signed token, new & existing accounts), member list/search, role assignment with anti-escalation, suspend/reactivate, "administration always retained" invariant | ✅ |
+| 1.2 | Counterparties (multi-type, contacts, no forced logins), tenant-safe search/autocomplete endpoint, KVKK/GDPR personal-data groundwork | ⏳ |
+| 1.3 | Ports (UN/LOCODE, IANA timezone, global reference + tenant-defined) and vessels (IMO validation, `VesselDataProviderInterface` + null provider) | ⏳ |
+| 1.4 | Commodity-agnostic cargo: `CargoType`, `PrimaryMeasure`, `ToleranceProfile`; reconciliation interfaces, `MeasurementEvent`/`TransportLeg` enums and `ReconciliationResult` committed | ⏳ |
+| 1.5 | Operations: vessel call for a cargo between ports, BL quantity, explicit status machine with audited transitions, exception-first list | ⏳ |
+| 1.6 | Contracts (structured terms, laycan, time-bar days, price formula field) and documents (private disk, SHA-256, authorized download, cross-tenant download tests) | ⏳ |
 
 ## Phase 2 — Port operation
 SOF event timeline (system + custom event types, visual timeline, port timezone), discharge

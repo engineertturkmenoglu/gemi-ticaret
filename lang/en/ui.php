@@ -23,6 +23,7 @@ return [
         'dashboard' => 'Dashboard',
         'settings' => 'Settings',
         'company' => 'Company settings',
+        'members' => 'Members',
         'roles' => 'Roles & permissions',
         'audit' => 'Audit log',
         'profile' => 'Profile & security',

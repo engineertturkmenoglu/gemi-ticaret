@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $user_id
  * @property MembershipStatus $status
  * @property CarbonImmutable $joined_at
+ * @property-read User $user
  */
 #[Fillable(['user_id', 'status', 'joined_at'])]
 class CompanyMembership extends Model

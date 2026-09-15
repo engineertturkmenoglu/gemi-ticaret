@@ -23,6 +23,7 @@ return [
         'dashboard' => 'Kontrol paneli',
         'settings' => 'Ayarlar',
         'company' => 'Şirket ayarları',
+        'members' => 'Üyeler',
         'roles' => 'Roller ve yetkiler',
         'audit' => 'Denetim kaydı',
         'profile' => 'Profil ve güvenlik',

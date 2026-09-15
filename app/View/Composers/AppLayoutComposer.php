@@ -32,6 +32,7 @@ final readonly class AppLayoutComposer
             'textDirection' => $this->locales->direction(app()->getLocale()),
             'settingsNav' => $user instanceof User && $this->tenant->hasCompany() ? [
                 ['route' => 'settings.company.edit', 'label' => __('ui.nav.company'), 'active' => $this->request->routeIs('settings.company.*'), 'visible' => $user->can(Permission::CompanySettingsManage->value)],
+                ['route' => 'settings.members.index', 'label' => __('ui.nav.members'), 'active' => $this->request->routeIs('settings.members.*', 'settings.invitations.*'), 'visible' => $user->can(Permission::UsersView->value)],
                 ['route' => 'settings.roles.index', 'label' => __('ui.nav.roles'), 'active' => $this->request->routeIs('settings.roles.*'), 'visible' => $user->can(Permission::RolesView->value)],
                 ['route' => 'settings.audit.index', 'label' => __('ui.nav.audit'), 'active' => $this->request->routeIs('settings.audit.*'), 'visible' => $user->can(Permission::AuditView->value)],
             ] : [],

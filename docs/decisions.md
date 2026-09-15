@@ -210,3 +210,21 @@ companies are deactivated, never hard-deleted, while audit rows reference them.
   the generic model diff is suppressed for that save (`withoutGenericAudit`).
 - The schema guard test rejects FLOAT/DOUBLE/REAL and `timestamp` columns and requires tenant
   tables to have an index starting with `company_id`.
+
+## ADR-021 — Membership rules are permission-based; invitations carry a hashed secret
+
+**Decision.**
+- **Administration retained:** after any role or status change, at least one *active* member must
+  hold every administration permission (`users.manage`, `roles.manage`,
+  `company.settings.manage`). Checked in SQL inside the transaction; violations roll back. This
+  replaces a role-name "last owner" rule.
+- **No managing upwards:** an actor may manage (roles, suspension) only members whose permission set
+  is a subset of the actor's, and may only grant roles whose permissions they hold. Members cannot
+  suspend themselves. Suspension keeps roles so reactivation restores access.
+- **Invitations:** a 64-character random token is emailed; only its SHA-256 is stored. Links expire
+  (default 7 days, `INVITATION_TTL_HOURS`), are single-use (row lock on accept), are revoked when
+  re-inviting the same address, and must be accepted by an account with the invited email.
+  Accepting verifies that email. Public invitation routes are throttled and use a reviewed
+  system-mode lookup that requires both ULID and token.
+- The invitation email is a queued notification dispatched after commit, rendered in the company's
+  default language; the plain token exists only in that job payload and the email.

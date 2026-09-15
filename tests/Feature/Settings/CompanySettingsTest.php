@@ -14,6 +14,7 @@ use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -117,7 +118,7 @@ final class CompanySettingsTest extends TestCase
     #[Test]
     public function a_freshly_registered_owner_follows_the_company_language(): void
     {
-        \Illuminate\Support\Facades\Notification::fake();
+        Notification::fake();
         $this->post('/logout');
         $this->post('/register', [
             'company_name' => 'Beta Bulk', 'name' => 'Ece Demir', 'email' => 'ece@beta.test',

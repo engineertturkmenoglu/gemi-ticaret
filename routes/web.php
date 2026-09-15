@@ -21,6 +21,7 @@ use App\Http\Controllers\MasterData\CounterpartyLookupController;
 use App\Http\Controllers\MasterData\PortController;
 use App\Http\Controllers\MasterData\ToleranceProfileController;
 use App\Http\Controllers\MasterData\VesselController;
+use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Operations\OperationController;
 use App\Http\Controllers\Quantities\VesselFigureController;
 use App\Http\Controllers\Reconciliation\ReconciliationController;
@@ -81,6 +82,8 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('trips/{leg}/arrival', [TripController::class, 'storeArrival'])->middleware('throttle:240,1')->name('trips.arrival');
         Route::post('trips/{leg}/cancel', [TripController::class, 'cancel'])->name('trips.cancel');
         Route::post('measurements/{measurement}/supersede', [TripController::class, 'supersede'])->name('measurements.supersede');
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/read', [NotificationController::class, 'markAllRead'])->name('notifications.read');
         Route::get('cases', [CaseController::class, 'index'])->name('cases.index');
         Route::get('cases/create', [CaseController::class, 'create'])->name('cases.create');
         Route::post('cases', [CaseController::class, 'store'])->name('cases.store');

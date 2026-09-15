@@ -37,6 +37,22 @@ return [
         'dismissed' => 'Dismiss',
     ],
     'rules' => [
+        'claim_time_bar_approaching' => [
+            'title' => 'Claim time bar approaching',
+            'detail' => 'Claim :reference (:title) must be submitted by :time_bar — :days_count days left.',
+        ],
+        'claim_time_bar_missed' => [
+            'title' => 'Claim time bar missed',
+            'detail' => 'Claim :reference (:title) was not submitted by :time_bar (:days_count days ago).',
+        ],
+        'claim_time_bar_unknown' => [
+            'title' => 'Demurrage claim without time bar',
+            'detail' => 'Claim :reference (:title) has no time bar date: set it from the contract.',
+        ],
+        'claim_after_time_bar' => [
+            'title' => 'Claim received after its time bar',
+            'detail' => 'Claim :reference (:title) was received after the time bar of :time_bar and can be rejected.',
+        ],
         'leg_shortage' => [
             'title' => 'Trip shortage beyond tolerance',
             'detail' => ':vehicle (trip #:sequence) delivered :variance_kg kg (:variance_pct %) against the port weight; allowed :allowed_kg kg.',

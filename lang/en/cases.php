@@ -55,6 +55,16 @@ return [
         'charter_party' => 'Charter party',
         'invoice' => 'Demurrage invoice',
     ],
+    'time_bars_title' => 'Time bars',
+    'time_bars_help' => 'Receivable claims not yet submitted and claims against us, by deadline.',
+    'time_bar_passed' => 'passed :days days ago',
+    'time_bar_mail' => [
+        'subject_approaching' => 'Claim :reference: :days days to the time bar',
+        'subject_missed' => 'Claim :reference: time bar passed',
+        'line_approaching' => 'The claim :reference (:title) for :company must be submitted with its documents by :date — :days days left.',
+        'line_missed' => 'The time bar of claim :reference (:title) for :company was :date and the claim has not been submitted.',
+        'action' => 'Open the claim',
+    ],
     'kpi' => [
         'agreed' => 'Agreed',
         'paid' => 'Paid',

@@ -71,6 +71,8 @@
                         {{ __('anomalies.detected', ['first' => $time->format($anomaly->first_detected_at), 'last' => $time->format($anomaly->last_detected_at)]) }}
                         @if (isset($anomaly->context['vehicle']))
                             · <a class="text-brand-600 hover:underline" href="{{ route('operations.trips.index', [$anomaly->operation, 'q' => $anomaly->context['vehicle']]) }}">{{ __('anomalies.open_trip') }}</a>
+                        @elseif (isset($anomaly->context['case']))
+                            · <a class="text-brand-600 hover:underline" href="{{ route('cases.show', $anomaly->context['case']) }}">{{ $anomaly->context['reference'] ?? __('cases.title') }}</a>
                         @elseif ($anomaly->subject_type === 'operation')
                             · <a class="text-brand-600 hover:underline" href="{{ route('operations.reconciliation.show', $anomaly->operation) }}">{{ __('reconciliation.open') }}</a>
                         @endif

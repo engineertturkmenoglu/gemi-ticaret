@@ -15,6 +15,10 @@ enum AnomalyRule: string
     case OverCapacity = 'over_capacity';
     case Deadfreight = 'deadfreight';
     case ReconciliationOutsideTolerance = 'reconciliation_outside_tolerance';
+    case ClaimTimeBarApproaching = 'claim_time_bar_approaching';
+    case ClaimTimeBarMissed = 'claim_time_bar_missed';
+    case ClaimTimeBarUnknown = 'claim_time_bar_unknown';
+    case ClaimAfterTimeBar = 'claim_after_time_bar';
 
     public function label(): string
     {

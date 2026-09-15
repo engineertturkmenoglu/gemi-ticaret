@@ -55,6 +55,16 @@ return [
         'charter_party' => 'Çarter parti',
         'invoice' => 'Demuraj faturası',
     ],
+    'time_bars_title' => 'Zaman aşımları',
+    'time_bars_help' => 'Henüz iletilmemiş alacak talepleri ve bize karşı talepler, son tarihe göre.',
+    'time_bar_passed' => ':days gün önce geçti',
+    'time_bar_mail' => [
+        'subject_approaching' => ':reference talebi: zaman aşımına :days gün',
+        'subject_missed' => ':reference talebi: zaman aşımı geçti',
+        'line_approaching' => ':company için :reference (:title) talebi belgeleriyle :date tarihine kadar iletilmelidir — :days gün kaldı.',
+        'line_missed' => ':company için :reference (:title) talebinin zaman aşımı :date idi ve talep iletilmedi.',
+        'action' => 'Talebi aç',
+    ],
     'kpi' => [
         'agreed' => 'Uzlaşılan',
         'paid' => 'Ödenen',

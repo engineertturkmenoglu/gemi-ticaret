@@ -97,6 +97,13 @@
 
                 <h1 class="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">{{ $title ?? '' }}</h1>
 
+                @if ($currentCompany)
+                    <a href="{{ route('notifications.index') }}" class="relative flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100" data-notifications-bell>
+                        <span class="sr-only">{{ __('notifications.title') }}</span>
+                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
+                        @if (($unreadNotifications ?? 0) > 0)<span class="absolute right-1 top-1 rounded-full bg-red-600 px-1.5 text-[10px] font-semibold text-white" data-unread-count>{{ $unreadNotifications }}</span>@endif
+                    </a>
+                @endif
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false">
                     <button type="button" class="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-slate-700 hover:bg-slate-100" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true">
                         <span class="sr-only">{{ __('ui.nav.account_menu') }}</span>

@@ -26,6 +26,22 @@
         </div>
     @endif
 
+    @if ($timeBars->isNotEmpty())
+        <x-card :title="__('cases.time_bars_title')" :description="__('cases.time_bars_help')">
+            <ul class="divide-y divide-slate-100 text-sm" data-time-bars>
+                @foreach ($timeBars as $tb)
+                    @php($days = (int) Carbon\CarbonImmutable::parse($today->toDateString(), 'UTC')->diffInDays($tb->time_bar_on, false))
+                    <li class="flex flex-wrap items-center justify-between gap-2 py-2" data-time-bar-days="{{ $days }}">
+                        <a class="font-medium text-brand-700 hover:underline" href="{{ route('cases.show', $tb) }}">{{ $tb->reference }} · {{ $tb->title }}</a>
+                        <span @class(['rounded-full px-2 py-0.5 text-xs font-semibold', 'bg-red-600 text-white' => $days <= 7, 'bg-amber-100 text-amber-900' => $days > 7 && $days <= 30, 'bg-slate-100 text-slate-700' => $days > 30])>
+                            {{ $tb->time_bar_on?->format('d.m.Y') }} · {{ $days < 0 ? __('cases.time_bar_passed', ['days' => abs($days)]) : __('cases.days_left', ['days' => $days]) }} · {{ $tb->direction->label() }}
+                        </span>
+                    </li>
+                @endforeach
+            </ul>
+        </x-card>
+    @endif
+
     <form method="GET" action="{{ route('cases.index') }}" class="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <x-select name="status" :label="__('cases.fields.status')" :options="['active' => __('cases.filter_active'), 'closed' => __('cases.filter_closed')] + collect(CaseStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()" :selected="$filters['status'] ?? null" :placeholder="__('anomalies.all')" />
         <x-select name="type" :label="__('cases.fields.type')" :options="CaseType::options()" :selected="$filters['type'] ?? null" :placeholder="__('anomalies.all')" />

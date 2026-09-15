@@ -10,6 +10,10 @@ use App\Domain\Anomaly\ValueObjects\DetectedAnomaly;
 use App\Domain\Cargo\Enums\ToleranceScope;
 use App\Domain\Cargo\Services\ToleranceCalculator;
 use App\Domain\Cargo\Services\ToleranceProfileResolver;
+use App\Domain\Cases\Enums\CaseStatus;
+use App\Domain\Cases\Enums\CaseType;
+use App\Domain\Cases\Enums\ClaimDirection;
+use App\Domain\Cases\Services\CaseCalendar;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Evidence\Enums\PhotoFlag;
@@ -24,6 +28,7 @@ use App\Domain\Reconciliation\Exceptions\ReconciliationNotAvailable;
 use App\Domain\Reconciliation\Exceptions\ReconciliationNotPossible;
 use App\Domain\Reconciliation\Services\ReconciliationEngine;
 use App\Domain\Reconciliation\Services\VesselFigureSelector;
+use App\Models\CaseFile;
 use App\Models\Contract;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
@@ -49,6 +54,7 @@ final readonly class AnomalyDetector
         private ToleranceCalculator $tolerances,
         private ReconciliationEngine $engine,
         private VesselFigureSelector $figures,
+        private CaseCalendar $calendar,
     ) {}
 
     /**
@@ -73,6 +79,7 @@ final readonly class AnomalyDetector
             ...$this->duplicateTickets($legs),
             ...$this->deadfreight($operation),
             ...$this->reconciliation($operation),
+            ...$this->timeBars($operation),
         ];
     }
 
@@ -326,5 +333,51 @@ final readonly class AnomalyDetector
                 'variance_pct' => $result->variancePct->toScale(2, RoundingMode::HalfUp)->toString(),
                 'stage' => $result->stage->value,
             ], $result->varianceAbs)];
+    }
+
+    /**
+     * Claim deadlines (SPEC §4): receivable claims not yet submitted as their time bar approaches or passes, demurrage
+     * receivables without a time bar, and counterparty claims received after theirs (which can be rejected).
+     *
+     * @return list<DetectedAnomaly>
+     */
+    private function timeBars(Operation $operation): array
+    {
+        $today = $this->calendar->today();
+        $found = [];
+
+        foreach (CaseFile::query()->where('operation_id', $operation->id)->whereNotIn('status', [CaseStatus::Recovered, CaseStatus::WrittenOff])->get() as $case) {
+            $context = ['case' => $case->ulid, 'reference' => $case->reference, 'title' => $case->title];
+            $open = in_array($case->status, [CaseStatus::Open, CaseStatus::EvidenceGathering], true);
+
+            if ($case->direction === ClaimDirection::Receivable && $open) {
+                if ($case->time_bar_on === null) {
+                    if ($case->type === CaseType::Demurrage) {
+                        $found[] = new DetectedAnomaly(Rule::ClaimTimeBarUnknown, 'case_file', $case->id, Severity::Medium, $context);
+                    }
+
+                    continue;
+                }
+
+                $days = (int) CarbonImmutable::parse($today->toDateString(), 'UTC')->diffInDays($case->time_bar_on, false);
+                $context += ['time_bar' => $case->time_bar_on->format('Y-m-d'), 'days_count' => abs($days)];
+                if ($days < 0) {
+                    $found[] = new DetectedAnomaly(Rule::ClaimTimeBarMissed, 'case_file', $case->id, Severity::Critical, $context);
+                } elseif ($days <= 30) {
+                    $found[] = new DetectedAnomaly(Rule::ClaimTimeBarApproaching, 'case_file', $case->id, match (true) {
+                        $days <= 7 => Severity::Critical,
+                        $days <= 14 => Severity::High,
+                        default => Severity::Medium,
+                    }, $context);
+                }
+            }
+
+            if ($case->direction === ClaimDirection::Payable && $case->time_bar_on !== null && $case->submitted_at !== null
+                && $case->submitted_at->setTimezone($operation->dischargePort->zone())->toDateString() > $case->time_bar_on->toDateString()) {
+                $found[] = new DetectedAnomaly(Rule::ClaimAfterTimeBar, 'case_file', $case->id, Severity::High, $context + ['time_bar' => $case->time_bar_on->format('Y-m-d')]);
+            }
+        }
+
+        return $found;
     }
 }

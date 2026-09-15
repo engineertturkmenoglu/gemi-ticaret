@@ -26,6 +26,9 @@ final readonly class AppLayoutComposer
         $view->with([
             'layoutUser' => $user,
             'currentCompany' => $this->tenant->company(),
+            'unreadNotifications' => $user instanceof User && $this->tenant->hasCompany()
+                ? $user->unreadNotifications()->where('company_id', $this->tenant->companyId())->count()
+                : 0,
             'switchableCompanies' => $user instanceof User
                 ? $user->accessibleCompanies()->orderBy('companies.name')->get(['companies.id', 'companies.ulid', 'companies.name'])
                 : collect(),

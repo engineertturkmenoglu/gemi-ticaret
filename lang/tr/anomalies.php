@@ -37,6 +37,22 @@ return [
         'dismissed' => 'Yok say',
     ],
     'rules' => [
+        'claim_time_bar_approaching' => [
+            'title' => 'Talep zaman aşımı yaklaşıyor',
+            'detail' => ':reference (:title) talebi :time_bar tarihine kadar iletilmeli — :days_count gün kaldı.',
+        ],
+        'claim_time_bar_missed' => [
+            'title' => 'Talep zaman aşımı kaçırıldı',
+            'detail' => ':reference (:title) talebi :time_bar tarihine kadar iletilmedi (:days_count gün önce).',
+        ],
+        'claim_time_bar_unknown' => [
+            'title' => 'Zaman aşımı tarihi olmayan demuraj talebi',
+            'detail' => ':reference (:title) talebinin zaman aşımı tarihi yok: sözleşmeden belirleyin.',
+        ],
+        'claim_after_time_bar' => [
+            'title' => 'Zaman aşımından sonra gelen talep',
+            'detail' => ':reference (:title) talebi :time_bar zaman aşımından sonra alındı ve reddedilebilir.',
+        ],
         'leg_shortage' => [
             'title' => 'Seferde tolerans dışı eksik',
             'detail' => ':vehicle (sefer #:sequence) liman tartımına göre :variance_kg kg (%:variance_pct) eksik teslim etti; izin verilen :allowed_kg kg.',

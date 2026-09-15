@@ -15,6 +15,7 @@ use App\Domain\Cases\Enums\CaseNoteKind;
 use App\Domain\Cases\Enums\CaseStatus;
 use App\Domain\Cases\Enums\CaseType;
 use App\Domain\Cases\Exceptions\InvalidCase;
+use App\Domain\Cases\Services\CaseCalendar;
 use App\Domain\Cases\Services\CaseDraftFactory;
 use App\Domain\Cases\Services\CaseRecoveryKpis;
 use App\Domain\Cases\Services\ClaimDocumentChecklist;
@@ -40,7 +41,7 @@ use Illuminate\Validation\Rule;
 
 final class CaseController extends Controller
 {
-    public function index(Request $request, CaseRecoveryKpis $kpis): View
+    public function index(Request $request, CaseRecoveryKpis $kpis, CaseCalendar $calendar): View
     {
         Gate::authorize('viewAny', CaseFile::class);
 
@@ -59,7 +60,11 @@ final class CaseController extends Controller
             ->with(['operation:id,ulid,reference', 'counterparty:id,name', 'owner:id,name'])
             ->latest('id')->paginate(30)->withQueryString();
 
-        return view('cases.index', ['cases' => $cases, 'filters' => $filters, 'kpis' => $kpis->summary()]);
+        $timeBars = CaseFile::query()->whereNotNull('time_bar_on')->whereNotIn('status', [CaseStatus::Recovered, CaseStatus::WrittenOff])
+            ->where(fn ($q) => $q->where('direction', 'payable')->orWhereIn('status', [CaseStatus::Open, CaseStatus::EvidenceGathering]))
+            ->with('operation:id,ulid,reference')->orderBy('time_bar_on')->limit(10)->get();
+
+        return view('cases.index', ['cases' => $cases, 'filters' => $filters, 'kpis' => $kpis->summary(), 'timeBars' => $timeBars, 'today' => $calendar->today()]);
     }
 
     public function create(Request $request, CaseDraftFactory $drafts): View

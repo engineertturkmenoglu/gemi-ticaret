@@ -31,7 +31,8 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 
 Run a queue worker (`php artisan queue:work redis`) and `php artisan queue:restart` after each deploy —
 trip imports and anomaly detection run as queued jobs. The scheduler (`php artisan schedule:work` or cron
-`schedule:run`) runs `cargoflow:detect-anomalies` hourly for time-based exceptions and the daily audit check.
+`schedule:run`) runs `cargoflow:detect-anomalies` hourly for time-based exceptions, `cargoflow:time-bar-alerts` daily (claim deadline
+notifications by mail and in-app) and the daily audit check. Mail must be configured for alerts to leave the system.
 
 Required secrets: `APP_KEY`, `AUDIT_HMAC_KEY` (+ `AUDIT_KEY_ID`). MySQL needs
 `log_bin_trust_function_creators=1` (or SUPER) for the audit immutability triggers.

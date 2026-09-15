@@ -199,6 +199,11 @@ calculation, SOF, NOR, charter party for charters, invoice for receivables). Sup
 `time_bar_at` = completion + days, required-documents checklist, status, alerts),
 ⏳ `Deadfreight` (contract min qty vs loaded qty × rate).
 
+✅ Time-bar alerts (5.4): anomaly rules claim_time_bar_approaching (receivable, not submitted, ≤30 days: ≤7 critical, ≤14 high,
+else medium), claim_time_bar_missed (critical), claim_time_bar_unknown (receivable demurrage without date),
+claim_after_time_bar (payable received late); `SendClaimTimeBarAlerts` + `ClaimTimeBarAlert` (one per case, threshold 30/14/7/3/1/0
+or −1 missed, time bar date); `ClaimTimeBarNotification` (mail + tenant-tagged database notification); notifications inbox.
+
 ## 7. Financial (Phase 6)
 
 ⏳ `Cost`, ⏳ `CarrierRate`, ⏳ `Invoice` (provisional | final, price formula, lines, original

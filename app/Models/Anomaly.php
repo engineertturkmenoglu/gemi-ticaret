@@ -97,6 +97,7 @@ class Anomaly extends Model
                 str_ends_with($key, '_qty') => app(QuantityFormatter::class)->format(Quantity::fromStorage((string) $value, Dimension::tryFrom((string) ($this->context['dimension'] ?? '')) ?? Dimension::Mass), scale: 3),
                 str_ends_with($key, '_kg') => LocaleDecimalFormatter::number(BigDecimal::of((string) $value), 0, $locale),
                 str_ends_with($key, '_pct') => LocaleDecimalFormatter::number(BigDecimal::of((string) $value), 2, $locale),
+                $key === 'time_bar' => CarbonImmutable::parse((string) $value)->format('d.m.Y'),
                 str_ends_with($key, '_hours') => LocaleDecimalFormatter::number(BigDecimal::of((string) $value), 1, $locale),
                 default => $value,
             };

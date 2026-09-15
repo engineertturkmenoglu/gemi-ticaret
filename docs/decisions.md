@@ -667,3 +667,17 @@ reconciliation; a repeated import doubles quantities.
   for charters, demurrage invoice); missing documents block submission unless a reason is given, which is recorded in the
   timeline and audit.
 - KPIs are grouped by direction and currency (detected, claimed, agreed, recovered/paid, written off).
+
+## ADR-045 — Time-bar alerts: exceptions for everyone, notifications for the responsible people
+
+**Decision.**
+- Deadlines are visible to everyone who sees the operation's exceptions: approaching (≤30 days; ≤14 high, ≤7 critical) and
+  missed time bars of receivable claims not yet submitted, receivable demurrage claims without a time bar, and payable claims
+  received after their time bar. Days are counted in the company's calendar.
+- Once a day `cargoflow:time-bar-alerts` notifies, per company, the case owner (if still an active member) or otherwise every
+  member who manages claims or cases. Each case alerts once per threshold (30, 14, 7, 3, 1, 0 days, missed) for a given time-bar
+  date — only the tightest threshold reached is sent, so a missed run does not flood inboxes, and moving the time bar re-arms
+  alerts.
+- Notifications go by mail and to an in-app inbox. Database notifications carry `company_id` (users belong to several
+  companies) and the inbox and bell only show the current company's.
+- Submitting (or closing) the claim stops alerts and resolves the exceptions.

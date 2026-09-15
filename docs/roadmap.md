@@ -90,7 +90,11 @@ missing-document checklist, alerts** · deadfreight.
 | 5.2 | Laytime calculations: loader from contract + SOF, stored calculation history (input hash, fingerprint), visible manual overrides (reason, user, old → new), laytime page with timeline, laytime remaining and demurrage exposure on the operation panel | ✅ |
 | 5.3 | Demurrage/despatch claims: claim from a calculation with evidence, claimed → agreed → settled amounts, time bar derived from contract days after completion, required-document checklist | ✅ |
 | 5.4 | Time-bar alerts: countdown, approaching/missed exceptions, scheduled notifications to case owners and claim managers | ✅ |
-| 5.5 | Deadfreight valuation from charter terms and end-to-end demo data (completed operation with a demurrage claim approaching its time bar) | ⏳ |
+| 5.5 | Deadfreight valuation from charter terms and end-to-end demo data (completed operation with a demurrage claim approaching its time bar) | ✅ |
+
+**Phase 5 complete.** Verified: 376 tests on MySQL (laytime scenarios worked by hand and checked with bc), Larastan level 8,
+Pint, clean `migrate:fresh --seed` (Aurora on demurrage, Ege Trader demurrage receivable ten days from its time bar),
+migration rollbacks, audit verification, headless Chrome checks of the laytime page, claims, time bars and exceptions.
 
 ## Phase 6 — Financial
 Costs · carrier rates · invoices + logistics invoice reconciliation (overbilling, approve/reject)

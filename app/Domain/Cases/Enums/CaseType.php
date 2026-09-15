@@ -14,6 +14,7 @@ enum CaseType: string
     case SurveyorError = 'surveyor_error';
     case InvoiceOverbilling = 'invoice_overbilling';
     case Demurrage = 'demurrage';
+    case Deadfreight = 'deadfreight';
     case Other = 'other';
 
     public function label(): string

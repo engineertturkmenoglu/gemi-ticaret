@@ -33,7 +33,7 @@
         <x-card :title="__('contracts.sections.price')">
             <div class="grid gap-4 md:grid-cols-4">
                 <x-select name="price_basis" :label="__('contracts.fields.price_basis')" :options="$priceBases" :selected="$contract?->price_basis?->value" :placeholder="__('ui.none')" />
-                <x-input name="unit_price" inputmode="decimal" :label="__('contracts.fields.unit_price')" :value="$dec($contract?->unit_price)" optional />
+                <x-input name="unit_price" inputmode="decimal" :label="__('contracts.fields.unit_price')" :value="$dec($contract?->unit_price)" :hint="__('contracts.hints.unit_price')" optional />
                 <x-select name="price_currency" :label="__('contracts.fields.price_currency')" :options="$currencies" :selected="$contract?->price_currency ?? 'USD'" />
                 <x-select name="price_unit" :label="__('contracts.fields.price_unit')" :options="$units" :selected="$contract?->price_unit ?? 't'" />
             </div>

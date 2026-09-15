@@ -681,3 +681,14 @@ reconciliation; a repeated import doubles quantities.
 - Notifications go by mail and to an in-app inbox. Database notifications carry `company_id` (users belong to several
   companies) and the inbox and bell only show the current company's.
 - Submitting (or closing) the claim stops alerts and resolves the exceptions.
+
+## ADR-046 — Deadfreight valuation and the Phase 5 demo
+
+**Decision.**
+- Deadfreight needs no new rate field: a charter party's fixed unit price is its freight rate (the contract form says so).
+  A case drafted from a deadfreight exception is valued at the shortfall × that contract's price; the type and direction
+  follow the contract (charter/COA → deadfreight payable to owners; purchase → short-load receivable from the supplier;
+  sales → payable to the buyer). Formula prices leave the amount empty.
+- Demo data completes the laytime story: MV Aurora's provisional charter laytime (on demurrage), and MV Ege Trader —
+  completed 80 local days before seeding under a sales contract with laytime terms, a saved final calculation and a
+  demurrage receivable in evidence gathering with SOF/NOR/invoice missing and its time bar ten days away.

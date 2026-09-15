@@ -123,6 +123,7 @@ return [
         'cargo_damage' => 'Cargo damage',
         'surveyor_error' => 'Surveyor error',
         'invoice_overbilling' => 'Invoice overbilling',
+        'deadfreight' => 'Deadfreight',
         'demurrage' => 'Demurrage',
         'other' => 'Other',
     ],

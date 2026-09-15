@@ -60,6 +60,7 @@ return [
         'operation' => 'Operation',
     ],
     'hints' => [
+        'unit_price' => 'For a charter party this is the freight rate; it values deadfreight.',
         'laytime_allowed_hours' => 'Fixed allowance. Leave empty to use cargo quantity ÷ discharge rate per day.',
         'price_formula' => 'E.g. "API2 monthly average of BL month + USD 2.50/t". Recorded as written; final pricing is applied at invoicing.',
         'claim_time_bar_days' => 'Days after completion within which a demurrage claim with documents must be submitted. Required with a demurrage rate.',

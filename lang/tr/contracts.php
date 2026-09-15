@@ -60,6 +60,7 @@ return [
         'operation' => 'Operasyon',
     ],
     'hints' => [
+        'unit_price' => 'Çarter partide bu navlun oranıdır; deadfreight bununla değerlenir.',
         'laytime_allowed_hours' => 'Sabit süre. Boş bırakılırsa yük miktarı ÷ günlük tahliye hızı kullanılır.',
         'price_formula' => 'Ör. "Konşimento ayı API2 aylık ortalaması + 2,50 USD/t". Yazıldığı gibi kaydedilir; nihai fiyat faturalamada uygulanır.',
         'claim_time_bar_days' => 'Tamamlanmadan sonra belgeli demuraj talebinin sunulması gereken gün sayısı. Demuraj ücreti varsa zorunludur.',

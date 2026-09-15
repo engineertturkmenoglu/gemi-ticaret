@@ -10,8 +10,11 @@ use App\Domain\Cases\DTOs\CaseDraft;
 use App\Domain\Cases\Enums\CaseType;
 use App\Domain\Cases\Enums\ClaimDirection;
 use App\Domain\Contract\Enums\ContractType;
+use App\Domain\Contract\Enums\PriceBasis;
 use App\Domain\Document\Enums\DocumentType;
+use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Measurement\ValueObjects\Quantity;
+use App\Domain\Money\ValueObjects\Money;
 use App\Domain\Reconciliation\Services\ContractPriceResolver;
 use App\Models\Anomaly;
 use App\Models\Contract;
@@ -22,6 +25,7 @@ use App\Models\PhotoEvidence;
 use App\Models\ReconciliationRun;
 use App\Models\TransportLeg;
 use App\Support\Tenancy\TenantContext;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -73,17 +77,37 @@ final readonly class CaseDraftFactory
         $quantity = $anomaly->quantity();
         $atStake = $quantity !== null && $quantity->base->isNegative() ? Quantity::fromStorage((string) $quantity->base->negated(), $quantity->dimension) : $quantity;
         [$amount, $currency] = $this->valuation($operation, $anomaly->rule === AnomalyRule::LegGain ? null : $atStake);
+        $type = CaseType::suggestedFor($anomaly->rule);
+        $direction = ClaimDirection::Receivable;
+
+        // Loading below a contract minimum: valued at that contract's own price (the freight rate for a charter party).
+        if ($subject instanceof Contract && $atStake !== null) {
+            [$type, $direction] = match ($subject->contract_type) {
+                ContractType::VoyageCharter, ContractType::ContractOfAffreightment => [CaseType::Deadfreight, ClaimDirection::Payable],
+                ContractType::Sales => [CaseType::Other, ClaimDirection::Payable],
+                default => [CaseType::SupplierShortLoad, ClaimDirection::Receivable],
+            };
+            $unit = UnitOfMeasure::tryFrom((string) $subject->price_unit);
+            $price = $subject->unitPrice();
+            if ($subject->price_basis === PriceBasis::Fixed && $price !== null && $unit !== null && $unit->dimension() === $atStake->dimension) {
+                $amount = $atStake->in($unit, 9)->multipliedBy($price->amount)->toScale(Money::SCALE, RoundingMode::HalfUp)->toString();
+                $currency = $price->currency;
+            } else {
+                [$amount, $currency] = [null, $this->tenant->requireCompany()->reporting_currency];
+            }
+        }
 
         $title = $anomaly->rule->label().(isset($anomaly->context['vehicle']) ? ' · '.$anomaly->context['vehicle'].' #'.$anomaly->context['sequence'] : '');
 
         return new CaseDraft($operation, new CaseData(
-            type: CaseType::suggestedFor($anomaly->rule),
+            type: $type,
             title: mb_substr($title, 0, 200),
             currency: $currency,
             description: $anomaly->description(),
             counterparty: $counterparty,
             amountDetected: $amount,
             quantity: $atStake,
+            direction: $direction,
         ), $this->unique($evidence), 'anomaly');
     }
 

@@ -197,7 +197,9 @@ payments), time bar = completion (port local date) + contract claim time-bar day
 calculation, SOF, NOR, charter party for charters, invoice for receivables). Superseded plan: ⏳ `DemurrageClaim`
 (`claimed`, `agreed`, `settled` Money; `completed_at`, `time_bar_days` from contract,
 `time_bar_at` = completion + days, required-documents checklist, status, alerts),
-⏳ `Deadfreight` (contract min qty vs loaded qty × rate).
+✅ Deadfreight (5.5): detected by the 4.4 rule (BL below contract quantity × (1 − tolerance %)); a case drafted from it is
+valued at that contract's fixed price — freight rate for a charter party (`deadfreight`, payable), purchase price against the
+supplier (`supplier_short_load`, receivable), sales price towards the buyer (other, payable).
 
 ✅ Time-bar alerts (5.4): anomaly rules claim_time_bar_approaching (receivable, not submitted, ≤30 days: ≤7 critical, ≤14 high,
 else medium), claim_time_bar_missed (critical), claim_time_bar_unknown (receivable demurrage without date),

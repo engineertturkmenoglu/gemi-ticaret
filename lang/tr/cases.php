@@ -123,6 +123,7 @@ return [
         'cargo_damage' => 'Yük hasarı',
         'surveyor_error' => 'Sörveyör hatası',
         'invoice_overbilling' => 'Fazla faturalama',
+        'deadfreight' => 'Deadfreight',
         'demurrage' => 'Demuraj',
         'other' => 'Diğer',
     ],

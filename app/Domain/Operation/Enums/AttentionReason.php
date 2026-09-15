@@ -13,6 +13,7 @@ enum AttentionReason: string
     case EtaMissing = 'eta_missing';
     case BlQuantityMissing = 'bl_quantity_missing';
     case CounterpartiesMissing = 'counterparties_missing';
+    case StatusBehindSof = 'status_behind_sof';
 
     public function label(): string
     {

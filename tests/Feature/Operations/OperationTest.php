@@ -338,6 +338,7 @@ final class OperationTest extends TestCase
         $cancelled = $make(OperationStatus::Cancelled, []);
 
         $attention = app(OperationAttention::class);
+        $this->tenant()->set($this->atlas);
         $this->assertSame([], $attention->reasons($healthy, $now));
         $this->assertSame([AttentionReason::EtaOverdue], $attention->reasons($overdue, $now));
         $this->assertSame([AttentionReason::EtaMissing], $attention->reasons($noEta, $now));
@@ -350,6 +351,7 @@ final class OperationTest extends TestCase
         $phpIds = collect([$healthy, $overdue, $noEta, $noBl, $noParties, $draft, $cancelled])
             ->filter(fn (Operation $o) => $attention->reasons($o, $now) !== [])->pluck('id')->sort()->values()->all();
         $this->assertSame($phpIds, $sqlIds);
+        $this->tenant()->clear();
 
         // Another company's problems never inflate our count.
         $rival = Company::factory()->create();

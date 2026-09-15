@@ -29,6 +29,24 @@
         </div>
     @endif
 
+    @if ($suggestion && $suggestionEvidence)
+        @can('transition', $operation)
+            <div class="flex flex-col gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-sm text-sky-900">{{ __('sof.suggestion.body', ['event' => $suggestionEvidence->type->label(), 'time' => $suggestionEvidence->occurred_at->setTimezone($operation->dischargePort->zone())->isoFormat('D MMM HH:mm'), 'port' => $operation->dischargePort->name]) }}</p>
+                @if ($suggestion->allowed())
+                    <form method="POST" action="{{ route('operations.transition', $operation) }}">
+                        @csrf
+                        <input type="hidden" name="to" value="{{ $suggestion->to->value }}">
+                        <input type="hidden" name="reason" value="{{ __('sof.suggestion.reason', ['event' => $suggestionEvidence->type->label(), 'time' => $suggestionEvidence->occurred_at->setTimezone($operation->dischargePort->zone())->format('d.m.Y H:i'), 'zone' => $operation->dischargePort->timezone]) }}">
+                        <x-button class="w-full sm:w-auto">{{ __('operations.move_to', ['status' => $suggestion->to->label()]) }}</x-button>
+                    </form>
+                @else
+                    <p class="text-sm text-sky-900">{{ __($suggestion->blockers[0]) }}</p>
+                @endif
+            </div>
+        @endcan
+    @endif
+
     @error('transition')
         <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
     @enderror
@@ -69,6 +87,13 @@
                 </div>
             </x-card>
         @endif
+    @endcan
+
+    @can('viewAny', [App\Models\SofEvent::class, $operation])
+        <div class="grid gap-6 lg:grid-cols-2">
+            @include('operations.partials.port-call', ['call' => $dischargeCall, 'port' => $operation->dischargePort])
+            @include('operations.partials.port-call', ['call' => $loadCall, 'port' => $operation->loadPort])
+        </div>
     @endcan
 
     <div class="grid gap-6 lg:grid-cols-2">

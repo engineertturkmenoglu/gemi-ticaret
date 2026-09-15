@@ -12,6 +12,9 @@ use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Operation\Exceptions\InvalidOperation;
 use App\Domain\Operation\Services\OperationAttention;
 use App\Domain\Operation\Services\OperationStateMachine;
+use App\Domain\Sof\Enums\PortSide;
+use App\Domain\Sof\Services\PortCallProgress;
+use App\Domain\Sof\Services\StatusSuggestion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Operations\OperationRequest;
 use App\Models\Commodity;
@@ -39,7 +42,7 @@ final class OperationController extends Controller
         ]);
 
         $query = Operation::query()
-            ->with(['vessel:id,name', 'commodity:id,name,primary_measure,cargo_type,default_unit', 'loadPort:id,name,unlocode', 'dischargePort:id,name,unlocode,timezone'])
+            ->with(['vessel:id,name', 'commodity:id,name,primary_measure,cargo_type,default_unit', 'loadPort:id,name,unlocode', 'dischargePort:id,name,unlocode,timezone', 'sofEvents.type'])
             ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where(fn ($w) => $w
                 ->where('reference', 'like', '%'.addcslashes($term, '%_\\').'%')
                 ->orWhere('title', 'like', '%'.addcslashes($term, '%_\\').'%')
@@ -74,7 +77,7 @@ final class OperationController extends Controller
         return redirect()->route('operations.show', $operation)->with('status', __('operations.flash.created', ['reference' => $operation->reference]));
     }
 
-    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention): View
+    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention, PortCallProgress $progress, StatusSuggestion $suggestion): View
     {
         Gate::authorize('view', $operation);
 
@@ -83,7 +86,11 @@ final class OperationController extends Controller
             'statusChanges' => fn ($q) => $q->with('changedBy:id,name')->orderByDesc('changed_at'),
             'documents' => fn ($q) => $q->with('uploadedBy:id,name')->latest('id'),
             'contracts' => fn ($q) => $q->with('counterparty:id,name'),
+            'sofEvents.type',
         ]);
+
+        $discharge = $progress->snapshot($operation->sofEvents, PortSide::Discharge);
+        $load = $progress->snapshot($operation->sofEvents, PortSide::Load);
 
         // Documents belong to this operation: reuse it instead of loading the parent per document.
         $operation->documents->each(fn ($document) => $document->setRelation('documentable', $operation));
@@ -92,6 +99,10 @@ final class OperationController extends Controller
             'operation' => $operation,
             'transitions' => $machine->available($operation),
             'attentionReasons' => $attention->reasons($operation),
+            'dischargeCall' => $discharge,
+            'loadCall' => $load,
+            'suggestion' => $suggestion->next($operation, $discharge),
+            'suggestionEvidence' => $suggestion->evidence($discharge),
         ]);
     }
 

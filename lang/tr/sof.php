@@ -32,6 +32,26 @@ return [
     'instant' => 'Anlık',
     'inactive' => 'Pasif',
     'active' => 'Aktif',
+    'states' => [
+        'not_arrived' => 'Varmadı',
+        'awaiting' => 'Vardı, rıhtım bekliyor',
+        'berthed' => 'Rıhtımda',
+        'working' => 'Yük operasyonu sürüyor',
+        'stopped' => 'Duruşta',
+        'completed' => 'Yük operasyonu tamamlandı',
+        'departed' => 'Ayrıldı',
+    ],
+    'figures' => [
+        'waiting' => 'Rıhtım öncesi bekleme',
+        'gross_cargo' => 'Brüt yük operasyonu süresi',
+        'stoppages' => 'Duruşlar',
+        'net_working' => 'Net çalışma süresi',
+        'note' => 'Olay tutanağından operasyonel rakamlar. Starya, çarter parti kurallarını ayrıca uygular.',
+    ],
+    'suggestion' => [
+        'body' => 'Olay tutanağı :time (:port) itibarıyla ":event" gösteriyor; bu, operasyon durumunun önünde.',
+        'reason' => 'Olay tutanağına göre: :event, :time (:zone)',
+    ],
     'fields' => [
         'type' => 'Olay',
         'port_side' => 'Liman',

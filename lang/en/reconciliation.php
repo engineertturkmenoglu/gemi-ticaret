@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'confidence_label' => 'Confidence',
     'confidence' => [
         'confirmed' => 'Confirmed',
         'surveyor' => 'Surveyor',

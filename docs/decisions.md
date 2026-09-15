@@ -363,3 +363,20 @@ personal data can be erased. Both cannot hold if personal values are written int
   soft delete with a mandatory reason, listed under "removed events".
 - Unknown or foreign referenced ULIDs (source documents, types) fail validation explicitly rather
   than being silently dropped by the tenant scope.
+
+## ADR-029 — Port-call progress is derived, suggestions are confirmed by people
+
+**Decision.**
+- `PortCallProgress` is a pure function of SOF events and "now": state = highest milestone reached
+  (plus "stopped" while a stoppage is open during cargo work); stoppage time is the **union** of
+  stoppage periods clipped to the commenced→completed window, so overlapping recorded stoppages are
+  never double counted; events after "now" are ignored (snapshots as of a moment). These are
+  operational figures; charter-party laytime rules (SHINC/SHEX, notice time, deductions) belong to
+  the Phase 5 engine.
+- The SOF never changes the operation status by itself. When the discharge SOF implies a later
+  status, the operation page proposes the next single transition with a prefilled reason citing
+  the SOF event; the attention list flags "status behind SOF". The PHP rule and the SQL rule share
+  one mapping (`StatusSuggestion::milestonesAhead()`) and are parity-tested, including removed events
+  and load-side events (which never imply a discharge status).
+- Evidence first: if an operation keeps a discharge SOF, it cannot be moved to Completed until the
+  SOF records completion of cargo operations. Operations without any SOF keep the manual path.

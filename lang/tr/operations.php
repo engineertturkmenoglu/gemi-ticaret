@@ -70,6 +70,7 @@ return [
         'eta_overdue' => 'ETA geçti ancak geminin vardığı bildirilmedi',
         'eta_missing' => 'Tahliye limanı için ETA yok',
         'bl_quantity_missing' => 'Konşimento miktarı eksik',
+        'status_behind_sof' => 'Operasyon durumu olay tutanağının gerisinde',
         'counterparties_missing' => 'Tedarikçi veya alıcı eksik',
     ],
     'blockers' => [
@@ -77,6 +78,7 @@ return [
         'vessel_required' => 'Önce bir gemi nomine edin.',
         'eta_required' => 'Önce tahliye limanı ETA bilgisini girin.',
         'bl_quantity_required' => 'Önce konşimento miktarını girin.',
+        'sof_not_completed' => 'Tahliye olay tutanağında yük operasyonunun tamamlandığı henüz görünmüyor.',
         'reconciliation_required' => 'Tamamlanmış bir miktar mutabakatı gerektirir.',
     ],
     'errors' => [

@@ -32,6 +32,26 @@ return [
     'instant' => 'Instant',
     'inactive' => 'Inactive',
     'active' => 'Active',
+    'states' => [
+        'not_arrived' => 'Not arrived',
+        'awaiting' => 'Arrived, awaiting berth',
+        'berthed' => 'Berthed',
+        'working' => 'Cargo operations in progress',
+        'stopped' => 'Stopped',
+        'completed' => 'Cargo operations completed',
+        'departed' => 'Departed',
+    ],
+    'figures' => [
+        'waiting' => 'Waiting before berth',
+        'gross_cargo' => 'Gross cargo time',
+        'stoppages' => 'Stoppages',
+        'net_working' => 'Net working time',
+        'note' => 'Operational figures from the statement of facts. Laytime applies charter-party rules separately.',
+    ],
+    'suggestion' => [
+        'body' => 'The statement of facts shows ":event" at :time (:port), ahead of this operation\'s status.',
+        'reason' => 'Per statement of facts: :event at :time (:zone)',
+    ],
     'fields' => [
         'type' => 'Event',
         'port_side' => 'Port',

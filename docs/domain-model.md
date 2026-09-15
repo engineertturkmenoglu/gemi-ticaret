@@ -111,7 +111,10 @@ estimated · missing · disputed.
 types, instant or period; company-defined types without milestones), ✅ `SofEvent` (operation, port
 side load/discharge, `occurred_at`/`ended_at` UTC entered and shown in that port's tz, `DataConfidence`,
 source document of the same operation, remarks, soft delete with reason), ✅ `SofEventRevision`
-(old/new values, reason, user, time), ⏳ discharge state derived from events (2.2).
+(old/new values, reason, user, time), ✅ `PortCallProgress` → `PortCallSnapshot` per side (state, first time of each milestone, waiting before
+berth, gross cargo time, union of stoppages clipped to the cargo window, net working time, time in port,
+open stoppages, weakest milestone confidence); `StatusSuggestion` proposes the next operation step when
+the discharge SOF is ahead.
 
 ## 5. Reconciliation & cases (Phase 4)
 

@@ -70,6 +70,7 @@ return [
         'eta_overdue' => 'ETA has passed but the vessel is not reported as arrived',
         'eta_missing' => 'No ETA at the discharge port',
         'bl_quantity_missing' => 'BL quantity is missing',
+        'status_behind_sof' => 'Operation status is behind the statement of facts',
         'counterparties_missing' => 'Supplier or buyer is missing',
     ],
     'blockers' => [
@@ -77,6 +78,7 @@ return [
         'vessel_required' => 'Nominate a vessel first.',
         'eta_required' => 'Enter the ETA at the discharge port first.',
         'bl_quantity_required' => 'Enter the BL quantity first.',
+        'sof_not_completed' => 'The discharge statement of facts does not show cargo operations completed yet.',
         'reconciliation_required' => 'Requires a completed quantity reconciliation.',
     ],
     'errors' => [

@@ -84,5 +84,6 @@ return [
         'transport_leg_cancelled' => 'Sefer iptal edildi',
         'import_queued' => 'İçe aktarma başlatıldı',
         'import_completed' => 'İçe aktarma tamamlandı',
+        'reconciliation_run' => 'Mutabakat çalıştırıldı',
     ],
 ];

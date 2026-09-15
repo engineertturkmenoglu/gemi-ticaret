@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Reconciliation\Services\ReconciliationEngine;
+use App\Domain\Reconciliation\Strategies\BulkWeight\BulkWeightReconciliation;
 use App\Domain\Vessel\Contracts\VesselDataProviderInterface;
 use App\Domain\Vessel\Providers\NullVesselDataProvider;
 use App\Listeners\RecordAuthenticationEvents;
@@ -23,6 +24,7 @@ use App\Models\MeasurementEvent;
 use App\Models\Operation;
 use App\Models\PhotoEvidence;
 use App\Models\Port;
+use App\Models\ReconciliationRun;
 use App\Models\Role;
 use App\Models\SofEvent;
 use App\Models\SofEventType;
@@ -48,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Integrations degrade gracefully: the null provider is bound unless one is configured (docs/architecture.md §7).
         // Reconciliation strategies are added to this tag as they are implemented (Phase 2/4).
+        $this->app->tag([BulkWeightReconciliation::class], 'reconciliation.strategies');
         $this->app->singleton(ReconciliationEngine::class, fn ($app) => new ReconciliationEngine($app->tagged('reconciliation.strategies')));
 
         $this->app->bind(VesselDataProviderInterface::class, fn ($app) => $app->make((string) config('cargoflow.integrations.vessel_data', NullVesselDataProvider::class)));
@@ -81,6 +84,7 @@ class AppServiceProvider extends ServiceProvider
             'measurement_event' => MeasurementEvent::class,
             'photo_evidence' => PhotoEvidence::class,
             'import_batch' => ImportBatch::class,
+            'reconciliation_run' => ReconciliationRun::class,
             'audit_log' => AuditLog::class,
         ]);
 

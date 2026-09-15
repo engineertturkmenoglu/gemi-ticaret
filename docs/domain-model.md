@@ -149,7 +149,12 @@ surveyor), source document of the same operation, report reference, wet-basis `m
 cargo only), confidence and notes; corrections supersede with reason. `MoistureNormalizer`: dry = wet ×
 (100 − m) / 100, exact.
 
-⏳ `ReconciliationRun` (persisted `ReconciliationResult`), ⏳ `Anomaly` (leg/operation, rule, severity,
+✅ `BulkWeightReconciliation` (4.2): `BulkWeightInputsLoader` (current figures, non-cancelled legs, operation/leg tolerance
+profiles, purchase-then-sales fixed price) → pure `BulkWeightCalculator` → `ReconciliationResult` with `stage`
+(provisional/final), `headlineKey`, `comparisons` (`ReconciliationComparison`: reference, observed, variance, %, wet/dry/count
+basis, tolerance evaluation, confidence, meta), `notes` and `inputHash`; `LegVarianceReport` drill-down.
+✅ `ReconciliationRun` (append-only stored result: strategy, engine version, stage, input hash, fingerprint, headline
+figures, verdict, exposure Money, confidence, full result JSON, user; identical inputs reuse the latest run), ⏳ `Anomaly` (leg/operation, rule, severity,
 status), ⏳ `Case` (type: supplier_short_load | carrier_loss | surveyor_error | invoice_overbilling |
 demurrage; status: open → evidence_gathering → submitted → negotiating → recovered | written_off;
 `amount_detected`, `amount_claimed`, `amount_recovered` as Money; evidence pack = documents +

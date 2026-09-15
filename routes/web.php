@@ -20,6 +20,7 @@ use App\Http\Controllers\MasterData\ToleranceProfileController;
 use App\Http\Controllers\MasterData\VesselController;
 use App\Http\Controllers\Operations\OperationController;
 use App\Http\Controllers\Quantities\VesselFigureController;
+use App\Http\Controllers\Reconciliation\ReconciliationController;
 use App\Http\Controllers\Settings\AuditLogController;
 use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Settings\InvitationController;
@@ -77,6 +78,8 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('trips/{leg}/arrival', [TripController::class, 'storeArrival'])->middleware('throttle:240,1')->name('trips.arrival');
         Route::post('trips/{leg}/cancel', [TripController::class, 'cancel'])->name('trips.cancel');
         Route::post('measurements/{measurement}/supersede', [TripController::class, 'supersede'])->name('measurements.supersede');
+        Route::get('operations/{operation}/reconciliation', [ReconciliationController::class, 'show'])->name('operations.reconciliation.show');
+        Route::post('operations/{operation}/reconciliation', [ReconciliationController::class, 'run'])->middleware('throttle:30,1')->name('operations.reconciliation.run');
         Route::get('operations/{operation}/quantities', [VesselFigureController::class, 'index'])->name('operations.quantities.index');
         Route::post('operations/{operation}/quantities', [VesselFigureController::class, 'store'])->name('operations.quantities.store');
         Route::post('vessel-figures/{measurement}/correct', [VesselFigureController::class, 'correct'])->name('vessel-figures.correct');

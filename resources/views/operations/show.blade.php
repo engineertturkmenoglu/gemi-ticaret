@@ -10,6 +10,9 @@
             <p class="text-sm text-slate-600">{{ $operation->loadPort->label() }} → {{ $operation->dischargePort->label() }}</p>
         </div>
         <div class="flex flex-col gap-2 sm:flex-row">
+            @can('view', [App\Models\ReconciliationRun::class, $operation])
+                <x-button variant="secondary" :href="route('operations.reconciliation.show', $operation)">{{ __('reconciliation.open') }}</x-button>
+            @endcan
             @can('viewVesselFigures', [App\Models\MeasurementEvent::class, $operation])
                 <x-button variant="secondary" :href="route('operations.quantities.index', $operation)">{{ __('quantities.open') }}</x-button>
             @endcan

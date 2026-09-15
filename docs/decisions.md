@@ -522,3 +522,26 @@ reconciliation; a repeated import doubles quantities.
   reconciliation evidence.
 - Recording requires `operations.update` on a non-terminal operation; viewing follows operation access.
   Times are entered in the local time of the figure's port.
+
+## ADR-037 — Bulk weight reconciliation: a quantity chain with an honest headline
+
+**Decision.**
+- A strategy = loader (reads current, tenant-scoped evidence) + pure calculator (all mathematics, unit tested
+  against independently computed figures). Consumers read `ReconciliationResult` only.
+- The result shows the whole chain — load survey vs BL, discharge survey vs load survey, port weighbridge total
+  vs discharge survey, destination vs port on delivered legs, ship's figures vs surveys — plus one headline:
+  - **final**: outturn − BL, where outturn is the discharge draft survey, or the port weighbridge total once
+    discharge is complete (noted); operation-scope tolerance profile;
+  - **provisional**: destination − port over delivered trips while no outturn exists; leg-scope profile.
+  No verdict is given on the weighbridge total while discharge is in progress.
+- Moisture-governed cargo is compared on a dry basis only when both figures carry moisture; otherwise wet, with a
+  note — never a silent mix.
+- Several current figures of one kind: the strongest confidence, then the latest, is used and the choice is noted.
+  A BL taken from the operation record (no figure) is `estimated`.
+- Financial exposure = (shortage − expected loss)⁺ × contract unit price, valued at the purchase contract (cost of
+  goods lost), else the sales contract (noted); formula prices are not valued. It is shown even within tolerance
+  because the loss is real even when not claimable.
+- Confidence of the result = weakest line behind the headline.
+- Runs are stored append-only with input hash and result fingerprint; saving with unchanged inputs returns the
+  latest run. The page always calculates live and flags when the latest saved run is stale. Viewing requires
+  `reconciliation.view`, saving `reconciliation.run`.

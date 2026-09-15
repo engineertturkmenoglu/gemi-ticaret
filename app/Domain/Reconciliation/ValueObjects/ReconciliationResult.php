@@ -7,6 +7,7 @@ namespace App\Domain\Reconciliation\ValueObjects;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Money\ValueObjects\Money;
 use App\Domain\Reconciliation\Enums\DataConfidence;
+use App\Domain\Reconciliation\Enums\ReconciliationStage;
 use App\Domain\Reconciliation\Enums\ReconciliationStrategyKey;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -28,16 +29,25 @@ final readonly class ReconciliationResult implements JsonSerializable
     /**
      * @param  Quantity  $reference  quantity the variance is measured against (e.g. BL or port total)
      * @param  Quantity  $varianceAbs  observed − reference (negative = shortage)
-     * @param  list<ReconciliationLine>  $breakdown
+     * @param  list<ReconciliationLine>  $breakdown  lines behind the headline figure
+     * @param  list<ReconciliationComparison>  $comparisons  every link of the quantity chain that could be evaluated
+     * @param  list<string>  $notes  translation keys (reconciliation.notes.*) explaining limits of the result
+     * @param  string|null  $inputHash  SHA-256 of the canonical inputs, to tell whether a stored run is stale
+     * @param  string|null  $headlineKey  key of the comparison the headline figures come from
      */
     public function __construct(
         public ReconciliationStrategyKey $strategy,
         public string $engineVersion,
         public Quantity $reference,
         public Quantity $varianceAbs,
-        public bool $withinTolerance,
+        public ?bool $withinTolerance,
         public ?Money $financialExposure,
         public array $breakdown,
+        public ReconciliationStage $stage = ReconciliationStage::Final,
+        public array $comparisons = [],
+        public array $notes = [],
+        public ?string $inputHash = null,
+        public ?string $headlineKey = null,
     ) {
         if ($breakdown === []) {
             throw new InvalidArgumentException('A reconciliation result must explain itself with at least one line.');
@@ -58,6 +68,22 @@ final readonly class ReconciliationResult implements JsonSerializable
             : $varianceAbs->base->multipliedBy(100)->dividedBy($reference->base, self::PERCENT_SCALE, RoundingMode::HalfUp);
 
         $this->confidence = DataConfidence::weakest(array_map(static fn (ReconciliationLine $l): DataConfidence => $l->confidence, $breakdown));
+    }
+
+    public function comparison(string $key): ?ReconciliationComparison
+    {
+        foreach ($this->comparisons as $comparison) {
+            if ($comparison->key === $key) {
+                return $comparison;
+            }
+        }
+
+        return null;
+    }
+
+    public function headline(): ?ReconciliationComparison
+    {
+        return $this->headlineKey !== null ? $this->comparison($this->headlineKey) : null;
     }
 
     public function isShortage(): bool
@@ -95,6 +121,7 @@ final readonly class ReconciliationResult implements JsonSerializable
     {
         return [
             'strategy' => $this->strategy->value,
+            'stage' => $this->stage->value,
             'engine_version' => $this->engineVersion,
             'reference' => $this->reference->jsonSerialize(),
             'variance_abs' => $this->varianceAbs->jsonSerialize(),
@@ -103,6 +130,10 @@ final readonly class ReconciliationResult implements JsonSerializable
             'financial_exposure' => $this->financialExposure?->jsonSerialize(),
             'confidence' => $this->confidence->value,
             'breakdown' => array_map(static fn (ReconciliationLine $l): array => $l->toArray(), $this->breakdown),
+            'comparisons' => array_map(static fn (ReconciliationComparison $c): array => $c->toArray(), $this->comparisons),
+            'notes' => $this->notes,
+            'input_hash' => $this->inputHash,
+            'headline' => $this->headlineKey,
         ];
     }
 }

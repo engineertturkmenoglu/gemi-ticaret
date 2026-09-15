@@ -341,3 +341,25 @@ personal data can be erased. Both cannot hold if personal values are written int
 - Counterparty roles must fit the contract type (sales→buyer, purchase→supplier, charter/COA→
   shipowner or charterer, logistics→carrier). Contracts link only to operations carrying the same
   commodity; links and unlinks are audited.
+
+## ADR-028 — Statement of facts: faithful record first, consistency as warnings
+
+**Decision.**
+- Laytime-relevant meaning lives in `SofMilestone` on **system** event types only (arrived, NOR
+  tendered/accepted, berthed, commenced/completed cargo, documents on board, sailed). Companies add
+  their own vocabulary (inspections, local stoppages) that the laytime engine treats as plain
+  events/periods — company naming can never change laytime semantics.
+- Stoppages and waiting times are single **period** events (start + optional end) instead of
+  start/end pairs, removing a whole class of pairing errors; an open period is "ongoing".
+- Hard rules (reject): future times beyond 30 min clock skew, end ≤ start, end time on instant
+  types, inactive or foreign types, source documents not attached to the same operation, changes on
+  closed/cancelled operations. Soft rules (warn): milestones out of natural order, repeated
+  milestones, overlapping periods of the same type, periods open > 24 h. A signed SOF must be
+  recordable as signed; its inconsistencies are evidence in laytime disputes.
+- Times are entered in the local time of the port on that side (Taranto for load, Iskenderun for
+  discharge) and stored in UTC; the timeline groups by the port's local calendar day.
+- Corrections require a reason and write a visible `sof_event_revisions` row plus a
+  `sof.event_revised` audit entry with the reason (the generic diff is suppressed). Removal is a
+  soft delete with a mandatory reason, listed under "removed events".
+- Unknown or foreign referenced ULIDs (source documents, types) fail validation explicitly rather
+  than being silently dropped by the tenant scope.

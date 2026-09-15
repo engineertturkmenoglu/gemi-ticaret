@@ -21,6 +21,8 @@ use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Settings\InvitationController;
 use App\Http\Controllers\Settings\MemberController;
 use App\Http\Controllers\Settings\RoleController;
+use App\Http\Controllers\Sof\SofEventController;
+use App\Http\Controllers\Sof\SofEventTypeController;
 use App\Http\Controllers\Tenancy\SwitchCompanyController;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +54,10 @@ Route::middleware(['auth'])->group(function (): void {
         Route::delete('contracts/{contract}/operations/{operation}', [ContractController::class, 'unlink'])->name('contracts.operations.unlink');
 
         Route::resource('operations', OperationController::class)->except('destroy');
+        Route::get('operations/{operation}/sof', [SofEventController::class, 'index'])->name('operations.sof.index');
+        Route::post('operations/{operation}/sof', [SofEventController::class, 'store'])->name('operations.sof.store');
+        Route::put('sof-events/{event}', [SofEventController::class, 'update'])->name('sof-events.update');
+        Route::delete('sof-events/{event}', [SofEventController::class, 'destroy'])->name('sof-events.destroy');
         Route::post('operations/{operation}/transition', [OperationController::class, 'transition'])->name('operations.transition');
 
         Route::get('counterparties/search', [CounterpartyLookupController::class, 'search'])->middleware('throttle:120,1')->name('counterparties.search');
@@ -73,6 +79,9 @@ Route::middleware(['auth'])->group(function (): void {
             Route::get('company', [CompanySettingsController::class, 'edit'])->name('company.edit');
             Route::put('company', [CompanySettingsController::class, 'update'])->name('company.update');
             Route::resource('roles', RoleController::class);
+            Route::get('sof-event-types', [SofEventTypeController::class, 'index'])->name('sof-event-types.index');
+            Route::post('sof-event-types', [SofEventTypeController::class, 'store'])->name('sof-event-types.store');
+            Route::put('sof-event-types/{type}', [SofEventTypeController::class, 'update'])->name('sof-event-types.update');
             Route::get('members', [MemberController::class, 'index'])->name('members.index');
             Route::get('members/invite', [InvitationController::class, 'create'])->name('invitations.create');
             Route::post('members/invite', [InvitationController::class, 'store'])->middleware('throttle:30,1')->name('invitations.store');

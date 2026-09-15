@@ -9,9 +9,14 @@
             <p class="mt-2 text-lg font-semibold text-slate-900">{{ $operation->vessel?->name ?? __('operations.no_vessel') }} · {{ $operation->commodity->name }}</p>
             <p class="text-sm text-slate-600">{{ $operation->loadPort->label() }} → {{ $operation->dischargePort->label() }}</p>
         </div>
-        @can('update', $operation)
-            <x-button variant="secondary" :href="route('operations.edit', $operation)">{{ __('operations.edit') }}</x-button>
-        @endcan
+        <div class="flex flex-col gap-2 sm:flex-row">
+            @can('viewAny', [App\Models\SofEvent::class, $operation])
+                <x-button variant="secondary" :href="route('operations.sof.index', $operation)">{{ __('sof.open') }}</x-button>
+            @endcan
+            @can('update', $operation)
+                <x-button variant="secondary" :href="route('operations.edit', $operation)">{{ __('operations.edit') }}</x-button>
+            @endcan
+        </div>
     </div>
 
     @if ($attentionReasons !== [])

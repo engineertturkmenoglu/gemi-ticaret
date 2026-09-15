@@ -31,6 +31,7 @@ return [
         'company' => 'Company settings',
         'members' => 'Members',
         'roles' => 'Roles & permissions',
+        'sof_event_types' => 'SOF event types',
         'audit' => 'Audit log',
         'profile' => 'Profile & security',
         'sign_out' => 'Sign out',

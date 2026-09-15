@@ -107,8 +107,11 @@ estimated · missing · disputed.
 
 ## 4. Port operation (Phase 2)
 
-⏳ `SofEvent` (operation, event type [system + custom per tenant], occurred_at UTC shown in port
-tz, remarks, source document), ⏳ `SofEventType`, ⏳ discharge state derived from events.
+✅ `SofEventType` (global system vocabulary with `SofCategory`, optional `SofMilestone` reserved to system
+types, instant or period; company-defined types without milestones), ✅ `SofEvent` (operation, port
+side load/discharge, `occurred_at`/`ended_at` UTC entered and shown in that port's tz, `DataConfidence`,
+source document of the same operation, remarks, soft delete with reason), ✅ `SofEventRevision`
+(old/new values, reason, user, time), ⏳ discharge state derived from events (2.2).
 
 ## 5. Reconciliation & cases (Phase 4)
 

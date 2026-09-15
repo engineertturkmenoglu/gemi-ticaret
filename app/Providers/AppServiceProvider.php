@@ -20,6 +20,8 @@ use App\Models\Document;
 use App\Models\Operation;
 use App\Models\Port;
 use App\Models\Role;
+use App\Models\SofEvent;
+use App\Models\SofEventType;
 use App\Models\ToleranceProfile;
 use App\Models\User;
 use App\Models\Vessel;
@@ -65,6 +67,8 @@ class AppServiceProvider extends ServiceProvider
             'operation' => Operation::class,
             'document' => Document::class,
             'contract' => Contract::class,
+            'sof_event' => SofEvent::class,
+            'sof_event_type' => SofEventType::class,
             'audit_log' => AuditLog::class,
         ]);
 

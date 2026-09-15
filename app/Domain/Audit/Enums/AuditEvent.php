@@ -46,6 +46,9 @@ enum AuditEvent: string
     case ContractLinked = 'contract.operation_linked';
     case ContractUnlinked = 'contract.operation_unlinked';
 
+    case SofEventRevised = 'sof.event_revised';
+    case SofEventRemoved = 'sof.event_removed';
+
     public function label(): string
     {
         // Translation keys cannot contain dots (they would be read as nesting).

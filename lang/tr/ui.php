@@ -31,6 +31,7 @@ return [
         'company' => 'Şirket ayarları',
         'members' => 'Üyeler',
         'roles' => 'Roller ve yetkiler',
+        'sof_event_types' => 'SOF olay tipleri',
         'audit' => 'Denetim kaydı',
         'profile' => 'Profil ve güvenlik',
         'sign_out' => 'Çıkış yap',

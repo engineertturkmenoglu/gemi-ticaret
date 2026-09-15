@@ -32,6 +32,8 @@ return [
         'operation' => 'Operation',
         'document' => 'Document',
         'contract' => 'Contract',
+        'sof_event' => 'SOF event',
+        'sof_event_type' => 'SOF event type',
         'role' => 'Role',
         'audit_log' => 'Audit entry',
     ],
@@ -72,5 +74,7 @@ return [
         'document_integrity_failed' => 'Document integrity check failed',
         'contract_operation_linked' => 'Contract linked to operation',
         'contract_operation_unlinked' => 'Contract unlinked from operation',
+        'sof_event_revised' => 'SOF event corrected',
+        'sof_event_removed' => 'SOF event removed',
     ],
 ];

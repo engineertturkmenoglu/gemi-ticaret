@@ -25,6 +25,7 @@ php artisan migrate --force
 php artisan cargoflow:sync-permissions   # permission catalog + system roles (every deploy)
 php artisan db:seed --class=ReferencePortsSeeder --force        # global reference ports (idempotent)
 php artisan db:seed --class=ReferenceCommoditiesSeeder --force  # global commodity templates (idempotent)
+php artisan db:seed --class=ReferenceSofEventTypesSeeder --force # system SOF event types (idempotent)
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 

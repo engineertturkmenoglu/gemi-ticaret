@@ -10,6 +10,7 @@ use App\Domain\Document\Contracts\HasDocuments;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Reconciliation\Contracts\ReconciliationSubject;
+use App\Domain\Sof\Enums\PortSide;
 use App\Support\Audit\Auditable;
 use App\Support\Database\HasPublicUlid;
 use App\Support\Tenancy\BelongsToCompany;
@@ -57,6 +58,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property-read Counterparty|null $agent
  * @property-read Collection<int, OperationStatusChange> $statusChanges
  * @property-read Collection<int, Contract> $contracts
+ * @property-read Collection<int, SofEvent> $sofEvents
  * @property-read Collection<int, Document> $documents
  */
 class Operation extends Model implements HasDocuments, ReconciliationSubject
@@ -170,6 +172,21 @@ class Operation extends Model implements HasDocuments, ReconciliationSubject
     public function contracts(): BelongsToMany
     {
         return $this->belongsToMany(Contract::class)->withPivot('created_at');
+    }
+
+    /**
+     * @return HasMany<SofEvent, $this>
+     */
+    public function sofEvents(): HasMany
+    {
+        return $this->hasMany(SofEvent::class);
+    }
+
+    public function portFor(PortSide $side): Port
+    {
+        return $side === PortSide::Load
+            ? $this->loadMissing('loadPort')->loadPort
+            : $this->loadMissing('dischargePort')->dischargePort;
     }
 
     /**

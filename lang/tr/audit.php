@@ -32,6 +32,8 @@ return [
         'operation' => 'Operasyon',
         'document' => 'Belge',
         'contract' => 'Sözleşme',
+        'sof_event' => 'SOF olayı',
+        'sof_event_type' => 'SOF olay tipi',
         'role' => 'Rol',
         'audit_log' => 'Denetim kaydı',
     ],
@@ -72,5 +74,7 @@ return [
         'document_integrity_failed' => 'Belge bütünlük kontrolü başarısız',
         'contract_operation_linked' => 'Sözleşme operasyona bağlandı',
         'contract_operation_unlinked' => 'Sözleşmenin operasyon bağlantısı kaldırıldı',
+        'sof_event_revised' => 'SOF olayı düzeltildi',
+        'sof_event_removed' => 'SOF olayı kaldırıldı',
     ],
 ];

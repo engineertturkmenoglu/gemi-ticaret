@@ -15,18 +15,28 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
+            $table->ulid()->unique();
             $table->string('name');
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
+            $table->dateTime('email_verified_at')->nullable();
             $table->string('password');
+            $table->text('two_factor_secret')->nullable();
+            $table->text('two_factor_recovery_codes')->nullable();
+            $table->dateTime('two_factor_confirmed_at')->nullable();
+            // Personal overrides; null = inherit the company default (docs/architecture.md §8, §11).
+            $table->string('locale', 10)->nullable();
+            $table->string('timezone', 64)->nullable();
+            // Last selected tenant. Always re-validated against an active membership (ADR-004).
+            $table->unsignedBigInteger('current_company_id')->nullable()->index();
             $table->rememberToken();
-            $table->timestamps();
+            $table->dateTime('created_at')->nullable();
+            $table->dateTime('updated_at')->nullable();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');
-            $table->timestamp('created_at')->nullable();
+            $table->dateTime('created_at')->nullable();
         });
 
         Schema::create('sessions', function (Blueprint $table) {

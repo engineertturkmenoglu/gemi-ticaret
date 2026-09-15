@@ -10,9 +10,9 @@ Money = `DECIMAL(20,4)` + `CHAR(3)` currency. Quantities stored in base units (k
 
 | Entity | Scope | Notes |
 |---|---|---|
-| ⏳ `Company` | global (the tenant) | name, slug, country, default locale, timezone, reporting currency, mass/volume unit |
-| ⏳ `User` | global identity | name, email, password, locale/timezone overrides (nullable), `current_company_id`, 2FA columns |
-| ⏳ `CompanyMembership` | tenant | user ↔ company, status (active/suspended), joined_at |
+| ✅ `Company` | global (the tenant) | name, slug, country, default locale, timezone, reporting currency, mass/volume unit |
+| ✅ `User` | global identity | name, email, password, locale/timezone overrides (nullable), `current_company_id`, 2FA columns |
+| ✅ `CompanyMembership` | tenant | user ↔ company, status (active/suspended), joined_at |
 | ⏳ `Role` (Spatie) | global (system) or tenant (custom) | `is_system`, `key` (system), description |
 | ⏳ `Permission` (Spatie) | global | code catalog `module.action` |
 | ⏳ `AuditLog` | tenant or platform chain | hash-chained, append-only |

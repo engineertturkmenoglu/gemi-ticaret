@@ -77,7 +77,8 @@ later, and because MySQL row-level scoping with enforced global scopes is well u
 `Context` (hidden). Laravel serializes `Context` into every queued payload; on the worker the
 `Context::hydrated` hook restores `TenantContext` before the job runs. A job dispatched without a
 tenant runs with no tenant and any tenant-scoped query fails closed. Proven by tests that go
-through a real queue worker.
+through a real queue worker. Gotcha: `Job::dispatch()` returns a `PendingDispatch` that dispatches
+on destruct — inside `runForCompany()` use statement form, never `fn () => Job::dispatch()`.
 
 **Caches:** any tenant data cached must include the company id in the key
 (`TenantCache::key()`); Spatie's permission cache is global but team-aware.

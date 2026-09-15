@@ -8,8 +8,8 @@ No slice starts while tests / static analysis / migrations are red.
 
 | # | Slice | Status |
 |---|---|---|
-| 0.1 | Docker Compose (app, web, mysql, redis, queue, scheduler, mailpit), Laravel 13, quality toolchain (PHPUnit on MySQL, Larastan, Pint) | ⏳ |
-| 0.2 | Multi-tenancy: companies, memberships, `TenantContext`, fail-closed `CompanyScope`, `ResolveTenant` middleware, company switch, queue context propagation, isolation tests | ⏳ |
+| 0.1 | Docker Compose (app, web, mysql, redis, queue, scheduler, mailpit), Laravel 13, quality toolchain (PHPUnit on MySQL, Larastan, Pint) | ✅ |
+| 0.2 | Multi-tenancy: companies, memberships, `TenantContext`, fail-closed `CompanyScope`, `ResolveTenant` middleware, company switch, queue context propagation, isolation tests | ✅ |
 | 0.3 | Tamper-evident audit: hash-chained `audit_logs`, `AuditLogger`, DB immutability triggers, `cargoflow:audit-verify`, audit viewer | ⏳ |
 | 0.4 | Auth (Fortify): register (creates company + owner), login/logout, forgot/reset, email verification, profile, password change, TOTP 2FA + recovery codes; EN/TR localization + locale resolution; mobile-first layout | ⏳ |
 | 0.5 | Roles & permissions: permission catalog, system roles, custom role CRUD with anti-escalation, per-company assignment, policies, tests | ⏳ |

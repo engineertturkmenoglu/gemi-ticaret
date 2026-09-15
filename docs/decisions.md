@@ -506,3 +506,19 @@ reconciliation; a repeated import doubles quantities.
 - The error report neutralises spreadsheet formula injection. Import files cannot be deleted while a
   batch refers to them. Permission `trips.import` plus access to the operation; batches are
   tenant-scoped (foreign ULIDs are 404).
+
+## ADR-036 — Vessel quantity figures are measurement events with a port side
+
+**Decision.**
+- BL, draft surveys and ship's figures are `MeasurementEvent`s (no transport leg) rather than columns on
+  the operation, so reconciliation reads one evidence shape (SPEC §3.2). A fixed `VesselFigureKind`
+  maps each business figure to point + method + new `port_side` column; `MeasurementMethod::Declared`
+  marks figures stated on a document (BL, ship's figure) rather than measured.
+- Several current figures of one kind may coexist (e.g. receiver's and independent draft surveys); the
+  reconciliation decides which it uses and shows all.
+- Moisture is stored on the wet figure it belongs to (wet basis %) and accepted only for
+  moisture-governed commodities; dry quantities are always derived, never stored.
+- The operation's `bl_quantity` stays a planning field; the BL figure with its reference/document is the
+  reconciliation evidence.
+- Recording requires `operations.update` on a non-terminal operation; viewing follows operation access.
+  Times are entered in the local time of the figure's port.

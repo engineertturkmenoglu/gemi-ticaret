@@ -13,4 +13,6 @@ enum MeasurementMethod: string
     case Ullage = 'ullage';
     case Tally = 'tally';
     case Assay = 'assay';
+    /** A figure stated on a document (bill of lading, ship's figure) rather than measured by us. */
+    case Declared = 'declared';
 }

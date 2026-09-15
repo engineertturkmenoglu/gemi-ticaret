@@ -142,6 +142,13 @@ the discharge SOF is ahead.
 
 ## 5. Reconciliation & cases (Phase 4)
 
+✅ Vessel figures (4.1): `MeasurementEvent`s without a leg, typed by `VesselFigureKind` — bill_of_lading
+(origin/declared/load), load_draft_survey and discharge_draft_survey (draft_survey/draft_survey/side),
+ship_figure_load/discharge (ship_figure/declared/side) — with `port_side`, surveyor (counterparty of type
+surveyor), source document of the same operation, report reference, wet-basis `moisture_pct` (moisture-governed
+cargo only), confidence and notes; corrections supersede with reason. `MoistureNormalizer`: dry = wet ×
+(100 − m) / 100, exact.
+
 ⏳ `ReconciliationRun` (persisted `ReconciliationResult`), ⏳ `Anomaly` (leg/operation, rule, severity,
 status), ⏳ `Case` (type: supplier_short_load | carrier_loss | surveyor_error | invoice_overbilling |
 demurrage; status: open → evidence_gathering → submitted → negotiating → recovered | written_off;

@@ -25,6 +25,8 @@ use App\Models\CounterpartyContact;
 use App\Models\Document;
 use App\Models\Driver;
 use App\Models\ImportBatch;
+use App\Models\LaytimeCalculation;
+use App\Models\LaytimeOverride;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
 use App\Models\PhotoEvidence;
@@ -99,6 +101,8 @@ class AppServiceProvider extends ServiceProvider
             'anomaly' => Anomaly::class,
             'case_file' => CaseFile::class,
             'case_note' => CaseNote::class,
+            'laytime_calculation' => LaytimeCalculation::class,
+            'laytime_override' => LaytimeOverride::class,
             'audit_log' => AuditLog::class,
         ]);
 

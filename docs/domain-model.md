@@ -183,6 +183,12 @@ counts/excluded, holidays, demurrage/despatch rates, confidences, overrides) →
 allowed/used/excepted/remaining minutes, expiry, demurrage/despatch minutes and Money, `LaytimeSegment` timeline, notes,
 input hash). `SofEventType.laytime_effect` (system defaults: weather, breakdown, shifting, shore holiday, draft surveys
 excluded); `Contract.laytime_allowed_hours`.
+✅ Laytime calculations (5.2): `LaytimeInputsLoader` (terms from the linked voyage charter / COA / purchase / sales contract
+with a laytime basis; first NOR tendered, commenced and completed SOF milestones of the side; SOF periods with type effect;
+allowance fixed or BL ÷ discharge rate), `LaytimeOverride` (field nor_tendered_at | notice_hours | commenced_at | completed_at |
+allowed_hours | period_effect (SOF event) | extra_period; old → new values, reason, user, revoked with reason; latest wins),
+`LaytimeCalculation` (append-only snapshot: contract, stage, input hash, fingerprint, minutes, demurrage/despatch Money,
+confidence, inputs incl. overrides, result JSON, user), `LaytimeWorkbench`; laytime on `OperationProgress`.
 
 ⏳ `LaytimeCalculation` (contract terms snapshot, SOF snapshot, engine version, allowed / used /
 remaining, deductions, manual overrides with reason/user/old/new), ⏳ `DemurrageClaim`

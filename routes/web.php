@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documents\DocumentController;
 use App\Http\Controllers\Imports\TripImportController;
 use App\Http\Controllers\Invitations\InvitationAcceptanceController;
+use App\Http\Controllers\Laytime\LaytimeController;
 use App\Http\Controllers\Localization\GuestLocaleController;
 use App\Http\Controllers\Logistics\DriverController;
 use App\Http\Controllers\Logistics\TransportAssetController;
@@ -93,6 +94,10 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('operations/{operation}/anomalies', [AnomalyController::class, 'forOperation'])->name('operations.anomalies.index');
         Route::post('operations/{operation}/anomalies/detect', [AnomalyController::class, 'detect'])->middleware('throttle:20,1')->name('operations.anomalies.detect');
         Route::post('anomalies/{anomaly}/triage', [AnomalyController::class, 'triage'])->name('anomalies.triage');
+        Route::get('operations/{operation}/laytime', [LaytimeController::class, 'show'])->name('operations.laytime.show');
+        Route::post('operations/{operation}/laytime', [LaytimeController::class, 'calculate'])->middleware('throttle:30,1')->name('operations.laytime.calculate');
+        Route::post('operations/{operation}/laytime/overrides', [LaytimeController::class, 'override'])->name('operations.laytime.overrides.store');
+        Route::post('laytime-overrides/{override}/revoke', [LaytimeController::class, 'revoke'])->name('laytime-overrides.revoke');
         Route::get('operations/{operation}/reconciliation', [ReconciliationController::class, 'show'])->name('operations.reconciliation.show');
         Route::post('operations/{operation}/reconciliation', [ReconciliationController::class, 'run'])->middleware('throttle:30,1')->name('operations.reconciliation.run');
         Route::get('operations/{operation}/quantities', [VesselFigureController::class, 'index'])->name('operations.quantities.index');

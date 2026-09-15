@@ -631,3 +631,20 @@ reconciliation; a repeated import doubles quantities.
 - Demurrage = minutes × rate per day ÷ 1,440; despatch = laytime saved × despatch rate ÷ 1,440, final calculations only.
 - Not modelled yet (explicit overrides instead): reversible laytime between ports, half-rate demurrage for specific
   events, WIBON/WIPON variants, working-hour (WWD) clocks.
+
+## ADR-043 — Laytime calculations: live, stored snapshots, overrides never hidden
+
+**Decision.**
+- The laytime page always calculates live from the current terms, statement of facts and active overrides; "save" stores an
+  append-only `LaytimeCalculation` with the full input snapshot (terms, facts, periods, rates, overrides) and result
+  fingerprint. Identical inputs reuse the latest saved calculation; provisional inputs include the calculation minute.
+- Terms come from the operation's linked contracts in the order voyage charter, COA, purchase, sales (the first one with a
+  laytime basis and an allowance). v1 calculates the discharge port; a contract rate is read as a discharge rate, so
+  load-port laytime needs a fixed allowance.
+- Manual overrides are separate records (never edits of the SOF or contract): field, previous effective value, new
+  value, reason, user and time; revoking needs a reason; a newer override of the same fact replaces the older one, which
+  stays in the log. The result, the page and each saved calculation show how many overrides were applied. Adding or
+  revoking an override and saving a calculation are audited.
+- Permissions: `laytime.view` to see, `laytime.calculate` to save, `laytime.override` (commercial manager, owner,
+  administrator) to override.
+- The operation panel shows laytime remaining or "on demurrage since" with the demurrage amount.

@@ -56,6 +56,21 @@
                     <dd class="mt-1 text-xl font-semibold" data-progress-exposure>{{ $r?->financialExposure?->format() ?? '—' }}</dd>
                 </div>
             @endcan
+            @if ($p->laytime)
+                @can('view', [App\Models\LaytimeCalculation::class, $operation])
+                    @php($lt = $p->laytime)
+                    <a href="{{ route('operations.laytime.show', $operation) }}" @class(['block rounded-xl border bg-white p-4 hover:border-brand-300', 'border-red-300' => $lt->isOnDemurrage(), 'border-slate-200' => ! $lt->isOnDemurrage()]) data-progress-laytime>
+                        <dt class="flex items-center justify-between text-xs text-slate-500"><span>{{ $lt->isOnDemurrage() ? __('laytime.expired_at') : __('laytime.remaining') }}</span>{!! $conf($lt->confidence) !!}</dt>
+                        @if ($lt->isOnDemurrage())
+                            <dd class="mt-1 text-xl font-semibold text-red-700">{{ $lt->laytimeExpiredAt?->setTimezone($zone)->isoFormat('D MMM HH:mm') }}</dd>
+                            <dd class="text-xs text-slate-500">{{ __('laytime.demurrage') }} {{ $lt->demurrage?->format() ?? '—' }} · {{ $lt->stage->label() }}</dd>
+                        @else
+                            <dd class="mt-1 text-xl font-semibold">{{ intdiv($lt->remainingMinutes, 60) }} h {{ str_pad((string) ($lt->remainingMinutes % 60), 2, '0', STR_PAD_LEFT) }} m</dd>
+                            <dd class="text-xs text-slate-500">{{ __('laytime.allowed') }} {{ intdiv($lt->allowedMinutes, 60) }} h · {{ $lt->stage->label() }}</dd>
+                        @endif
+                    </a>
+                @endcan
+            @endif
             @can('viewAny', [App\Models\Anomaly::class, $operation])
                 <a href="{{ route('operations.anomalies.index', $operation) }}" @class(['block rounded-xl border bg-white p-4 hover:border-brand-300', 'border-red-300' => ($p->activeExceptions['critical'] ?? 0) + ($p->activeExceptions['high'] ?? 0) > 0, 'border-slate-200' => ($p->activeExceptions['critical'] ?? 0) + ($p->activeExceptions['high'] ?? 0) === 0]) data-progress-exceptions>
                     <dt class="text-xs text-slate-500">{{ __('operations.progress.exceptions') }}</dt>

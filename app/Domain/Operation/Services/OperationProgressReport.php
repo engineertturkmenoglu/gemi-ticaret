@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Operation\Services;
 
 use App\Domain\Cases\Enums\CaseStatus;
+use App\Domain\Laytime\Services\LaytimeWorkbench;
 use App\Domain\Logistics\Enums\LegStatus;
 use App\Domain\Logistics\Services\TripSummary;
 use App\Domain\Measurement\Enums\Dimension;
@@ -42,6 +43,7 @@ final readonly class OperationProgressReport
         private TripSummary $trips,
         private ReconciliationEngine $engine,
         private VesselFigureSelector $figures,
+        private LaytimeWorkbench $laytime,
     ) {}
 
     public function for(Operation $operation, ?CarbonImmutable $now = null): OperationProgress
@@ -106,6 +108,7 @@ final readonly class OperationProgressReport
             reconciliation: $this->reconciliation($operation),
             activeExceptions: Anomaly::query()->where('operation_id', $operation->id)->active()->toBase()->selectRaw('severity, count(*) as c')->groupBy('severity')->pluck('c', 'severity')->map(fn ($c) => (int) $c)->all(),
             openCases: CaseFile::query()->where('operation_id', $operation->id)->whereNotIn('status', [CaseStatus::Recovered, CaseStatus::WrittenOff])->count(),
+            laytime: $this->laytime->for($operation)['result'],
         );
     }
 

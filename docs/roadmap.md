@@ -87,7 +87,7 @@ missing-document checklist, alerts** · deadfreight.
 | # | Slice | Status |
 |---|---|---|
 | 5.1 | Laytime engine: pure calculator (NOR + notice time or earlier commencement, SOF periods with laytime effect, SHINC/SHEX/SSHEX/SHEXEIU/SHEXUU in port local time, holidays, once on demurrage always on demurrage, demurrage/despatch money); laytime effect on SOF event types; fixed laytime hours on contracts | ✅ |
-| 5.2 | Laytime calculations: loader from contract + SOF, stored calculation history (input hash, fingerprint), visible manual overrides (reason, user, old → new), laytime page with timeline, laytime remaining and demurrage exposure on the operation panel | ⏳ |
+| 5.2 | Laytime calculations: loader from contract + SOF, stored calculation history (input hash, fingerprint), visible manual overrides (reason, user, old → new), laytime page with timeline, laytime remaining and demurrage exposure on the operation panel | ✅ |
 | 5.3 | Demurrage/despatch claims: claim from a calculation with evidence, claimed → agreed → settled amounts, time bar derived from contract days after completion, required-document checklist | ⏳ |
 | 5.4 | Time-bar alerts: countdown, approaching/missed exceptions, scheduled notifications to case owners and claim managers | ⏳ |
 | 5.5 | Deadfreight valuation from charter terms and end-to-end demo data (completed operation with a demurrage claim approaching its time bar) | ⏳ |

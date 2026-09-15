@@ -6,6 +6,7 @@ namespace Tests\Feature\Sof;
 
 use App\Domain\Audit\Enums\AuditEvent;
 use App\Domain\Identity\Enums\SystemRole;
+use App\Domain\Laytime\Enums\LaytimeEffect;
 use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Reconciliation\Enums\DataConfidence;
 use App\Domain\Sof\Enums\PortSide;
@@ -251,9 +252,9 @@ final class StatementOfFactsTest extends TestCase
 
         $custom = $this->tenant()->runForCompany($this->atlas, fn () => SofEventType::query()->whereNotNull('company_id')->sole());
         $this->assertNull($custom->milestone);
-        $this->assertSame(\App\Domain\Laytime\Enums\LaytimeEffect::Excluded, $custom->laytime_effect);
+        $this->assertSame(LaytimeEffect::Excluded, $custom->laytime_effect);
         // System defaults: rain does not count, waiting for trucks does.
-        $this->assertSame([\App\Domain\Laytime\Enums\LaytimeEffect::Excluded, \App\Domain\Laytime\Enums\LaytimeEffect::Counts], [$this->type('weather_stoppage')->laytime_effect, $this->type('awaiting_trucks')->laytime_effect]);
+        $this->assertSame([LaytimeEffect::Excluded, LaytimeEffect::Counts], [$this->type('weather_stoppage')->laytime_effect, $this->type('awaiting_trucks')->laytime_effect]);
         $this->assertSame(SofCategory::Documentation, $custom->category);
 
         $this->actingAs($this->port)->post("/operations/{$this->operation->ulid}/sof", [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Operation\ValueObjects;
 
+use App\Domain\Laytime\ValueObjects\LaytimeResult;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Reconciliation\Enums\DataConfidence;
 use App\Domain\Reconciliation\ValueObjects\ReconciliationResult;
@@ -38,6 +39,7 @@ final readonly class OperationProgress
         public ?ReconciliationResult $reconciliation,
         public array $activeExceptions,
         public int $openCases,
+        public ?LaytimeResult $laytime = null,
     ) {}
 
     public function hasActivity(): bool

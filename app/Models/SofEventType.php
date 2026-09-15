@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Laytime\Enums\LaytimeEffect;
 use App\Domain\Sof\Enums\SofCategory;
 use App\Domain\Sof\Enums\SofMilestone;
 use App\Support\Audit\Auditable;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property SofCategory $category
  * @property SofMilestone|null $milestone
  * @property bool $is_period
+ * @property LaytimeEffect $laytime_effect
  * @property bool $is_active
  * @property int $sort_order
  */
@@ -39,6 +41,7 @@ class SofEventType extends Model
             'category' => SofCategory::class,
             'milestone' => SofMilestone::class,
             'is_period' => 'boolean',
+            'laytime_effect' => LaytimeEffect::class,
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

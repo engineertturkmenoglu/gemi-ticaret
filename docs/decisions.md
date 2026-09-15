@@ -615,3 +615,19 @@ reconciliation; a repeated import doubles quantities.
 - Sections follow permissions (trips, reconciliation, exceptions), so an executive sees quantities and risk without trip
   details and a field operator sees progress without commercial figures.
 - Laytime remaining and demurrage exposure join the panel in Phase 5.
+
+## ADR-042 — Laytime engine rules (v1)
+
+**Decision.** `LaytimeCalculator` is pure and works in whole minutes on UTC instants; calendar rules use the port's zone.
+- Allowance: fixed hours from the contract, else cargo quantity ÷ discharge rate per day (half-up to the minute).
+- Commencement: NOR tendered + notice time; if cargo work started earlier, at commencement (time used counts); without a
+  NOR, at commencement. "Berth or not berth": waiting for a berth after notice time counts unless an excluded SOF period
+  covers it. End: completion of cargo; open calculations run until now and are *provisional* (no despatch).
+- Exceptions before expiry: excluded SOF periods (default per event type, overridable per calculation); SHEX and SHEXEIU
+  except Sundays and holidays even if used (SHEX is read as "even if used" and noted), SSHEX also Saturdays, SHEXUU only
+  while work is stopped (any SOF stoppage period). Days are full local calendar days; holiday calendars are an input (none
+  configured yet — noted).
+- Once laytime has expired, every minute counts as demurrage regardless of exceptions.
+- Demurrage = minutes × rate per day ÷ 1,440; despatch = laytime saved × despatch rate ÷ 1,440, final calculations only.
+- Not modelled yet (explicit overrides instead): reversible laytime between ports, half-rate demurrage for specific
+  events, WIBON/WIPON variants, working-hour (WWD) clocks.

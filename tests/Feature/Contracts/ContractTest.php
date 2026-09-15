@@ -101,6 +101,7 @@ final class ContractTest extends TestCase
             'discharge_rate_unit' => 't',
             'laytime_basis' => 'shinc',
             'notice_time_hours' => '6',
+            'laytime_allowed_hours' => '55.5',
             'demurrage_rate_per_day' => '18000',
             'despatch_rate_per_day' => '9000',
             'demurrage_currency' => 'USD',
@@ -124,6 +125,7 @@ final class ContractTest extends TestCase
         $this->assertSame('18000.0000', $contract->demurrage_rate_per_day);
         $this->assertSame('USD', $contract->demurrageRate()?->currency);
         $this->assertSame(90, $contract->claim_time_bar_days);
+        $this->assertSame('55.50', $contract->laytime_allowed_hours);
 
         $this->actingAs($this->commercial)->get("/contracts/{$contract->ulid}")
             ->assertOk()

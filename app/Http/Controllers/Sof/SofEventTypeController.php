@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sof;
 
+use App\Domain\Laytime\Enums\LaytimeEffect;
 use App\Domain\Sof\Actions\SaveCustomSofEventType;
 use App\Domain\Sof\Enums\SofCategory;
 use App\Domain\Sof\Exceptions\InvalidSofEvent;
@@ -51,10 +52,11 @@ final class SofEventTypeController extends Controller
             'category' => ['required', Rule::enum(SofCategory::class)],
             'is_period' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
+            'laytime_effect' => ['nullable', Rule::enum(LaytimeEffect::class)],
         ]);
 
         try {
-            $save($validated['name'], SofCategory::from($validated['category']), $request->boolean('is_period'), $type === null || $request->boolean('is_active'), $type);
+            $save($validated['name'], SofCategory::from($validated['category']), $request->boolean('is_period'), $type === null || $request->boolean('is_active'), $type, LaytimeEffect::tryFrom((string) ($validated['laytime_effect'] ?? '')) ?? LaytimeEffect::Counts);
         } catch (InvalidSofEvent $e) {
             return back()->withInput()->withErrors([$e->field => __($e->translationKey)]);
         }

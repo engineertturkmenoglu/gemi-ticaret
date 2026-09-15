@@ -246,11 +246,14 @@ final class StatementOfFactsTest extends TestCase
     public function companies_define_their_own_event_types_without_milestones(): void
     {
         $this->actingAs($this->port)->post('/settings/sof-event-types', [
-            'name' => 'Customs inspection', 'category' => 'documentation', 'is_period' => '1', 'milestone' => 'berthed',
+            'name' => 'Customs inspection', 'category' => 'documentation', 'is_period' => '1', 'milestone' => 'berthed', 'laytime_effect' => 'excluded',
         ])->assertSessionHasNoErrors();
 
         $custom = $this->tenant()->runForCompany($this->atlas, fn () => SofEventType::query()->whereNotNull('company_id')->sole());
         $this->assertNull($custom->milestone);
+        $this->assertSame(\App\Domain\Laytime\Enums\LaytimeEffect::Excluded, $custom->laytime_effect);
+        // System defaults: rain does not count, waiting for trucks does.
+        $this->assertSame([\App\Domain\Laytime\Enums\LaytimeEffect::Excluded, \App\Domain\Laytime\Enums\LaytimeEffect::Counts], [$this->type('weather_stoppage')->laytime_effect, $this->type('awaiting_trucks')->laytime_effect]);
         $this->assertSame(SofCategory::Documentation, $custom->category);
 
         $this->actingAs($this->port)->post("/operations/{$this->operation->ulid}/sof", [

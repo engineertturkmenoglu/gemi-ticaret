@@ -53,6 +53,7 @@
                 </div>
                 <x-select name="laytime_basis" :label="__('contracts.fields.laytime_basis')" :options="$laytimeBases" :selected="$contract?->laytime_basis?->value" :placeholder="__('ui.none')" />
                 <x-input name="notice_time_hours" type="number" :label="__('contracts.fields.notice_time_hours')" :value="$contract?->notice_time_hours" optional />
+                <x-input name="laytime_allowed_hours" inputmode="decimal" :label="__('contracts.fields.laytime_allowed_hours')" :value="old('laytime_allowed_hours', $contract?->laytime_allowed_hours)" :hint="__('contracts.hints.laytime_allowed_hours')" optional />
                 <x-input name="demurrage_rate_per_day" inputmode="decimal" :label="__('contracts.fields.demurrage_rate_per_day')" :value="$dec($contract?->demurrage_rate_per_day)" optional />
                 <x-input name="despatch_rate_per_day" inputmode="decimal" :label="__('contracts.fields.despatch_rate_per_day')" :value="$dec($contract?->despatch_rate_per_day)" optional />
                 <x-select name="demurrage_currency" :label="__('contracts.fields.demurrage_currency')" :options="$currencies" :selected="$contract?->demurrage_currency" :placeholder="__('ui.none')" />

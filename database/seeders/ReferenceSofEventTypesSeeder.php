@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Domain\Laytime\Enums\LaytimeEffect;
 use App\Domain\Sof\Enums\SofCategory as C;
 use App\Domain\Sof\Enums\SofMilestone as M;
 use App\Models\SofEventType;
@@ -18,6 +19,9 @@ class ReferenceSofEventTypesSeeder extends Seeder
     /**
      * @var list<array{0: string, 1: C, 2: M|null, 3: bool}>
      */
+    /** Default laytime effect; calculations can override per event with a reason. */
+    private const array EXCLUDED_FROM_LAYTIME = ['weather_stoppage', 'equipment_breakdown', 'shifting', 'shore_holiday', 'initial_draft_survey', 'final_draft_survey'];
+
     private const array TYPES = [
         ['arrived_roads', C::Arrival, M::Arrived, false],
         ['anchored', C::Arrival, null, false],
@@ -52,6 +56,7 @@ class ReferenceSofEventTypesSeeder extends Seeder
                     'category' => $category,
                     'milestone' => $milestone,
                     'is_period' => $isPeriod,
+                    'laytime_effect' => in_array($code, self::EXCLUDED_FROM_LAYTIME, true) ? LaytimeEffect::Excluded : LaytimeEffect::Counts,
                     'is_active' => true,
                     'sort_order' => ($index + 1) * 10,
                 ]);

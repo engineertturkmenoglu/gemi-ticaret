@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Sof\Actions;
 
+use App\Domain\Laytime\Enums\LaytimeEffect;
 use App\Domain\Sof\Enums\SofCategory;
 use App\Domain\Sof\Exceptions\InvalidSofEvent;
 use App\Models\SofEventType;
@@ -15,7 +16,7 @@ use Illuminate\Support\Str;
  */
 final class SaveCustomSofEventType
 {
-    public function __invoke(string $name, SofCategory $category, bool $isPeriod, bool $isActive = true, ?SofEventType $type = null): SofEventType
+    public function __invoke(string $name, SofCategory $category, bool $isPeriod, bool $isActive = true, ?SofEventType $type = null, LaytimeEffect $laytimeEffect = LaytimeEffect::Counts): SofEventType
     {
         if ($type !== null && $type->isGlobal()) {
             throw new InvalidSofEvent('name', 'sof.errors.system_type_readonly');
@@ -33,7 +34,7 @@ final class SaveCustomSofEventType
         }
 
         $type ??= new SofEventType;
-        $type->fill(['code' => $code, 'name' => $name, 'category' => $category, 'is_period' => $isPeriod, 'is_active' => $isActive, 'sort_order' => 500]);
+        $type->fill(['code' => $code, 'name' => $name, 'category' => $category, 'is_period' => $isPeriod, 'laytime_effect' => $laytimeEffect, 'is_active' => $isActive, 'sort_order' => 500]);
         $type->save();
 
         return $type;

@@ -51,6 +51,7 @@ return [
         'discharge_rate_unit' => 'Unit',
         'laytime_basis' => 'Laytime basis',
         'notice_time_hours' => 'Notice time (hours)',
+        'laytime_allowed_hours' => 'Laytime allowed (hours)',
         'demurrage_rate_per_day' => 'Demurrage rate per day',
         'despatch_rate_per_day' => 'Despatch rate per day',
         'demurrage_currency' => 'Currency',
@@ -59,6 +60,7 @@ return [
         'operation' => 'Operation',
     ],
     'hints' => [
+        'laytime_allowed_hours' => 'Fixed allowance. Leave empty to use cargo quantity ÷ discharge rate per day.',
         'price_formula' => 'E.g. "API2 monthly average of BL month + USD 2.50/t". Recorded as written; final pricing is applied at invoicing.',
         'claim_time_bar_days' => 'Days after completion within which a demurrage claim with documents must be submitted. Required with a demurrage rate.',
         'quantity_tolerance_pct' => 'More-or-less option, e.g. 10 for ±10 %.',

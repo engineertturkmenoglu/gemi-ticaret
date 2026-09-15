@@ -16,6 +16,7 @@
         __('contracts.fields.discharge_rate') => $contract->discharge_rate_base !== null ? $quantities->format(App\Domain\Measurement\ValueObjects\Quantity::fromStorage($contract->discharge_rate_base, $unit($contract->discharge_rate_unit)->dimension()), $unit($contract->discharge_rate_unit), 0) : null,
         __('contracts.fields.laytime_basis') => $contract->laytime_basis?->label(),
         __('contracts.fields.notice_time_hours') => $contract->notice_time_hours,
+        __('contracts.fields.laytime_allowed_hours') => $contract->laytime_allowed_hours,
         __('contracts.fields.demurrage_rate_per_day') => $contract->demurrageRate() ? __('contracts.per_day', ['amount' => $contract->demurrageRate()->format()]) : null,
         __('contracts.fields.despatch_rate_per_day') => $contract->despatchRate() ? __('contracts.per_day', ['amount' => $contract->despatchRate()->format()]) : null,
         __('contracts.fields.claim_time_bar_days') => $contract->claim_time_bar_days,

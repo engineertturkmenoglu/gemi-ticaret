@@ -53,6 +53,7 @@ final class SaveContract
             'discharge_rate_unit' => $dischargeRate !== null ? $rateUnit->value : null,
             'laytime_basis' => $data->laytimeBasis,
             'notice_time_hours' => $data->noticeTimeHours,
+            'laytime_allowed_hours' => $data->laytimeAllowedHours,
             'demurrage_rate_per_day' => $data->demurrageRatePerDay !== null && $data->demurrageCurrency !== null ? Money::of($data->demurrageRatePerDay, $data->demurrageCurrency)->toStorage() : null,
             'despatch_rate_per_day' => $data->despatchRatePerDay !== null && $data->demurrageCurrency !== null ? Money::of($data->despatchRatePerDay, $data->demurrageCurrency)->toStorage() : null,
             'demurrage_currency' => $data->demurrageRatePerDay !== null || $data->despatchRatePerDay !== null ? $data->demurrageCurrency : null,

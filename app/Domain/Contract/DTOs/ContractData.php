@@ -44,6 +44,7 @@ final readonly class ContractData
         public ?UnitOfMeasure $dischargeRateUnit = null,
         public ?LaytimeBasis $laytimeBasis = null,
         public ?int $noticeTimeHours = null,
+        public ?string $laytimeAllowedHours = null,
         public ?string $demurrageRatePerDay = null,
         public ?string $despatchRatePerDay = null,
         public ?string $demurrageCurrency = null,

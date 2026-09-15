@@ -51,6 +51,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property string|null $discharge_rate_unit
  * @property LaytimeBasis|null $laytime_basis
  * @property int|null $notice_time_hours
+ * @property string|null $laytime_allowed_hours
  * @property string|null $demurrage_rate_per_day
  * @property string|null $despatch_rate_per_day
  * @property string|null $demurrage_currency
@@ -88,6 +89,7 @@ class Contract extends Model implements HasDocuments
             'quantity_tolerance_pct' => 'decimal:4',
             'unit_price' => 'decimal:4',
             'discharge_rate_base' => 'decimal:3',
+            'laytime_allowed_hours' => 'decimal:2',
             'demurrage_rate_per_day' => 'decimal:4',
             'despatch_rate_per_day' => 'decimal:4',
             'notice_time_hours' => 'integer',

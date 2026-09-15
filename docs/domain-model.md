@@ -177,6 +177,13 @@ exceptions by severity, open cases.
 
 ## 6. Laytime & demurrage (Phase 5)
 
+✅ Laytime engine (5.1): `LaytimeCalculator` (pure, `laytime@1`) over `LaytimeInputs` (port zone, `LaytimeBasis`, `LaytimeAllowance`
+fixed hours or quantity ÷ rate per day, NOR tendered, notice hours, commenced/completed, `LaytimePeriod`s with `LaytimeEffect`
+counts/excluded, holidays, demurrage/despatch rates, confidences, overrides) → `LaytimeResult` (stage, commencement, end,
+allowed/used/excepted/remaining minutes, expiry, demurrage/despatch minutes and Money, `LaytimeSegment` timeline, notes,
+input hash). `SofEventType.laytime_effect` (system defaults: weather, breakdown, shifting, shore holiday, draft surveys
+excluded); `Contract.laytime_allowed_hours`.
+
 ⏳ `LaytimeCalculation` (contract terms snapshot, SOF snapshot, engine version, allowed / used /
 remaining, deductions, manual overrides with reason/user/old/new), ⏳ `DemurrageClaim`
 (`claimed`, `agreed`, `settled` Money; `completed_at`, `time_bar_days` from contract,

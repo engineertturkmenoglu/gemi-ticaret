@@ -51,6 +51,7 @@ return [
         'discharge_rate_unit' => 'Birim',
         'laytime_basis' => 'Starya esası',
         'notice_time_hours' => 'Bildirim süresi (saat)',
+        'laytime_allowed_hours' => 'İzin verilen laytime (saat)',
         'demurrage_rate_per_day' => 'Günlük demuraj ücreti',
         'despatch_rate_per_day' => 'Günlük despatch ücreti',
         'demurrage_currency' => 'Para birimi',
@@ -59,6 +60,7 @@ return [
         'operation' => 'Operasyon',
     ],
     'hints' => [
+        'laytime_allowed_hours' => 'Sabit süre. Boş bırakılırsa yük miktarı ÷ günlük tahliye hızı kullanılır.',
         'price_formula' => 'Ör. "Konşimento ayı API2 aylık ortalaması + 2,50 USD/t". Yazıldığı gibi kaydedilir; nihai fiyat faturalamada uygulanır.',
         'claim_time_bar_days' => 'Tamamlanmadan sonra belgeli demuraj talebinin sunulması gereken gün sayısı. Demuraj ücreti varsa zorunludur.',
         'quantity_tolerance_pct' => 'Fazla-eksik opsiyonu, ör. ±%10 için 10.',

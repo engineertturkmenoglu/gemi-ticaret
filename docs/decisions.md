@@ -452,3 +452,29 @@ truck ticket directly distorts reconciliation.
 
 **Consequences.** Clearing browser data before sync loses unsent captures (shown as a count on the
 screen). Photos/attachments are not queued yet (Slice 3.4).
+
+## ADR-034 — Ticket photo checks are evidence indicators, not gates
+
+**Context.** SPEC asks for geotag + EXIF verification of weighbridge ticket photos to show the leg
+was physically where and when it was recorded and to flag edited images. EXIF is easy to strip and
+can be forged; phones often omit GPS.
+
+**Decision.**
+- A photo creates a `PhotoEvidence` row next to the measurement; the measurement is never edited and
+  never rejected because of its photo. The file is an operation document (sniffed MIME, SHA-256) and
+  cannot be deleted while it is evidence (same for SOF/measurement source documents).
+- Checks are deterministic (`PhotoVerifier`) with thresholds in `config/cargoflow.php`:
+  distance to the reference location (the capture device's position when recorded, otherwise the
+  discharge port for port tickets) > 1.5 km; capture time vs weighing time > 45 min; capture after
+  upload; image-editor `Software` tag; `DateTime` later than `DateTimeOriginal` by > 2 min; the same
+  file (hash, within the tenant only) attached to another weighing; a destination ticket
+  photographed at the port.
+- Findings are split into **inconsistencies** (status `review`) and **limitations** (no EXIF, no GPS,
+  no reference location, camera time zone assumed → status `partial`). `consistent` requires both
+  place and time to have been checked. Missing data is never presented as fraud.
+- EXIF rationals are converted exactly (brick/math); the haversine distance uses floats and is
+  stored in whole metres — acceptable because it is an indicator, not a quantity or money figure.
+- Destination sites have no coordinates yet, so destination photos can only be compared with the
+  device position or flagged as taken at the port; site geofences come with destination master data.
+- Only JPEG/TIFF EXIF is read (PHP `exif`); HEIC/WebP/PNG photos are stored and marked `no_metadata`.
+  Offline-queued captures do not carry photos yet.

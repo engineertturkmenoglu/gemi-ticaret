@@ -36,6 +36,7 @@ trait WeighbridgeInput
             'latitude' => ['nullable', 'decimal:0,6', 'between:-90,90'],
             'longitude' => ['nullable', 'decimal:0,6', 'between:-180,180'],
             'client_uuid' => ['nullable', 'uuid'],
+            'photo' => ['nullable', 'file', 'max:25600'],
         ];
     }
 

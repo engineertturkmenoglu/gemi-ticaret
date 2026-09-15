@@ -14,8 +14,10 @@ use App\Support\Database\HasPublicUlid;
 use App\Support\Tenancy\BelongsToCompany;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Every quantity observation, whatever the cargo type (SPEC §3.2).
@@ -47,6 +49,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $supersede_reason
  * @property-read TransportLeg|null $leg
  * @property-read User|null $recordedBy
+ * @property-read Collection<int, PhotoEvidence> $photoEvidence
  */
 class MeasurementEvent extends Model
 {
@@ -104,5 +107,13 @@ class MeasurementEvent extends Model
     public function recordedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by_user_id');
+    }
+
+    /**
+     * @return HasMany<PhotoEvidence, $this>
+     */
+    public function photoEvidence(): HasMany
+    {
+        return $this->hasMany(PhotoEvidence::class)->orderBy('id');
     }
 }

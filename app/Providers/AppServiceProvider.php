@@ -20,6 +20,7 @@ use App\Models\Document;
 use App\Models\Driver;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
+use App\Models\PhotoEvidence;
 use App\Models\Port;
 use App\Models\Role;
 use App\Models\SofEvent;
@@ -77,6 +78,7 @@ class AppServiceProvider extends ServiceProvider
             'driver' => Driver::class,
             'transport_leg' => TransportLeg::class,
             'measurement_event' => MeasurementEvent::class,
+            'photo_evidence' => PhotoEvidence::class,
             'audit_log' => AuditLog::class,
         ]);
 

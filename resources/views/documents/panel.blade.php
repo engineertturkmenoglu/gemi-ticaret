@@ -1,8 +1,10 @@
 {{-- Documents attached to $parent (a HasDocuments model); $documents is the already-loaded list. --}}
 <x-card :title="__('documents.title')">
-    @error('file')
-        <p role="alert" class="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>
-    @enderror
+    @foreach (['file', 'document'] as $field)
+        @error($field)
+            <p role="alert" class="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>
+        @enderror
+    @endforeach
 
     @if ($documents->isEmpty())
         <p class="text-sm text-slate-500">{{ __('documents.empty') }}</p>

@@ -8,7 +8,7 @@
     </div>
 
     <x-card :title="__('trips.load.title')" :description="__('trips.load.help', ['port' => $operation->dischargePort->name])">
-        <form method="POST" action="{{ route('operations.trips.store', $operation) }}" class="space-y-3">
+        <form method="POST" action="{{ route('operations.trips.store', $operation) }}" enctype="multipart/form-data" class="space-y-3">
             @csrf
             <div class="grid gap-3 sm:grid-cols-2">
                 <x-input id="load-vehicle" name="vehicle" :label="__('trips.fields.vehicle')" list="known-plates" autocapitalize="characters" autocomplete="off" required />
@@ -45,7 +45,7 @@
                             <span><span class="font-mono font-semibold">{{ $leg->vehicle_display }}</span> <span class="text-sm text-slate-500">#{{ $leg->sequence }}</span></span>
                             <span class="text-xs text-slate-500">{{ __('trips.departed', ['time' => $leg->departed_at?->setTimezone($operation->dischargePort->zone())->format('d.m H:i')]) }}</span>
                         </button>
-                        <form x-cloak x-show="open" method="POST" action="{{ route('trips.arrival', $leg) }}" class="space-y-3 border-t border-slate-100 p-3">
+                        <form x-cloak x-show="open" method="POST" action="{{ route('trips.arrival', $leg) }}" enctype="multipart/form-data" class="space-y-3 border-t border-slate-100 p-3">
                             @csrf
                             @include('trips.partials.weights', ['prefix' => 'arrival-'.$leg->ulid])
                             <x-button class="w-full sm:w-auto">{{ __('trips.arrival.submit') }}</x-button>

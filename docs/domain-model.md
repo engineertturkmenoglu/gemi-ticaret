@@ -120,7 +120,10 @@ carrier, matched asset/trailer/driver, vehicle identifier as captured, waybill, 
 UTC, cancellation reason, `client_uuid` idempotency key), ✅ `MeasurementEvent` (point, method, dimension, net
 `quantity_base`, weighbridge gross/tare, original value + unit, moisture %, confidence, measured_at UTC, ticket
 number, source document, coordinates, `client_uuid` of the capturing device; corrections supersede with reason — old rows remain), `TripSummary`
-(SQL aggregates over current, non-cancelled figures).
+(SQL aggregates over current, non-cancelled figures), ✅ `PhotoEvidence` (ticket photo of a measurement: operation
+document + SHA-256, EXIF capture time UTC with offset-known flag, GPS, camera/software, reference location and source
+device/port, distance to reference and to the port, time delta to the weighing, `PhotoVerificationStatus`
+consistent/partial/review and `PhotoFlag` list; written once, never edits the measurement).
 
 ## 4. Port operation (Phase 2)
 

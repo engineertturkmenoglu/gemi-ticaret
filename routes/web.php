@@ -27,6 +27,7 @@ use App\Http\Controllers\Sof\SofEventController;
 use App\Http\Controllers\Sof\SofEventTypeController;
 use App\Http\Controllers\Tenancy\SwitchCompanyController;
 use App\Http\Controllers\Trips\CaptureApiController;
+use App\Http\Controllers\Trips\TicketPhotoController;
 use App\Http\Controllers\Trips\TripController;
 use Illuminate\Support\Facades\Route;
 
@@ -74,6 +75,7 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('trips/{leg}/arrival', [TripController::class, 'storeArrival'])->middleware('throttle:240,1')->name('trips.arrival');
         Route::post('trips/{leg}/cancel', [TripController::class, 'cancel'])->name('trips.cancel');
         Route::post('measurements/{measurement}/supersede', [TripController::class, 'supersede'])->name('measurements.supersede');
+        Route::post('measurements/{measurement}/photos', [TicketPhotoController::class, 'store'])->middleware('throttle:30,1')->name('measurements.photos.store');
         Route::post('operations/{operation}/transition', [OperationController::class, 'transition'])->name('operations.transition');
 
         Route::get('counterparties/search', [CounterpartyLookupController::class, 'search'])->middleware('throttle:120,1')->name('counterparties.search');

@@ -9,9 +9,11 @@ use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Enums\SystemRole;
 use App\Models\AuditChainHead;
 use App\Models\Company;
+use App\Models\PhotoEvidence;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -22,6 +24,7 @@ final class DemoCompanySeederTest extends TestCase
     #[Test]
     public function the_demo_tenant_is_usable_immediately(): void
     {
+        Storage::fake('documents');
         $this->seed(DatabaseSeeder::class);
 
         $atlas = Company::query()->where('slug', 'atlas-commodities')->sole();
@@ -38,6 +41,9 @@ final class DemoCompanySeederTest extends TestCase
             $this->assertTrue($field->can(Permission::TripsCapture->value));
             $this->assertFalse($field->can(Permission::FinanceView->value));
         });
+
+        $statuses = $this->tenant()->runForCompany($atlas, fn () => PhotoEvidence::query()->pluck('status')->map(fn ($s) => $s->value)->countBy()->all());
+        $this->assertSame(['consistent' => 2, 'partial' => 2, 'review' => 4], collect($statuses)->sortKeys()->all());
 
         $this->assertTrue(app(AuditChainVerifier::class)->verifyChain(AuditChainHead::keyFor($atlas->id))->valid);
     }

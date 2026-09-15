@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Trips;
 
 use App\Domain\Counterparty\Enums\CounterpartyType;
+use App\Domain\Evidence\Actions\AttachTicketPhoto;
+use App\Domain\Evidence\Exceptions\PhotoRejected;
 use App\Domain\Logistics\Actions\CancelTransportLeg;
 use App\Domain\Logistics\Actions\RecordTruckArrival;
 use App\Domain\Logistics\Actions\RecordTruckLoad;
@@ -17,6 +19,7 @@ use App\Domain\Logistics\ValueObjects\WeighbridgeReading;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Reconciliation\Enums\DataConfidence;
+use App\Domain\Reconciliation\Enums\MeasurementPoint;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Trips\TruckArrivalRequest;
 use App\Http\Requests\Trips\TruckLoadRequest;
@@ -32,6 +35,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
@@ -47,7 +51,7 @@ final class TripController extends Controller
         ]);
 
         $legs = $operation->transportLegs()
-            ->with(['measurements' => fn ($q) => $q->orderBy('id'), 'carrier:id,name', 'driver:id,full_name,anonymized_at'])
+            ->with(['measurements' => fn ($q) => $q->orderBy('id'), 'measurements.photoEvidence.document', 'carrier:id,name', 'driver:id,full_name,anonymized_at'])
             ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where(fn ($w) => $w
                 ->where('vehicle_identifier', 'like', '%'.$normalizer->normalize($term).'%')
                 ->orWhere('waybill_number', $term)
@@ -96,7 +100,7 @@ final class TripController extends Controller
         return view('trips.offline', ['operation' => $operation->loadMissing('dischargePort')]);
     }
 
-    public function storeLoad(TruckLoadRequest $request, Operation $operation, RecordTruckLoad $record): RedirectResponse
+    public function storeLoad(TruckLoadRequest $request, Operation $operation, RecordTruckLoad $record, AttachTicketPhoto $attach): RedirectResponse
     {
         try {
             $leg = $record($this->actor($request), $operation, $request->toData($operation->loadMissing('dischargePort')));
@@ -104,18 +108,39 @@ final class TripController extends Controller
             return back()->withInput()->withErrors([$e->field => __($e->translationKey)]);
         }
 
-        return redirect()->route('operations.trips.capture', $operation)->with('status', __('trips.flash.loaded', ['vehicle' => $leg->vehicle_display, 'sequence' => $leg->sequence]));
+        return $this->withPhoto($request, $attach, $leg->unsetRelation('measurements')->measurementAt(MeasurementPoint::WeighbridgePort),
+            redirect()->route('operations.trips.capture', $operation)->with('status', __('trips.flash.loaded', ['vehicle' => $leg->vehicle_display, 'sequence' => $leg->sequence])));
     }
 
-    public function storeArrival(TruckArrivalRequest $request, TransportLeg $leg, RecordTruckArrival $record): RedirectResponse
+    public function storeArrival(TruckArrivalRequest $request, TransportLeg $leg, RecordTruckArrival $record, AttachTicketPhoto $attach): RedirectResponse
     {
         try {
-            $record($this->actor($request), $leg, $request->toData($leg));
+            $leg = $record($this->actor($request), $leg, $request->toData($leg));
         } catch (InvalidTrip $e) {
             return back()->withInput()->withErrors([$e->field => __($e->translationKey)]);
         }
 
-        return redirect()->route('operations.trips.capture', $leg->operation)->with('status', __('trips.flash.arrived', ['vehicle' => $leg->vehicle_display, 'sequence' => $leg->sequence]));
+        return $this->withPhoto($request, $attach, $leg->unsetRelation('measurements')->measurementAt(MeasurementPoint::WeighbridgeDestination),
+            redirect()->route('operations.trips.capture', $leg->operation)->with('status', __('trips.flash.arrived', ['vehicle' => $leg->vehicle_display, 'sequence' => $leg->sequence])));
+    }
+
+    /**
+     * The trip is recorded even when its optional photo is rejected; the user sees why.
+     */
+    private function withPhoto(Request $request, AttachTicketPhoto $attach, ?MeasurementEvent $measurement, RedirectResponse $response): RedirectResponse
+    {
+        $photo = $request->file('photo');
+        if (! $photo instanceof UploadedFile || $measurement === null) {
+            return $response;
+        }
+
+        try {
+            $attach($this->actor($request), $measurement, $photo);
+        } catch (PhotoRejected $e) {
+            return $response->withErrors(['photo' => __($e->translationKey)]);
+        }
+
+        return $response;
     }
 
     public function supersede(Request $request, MeasurementEvent $measurement, SupersedeMeasurement $supersede): RedirectResponse

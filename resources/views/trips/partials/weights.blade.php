@@ -10,3 +10,6 @@
     <x-input :id="$prefix.'-measured'" name="measured_at" type="datetime-local" :label="__('trips.fields.measured_at')" :value="$nowLocal" required />
     <x-input :id="$prefix.'-ticket'" name="ticket_number" :label="__('trips.fields.ticket_number')" inputmode="numeric" optional />
 </div>
+<div>
+    <x-input :id="$prefix.'-photo'" name="photo" type="file" accept="image/*" capture="environment" :label="__('evidence.photo')" :hint="__('evidence.attach_help')" optional />
+</div>

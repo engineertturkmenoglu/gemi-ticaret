@@ -25,6 +25,20 @@ return [
         'vessel_data' => env('VESSEL_DATA_PROVIDER', NullVesselDataProvider::class),
     ],
 
+    /*
+     * Ticket photo checks (Slice 3.4). Indicators for review, not automatic rejections.
+     */
+    'evidence' => [
+        'photo_max_distance_m' => (int) env('EVIDENCE_PHOTO_MAX_DISTANCE_M', 1500),
+        'photo_max_time_delta_minutes' => (int) env('EVIDENCE_PHOTO_MAX_TIME_DELTA_MINUTES', 45),
+        'photo_max_modified_delay_seconds' => 120,
+        // Case-insensitive fragments of the EXIF Software tag written by image editors.
+        'editing_software' => [
+            'photoshop', 'lightroom', 'gimp', 'snapseed', 'picsart', 'pixelmator', 'affinity', 'canva',
+            'paint.net', 'facetune', 'photodirector', 'fotor', 'polarr', 'vsco', 'remini', 'luminar',
+        ],
+    ],
+
     'company_defaults' => [
         'timezone' => 'UTC',
         'reporting_currency' => 'USD',

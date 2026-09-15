@@ -36,6 +36,10 @@
         <x-button variant="secondary">{{ __('ui.filter') }}</x-button>
     </form>
 
+    @error('photo')
+        <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
+    @enderror
+
     @if ($legs->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('trips.empty') }}</p></x-card>
     @else
@@ -59,6 +63,9 @@
                         <div><dt class="text-xs text-slate-500">{{ __('trips.destination') }}</dt><dd class="font-medium">{{ $in ? $quantities->format($in->quantity(), scale: 3) : '—' }}</dd>@if ($in)<dd class="text-xs text-slate-500">{{ $in->measured_at->setTimezone($zone)->format('d.m H:i') }}</dd>@endif</div>
                         <div><dt class="text-xs text-slate-500">{{ __('trips.difference') }}</dt><dd @class(['font-medium', 'text-amber-700' => $variance?->base->isNegative()])>{{ $variance ? $quantities->format($variance, App\Domain\Measurement\Enums\UnitOfMeasure::Kilogram, 0) : '—' }}</dd></div>
                     </dl>
+                    @foreach (array_filter([$out, $in]) as $m)
+                        @include('trips.partials.photo-evidence', ['measurement' => $m, 'leg' => $leg])
+                    @endforeach
                     @foreach ($leg->measurements->whereNotNull('superseded_at') as $old)
                         <p class="mt-1 text-xs text-slate-400 line-through">{{ $old->point->value === 'weighbridge_port' ? __('trips.port') : __('trips.destination') }} {{ $quantities->format($old->quantity(), scale: 3) }}</p>
                         <p class="text-xs text-slate-500">{{ __('trips.superseded', ['reason' => $old->supersede_reason]) }}</p>

@@ -36,6 +36,7 @@ return [
         'size' => 'The file is empty or larger than 25 MB.',
         'duplicate' => 'This exact file is already attached here.',
         'storage' => 'The file could not be stored. Please try again.',
+        'in_use_as_evidence' => 'This document is evidence for recorded data and cannot be removed.',
         'integrity' => 'This document failed its integrity check and cannot be served. The incident has been recorded.',
     ],
     'flash' => [

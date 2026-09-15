@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Documents;
 
 use App\Domain\Audit\Enums\AuditEvent;
 use App\Domain\Audit\Services\AuditLogger;
+use App\Domain\Document\Actions\DeleteDocument;
 use App\Domain\Document\Actions\StoreDocument;
 use App\Domain\Document\Contracts\HasDocuments;
 use App\Domain\Document\Enums\DocumentType;
@@ -80,11 +81,15 @@ final class DocumentController extends Controller
         ]);
     }
 
-    public function destroy(Document $document): RedirectResponse
+    public function destroy(Document $document, DeleteDocument $delete): RedirectResponse
     {
         Gate::authorize('delete', $document);
 
-        $document->delete();
+        try {
+            $delete($document);
+        } catch (DocumentRejected $e) {
+            return back()->withErrors(['document' => __($e->translationKey)]);
+        }
 
         return back()->with('status', __('documents.flash.deleted'));
     }

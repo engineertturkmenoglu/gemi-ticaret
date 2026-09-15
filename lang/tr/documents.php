@@ -36,6 +36,7 @@ return [
         'size' => 'Dosya boş veya 25 MB\'tan büyük.',
         'duplicate' => 'Aynı dosya burada zaten ekli.',
         'storage' => 'Dosya kaydedilemedi. Lütfen tekrar deneyin.',
+        'in_use_as_evidence' => 'Bu belge kayıtlı verilerin kanıtıdır ve kaldırılamaz.',
         'integrity' => 'Bu belge bütünlük kontrolünden geçemedi ve sunulamıyor. Olay kaydedildi.',
     ],
     'flash' => [

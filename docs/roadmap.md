@@ -27,7 +27,7 @@ at 375–1440 px.
 | 1.2 | Counterparties (multi-type, contacts, no forced logins), tenant-safe search/autocomplete endpoint, KVKK/GDPR personal-data groundwork | ✅ |
 | 1.3 | Ports (UN/LOCODE, IANA timezone, global reference + tenant-defined) and vessels (IMO validation, `VesselDataProviderInterface` + null provider) | ✅ |
 | 1.4 | Commodity-agnostic cargo: `CargoType`, `PrimaryMeasure`, `ToleranceProfile`; reconciliation interfaces, `MeasurementEvent`/`TransportLeg` enums and `ReconciliationResult` committed | ✅ |
-| 1.5 | Operations: vessel call for a cargo between ports, BL quantity, explicit status machine with audited transitions, exception-first list | ⏳ |
+| 1.5 | Operations: vessel call for a cargo between ports, BL quantity, explicit status machine with audited transitions, exception-first list | ✅ |
 | 1.6 | Contracts (structured terms, laycan, time-bar days, price formula field) and documents (private disk, SHA-256, authorized download, cross-tenant download tests) | ⏳ |
 
 ## Phase 2 — Port operation

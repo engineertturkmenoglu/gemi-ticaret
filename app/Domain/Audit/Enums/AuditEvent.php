@@ -38,6 +38,8 @@ enum AuditEvent: string
     case MemberSuspended = 'member.suspended';
     case MemberReactivated = 'member.reactivated';
 
+    case OperationStatusChanged = 'operation.status_changed';
+
     public function label(): string
     {
         // Translation keys cannot contain dots (they would be read as nesting).

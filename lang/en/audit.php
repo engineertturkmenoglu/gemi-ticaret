@@ -29,6 +29,7 @@ return [
         'vessel' => 'Vessel',
         'commodity' => 'Commodity',
         'tolerance_profile' => 'Tolerance profile',
+        'operation' => 'Operation',
         'role' => 'Role',
         'audit_log' => 'Audit entry',
     ],
@@ -64,5 +65,6 @@ return [
         'member_roles_changed' => 'Member roles changed',
         'member_suspended' => 'Member suspended',
         'member_reactivated' => 'Member reactivated',
+        'operation_status_changed' => 'Operation status changed',
     ],
 ];

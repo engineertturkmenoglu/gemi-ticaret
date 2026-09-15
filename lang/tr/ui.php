@@ -21,6 +21,7 @@ return [
     'nav' => [
         'main' => 'Ana menü',
         'dashboard' => 'Kontrol paneli',
+        'operations' => 'Operasyonlar',
         'counterparties' => 'Karşı taraflar',
         'commodities' => 'Yük tanımları',
         'vessels' => 'Gemiler',

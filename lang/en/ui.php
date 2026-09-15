@@ -21,6 +21,7 @@ return [
     'nav' => [
         'main' => 'Main navigation',
         'dashboard' => 'Dashboard',
+        'operations' => 'Operations',
         'counterparties' => 'Counterparties',
         'commodities' => 'Commodities',
         'vessels' => 'Vessels',

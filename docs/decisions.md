@@ -286,3 +286,25 @@ personal data can be erased. Both cannot hold if personal values are written int
   Without a matching profile, variances are reported but never judged "within tolerance".
 - `DataConfidence` order (strongest → weakest): confirmed, surveyor, imported, ai_extracted,
   calculated, estimated, disputed, missing.
+
+## ADR-025 — Operation lifecycle, exception-first attention, schema naming
+
+**Decision.**
+- The lifecycle is a single explicit table (`OperationStateMachine::nextStatuses`) plus guards that
+  return translated blockers; the UI shows blocked next steps with their reasons instead of hiding
+  them. There is no generic "set status". `reconciled` stays unreachable until Phase 4 provides a
+  reconciliation run — no shortcut. Every status (including open ones) is proven to reach an end
+  state by a test.
+- Commodity, ports, supplier/buyer and BL quantity/date lock once an operation is completed;
+  corrections after that belong to reconciliation/claims with their own trail.
+- Attention rules live in `OperationAttention` twice — per model (`reasons()`) and as a SQL scope
+  for counts — and a test asserts both select the same operations. Dashboard and list lead with
+  the attention count.
+- Human references `OP-YYYY-NNNN` come from a per-company, row-locked `company_sequences` counter
+  drawn inside the creating transaction (a rollback releases the number).
+- Datetime inputs for port events are local to the relevant port and converted to UTC in the
+  FormRequest; daylight-saving transitions are covered by tests (Rome, October).
+- MySQL identifiers are limited to 64 characters: composite indexes on long table names get
+  explicit short names. (A too-long generated name broke a migration mid-way; the failed
+  migration then left a lock that made later test runs deadlock — always run migrations with a
+  timeout and read the first error.)

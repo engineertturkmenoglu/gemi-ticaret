@@ -10,7 +10,18 @@
                         <x-button variant="secondary" :href="route('account.profile').'#two-factor'">{{ __('dashboard.attention.two_factor_action') }}</x-button>
                     </li>
                 @endunless
-                <li class="rounded-lg border border-slate-200 p-3 text-sm text-slate-600">{{ __('dashboard.attention.no_operations') }}</li>
+                @if ($operationsAttention === null)
+                    <li class="rounded-lg border border-slate-200 p-3 text-sm text-slate-600">{{ __('dashboard.attention.none') }}</li>
+                @elseif ($operationsAttention > 0)
+                    <li class="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <span class="text-sm font-medium text-amber-900">{{ trans_choice('operations.attention_banner', $operationsAttention, ['count' => $operationsAttention]) }}</span>
+                        <x-button variant="secondary" :href="route('operations.index', ['attention' => 1])">{{ __('operations.show_attention') }}</x-button>
+                    </li>
+                @elseif ($openOperations === 0)
+                    <li class="rounded-lg border border-slate-200 p-3 text-sm text-slate-600">{{ __('dashboard.attention.no_operations') }}</li>
+                @else
+                    <li class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{{ __('operations.attention_none') }}</li>
+                @endif
             </ul>
         </x-card>
 

@@ -37,12 +37,17 @@ Company ──< AuditLog (hash chain) ── AuditChainHead
 | ✅ `Vessel` | tenant-scoped; IMO (check digit), MMSI, flag, type, `deadweight_kg` (base unit), gross tonnage; optional enrichment via `VesselDataProviderInterface` (null provider by default, fills empty fields only, source recorded) |
 | ✅ `Commodity` | cargo definition: `CargoType`, `PrimaryMeasure`, `secondary_measures[]`, `quality_tracked`, `moisture_governed` (only dry bulk/bagged by weight), default unit; global templates + tenant-defined (`SharedOrTenantOwned`) |
 | ✅ `ToleranceProfile` | tenant-owned; commodity/load port/discharge port (NULL = any), scope leg/operation, expected loss %, tolerance %, minimum tolerance in base unit; most specific match wins (commodity 4, discharge 2, load 1) |
-| ⏳ `Operation` | vessel call for a cargo: load port, discharge port, BL quantity, status machine |
+| ✅ `Operation` | commodity from load port to discharge port; vessel, supplier/buyer/agent (type-checked); BL quantity in base unit + as captured; laycan; ETA (UTC, entered/shown in discharge port tz); `OP-YYYY-NNNN` per-company gapless reference; implements `ReconciliationSubject` |
+| ✅ `OperationStatusChange` | status history: from, to, reason, user, microsecond timestamp |
+| ✅ `CompanySequence` | per-company gapless counters, drawn inside the using transaction |
 | ⏳ `Contract` | structured terms (laycan, rates, tolerance, price formula, time-bar days) separated from the stored original document |
 | ⏳ `Document` | private storage, typed (BL, SOF, survey report, invoice…), authorized download, hash |
 
 `Operation` status: `draft → planned → nominated → arrived → berthed → discharging → completed →
-reconciled → closed` (+ `cancelled`); transitions only through `TransitionOperation` action.
+reconciled → closed`, `cancelled` (with reason) from any status before discharging ends; transitions
+only through `TransitionOperation` (row lock, guards in `OperationStateMachine`). Guards: nominated
+needs vessel + ETA; arrived needs vessel; discharging/completed need BL quantity; reconciled needs a
+reconciliation run (Phase 4). Commercial key data locks from completion.
 
 ## 3. Commodity-agnostic core (contracts committed in slice 1.4, strategies implemented in Phase 4)
 

@@ -13,6 +13,7 @@ use App\Http\Controllers\MasterData\CounterpartyLookupController;
 use App\Http\Controllers\MasterData\PortController;
 use App\Http\Controllers\MasterData\ToleranceProfileController;
 use App\Http\Controllers\MasterData\VesselController;
+use App\Http\Controllers\Operations\OperationController;
 use App\Http\Controllers\Settings\AuditLogController;
 use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Settings\InvitationController;
@@ -39,6 +40,9 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::post('/companies/switch', SwitchCompanyController::class)->name('companies.switch');
         Route::get('/settings/profile', ProfileController::class)->name('account.profile');
+
+        Route::resource('operations', OperationController::class)->except('destroy');
+        Route::post('operations/{operation}/transition', [OperationController::class, 'transition'])->name('operations.transition');
 
         Route::get('counterparties/search', [CounterpartyLookupController::class, 'search'])->middleware('throttle:120,1')->name('counterparties.search');
         Route::get('counterparties/export', [CounterpartyLookupController::class, 'export'])->middleware('throttle:10,1')->name('counterparties.export');

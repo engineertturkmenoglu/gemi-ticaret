@@ -29,6 +29,7 @@ return [
         'vessel' => 'Gemi',
         'commodity' => 'Yük tanımı',
         'tolerance_profile' => 'Tolerans profili',
+        'operation' => 'Operasyon',
         'role' => 'Rol',
         'audit_log' => 'Denetim kaydı',
     ],
@@ -64,5 +65,6 @@ return [
         'member_roles_changed' => 'Üye rolleri değiştirildi',
         'member_suspended' => 'Üye askıya alındı',
         'member_reactivated' => 'Üye yeniden etkinleştirildi',
+        'operation_status_changed' => 'Operasyon durumu değişti',
     ],
 ];

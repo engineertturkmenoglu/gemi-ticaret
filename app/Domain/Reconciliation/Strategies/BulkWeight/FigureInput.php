@@ -9,7 +9,8 @@ use App\Domain\Reconciliation\Enums\DataConfidence;
 use App\Domain\Reconciliation\ValueObjects\EvidenceReference;
 
 /**
- * A vessel-level figure as the calculator sees it: wet quantity, optional wet-basis moisture.
+ * A vessel-level figure as a calculator sees it: quantity (wet for weights), optional wet-basis
+ * moisture, and damaged units for tallies.
  */
 final readonly class FigureInput
 {
@@ -21,6 +22,7 @@ final readonly class FigureInput
         public DataConfidence $confidence,
         public ?string $moisturePct = null,
         public array $evidence = [],
+        public ?Quantity $damaged = null,
     ) {}
 
     /**
@@ -33,6 +35,7 @@ final readonly class FigureInput
             'c' => $this->confidence->value,
             'm' => $this->moisturePct,
             'e' => array_map(fn (EvidenceReference $e) => $e->type.':'.$e->ulid, $this->evidence),
+            'd' => $this->damaged?->toStorage(),
         ];
     }
 }

@@ -35,6 +35,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $quantity_base
  * @property string|null $gross_base
  * @property string|null $tare_base
+ * @property string|null $damaged_base
  * @property string $original_value
  * @property string $original_unit
  * @property string|null $moisture_pct
@@ -78,6 +79,7 @@ class MeasurementEvent extends Model
             'quantity_base' => 'decimal:3',
             'gross_base' => 'decimal:3',
             'tare_base' => 'decimal:3',
+            'damaged_base' => 'decimal:3',
             'original_value' => 'decimal:6',
             'moisture_pct' => 'decimal:4',
             'latitude' => 'decimal:6',

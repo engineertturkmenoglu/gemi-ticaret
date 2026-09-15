@@ -88,6 +88,7 @@
                                     <p class="text-xs text-slate-500">{{ __('reconciliation.basis.'.$comparison->basis) }}
                                         @if (isset($comparison->meta['delivered_legs'])) · {{ __('reconciliation.legs_meta', ['delivered' => $comparison->meta['delivered_legs'], 'legs' => $comparison->meta['legs']]) }}@endif
                                         @if (($comparison->meta['legs_out_of_tolerance'] ?? '') !== '') · {{ __('reconciliation.legs_out', ['count' => $comparison->meta['legs_out_of_tolerance']]) }}@endif
+                                        @if (! empty($comparison->meta['damaged'])) · {{ __('reconciliation.damaged_meta', ['count' => $comparison->meta['damaged']]) }}@endif
                                     </p>
                                 </td>
                                 <td class="whitespace-nowrap px-2 py-2 text-right">{{ $quantities->format($comparison->reference, scale: 3) }}</td>

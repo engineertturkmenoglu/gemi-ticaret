@@ -29,21 +29,22 @@ final class VesselFigureController extends Controller
 
         $figures = $operation->measurements()
             ->whereNull('transport_leg_id')
-            ->whereIn('point', [MeasurementPoint::Origin, MeasurementPoint::DraftSurvey, MeasurementPoint::ShipFigure])
+            ->whereIn('point', [MeasurementPoint::Origin, MeasurementPoint::DraftSurvey, MeasurementPoint::ShipFigure, MeasurementPoint::PieceCount])
             ->with(['surveyor:id,ulid,name', 'sourceDocument:id,ulid,title', 'recordedBy:id,name'])
             ->orderBy('measured_at')->orderBy('id')
             ->get();
 
         $byKind = [];
-        foreach (VesselFigureKind::cases() as $kind) {
+        $kinds = VesselFigureKind::relevantFor($operation->commodity);
+        foreach ($kinds as $kind) {
             $byKind[$kind->value] = $figures->filter(fn (MeasurementEvent $m) => VesselFigureKind::fromMeasurement($m->point, $m->method, $m->port_side) === $kind)->values();
         }
 
         return view('quantities.index', [
             'operation' => $operation,
             'byKind' => $byKind,
-            'kinds' => VesselFigureKind::cases(),
-            'units' => UnitOfMeasure::options($operation->commodity->primary_measure->dimension()),
+            'kinds' => $kinds,
+            'units' => array_merge(...array_map(fn ($d) => UnitOfMeasure::options($d), $operation->commodity->measuredDimensions())),
             'surveyors' => Counterparty::query()->active()->ofType(CounterpartyType::Surveyor)->orderBy('name')->limit(200)->pluck('name', 'ulid')->all(),
             'documents' => $operation->documents()->latest('id')->limit(100)->pluck('title', 'ulid')->all(),
         ]);

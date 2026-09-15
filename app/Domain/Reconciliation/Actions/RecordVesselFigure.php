@@ -7,6 +7,7 @@ namespace App\Domain\Reconciliation\Actions;
 use App\Domain\Audit\Enums\AuditEvent;
 use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Counterparty\Enums\CounterpartyType;
+use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Reconciliation\DTOs\VesselFigureData;
 use App\Domain\Reconciliation\Enums\VesselFigureKind;
@@ -61,6 +62,7 @@ final readonly class RecordVesselFigure
                 'original_value' => $data->quantity,
                 'original_unit' => $data->unit->value,
                 'moisture_pct' => $data->moisturePct,
+                'damaged_base' => $data->damaged !== null ? BigDecimal::of($data->damaged)->toScale(3)->toString() : null,
                 'confidence' => $data->confidence,
                 'measured_at' => $data->measuredAt,
                 'ticket_number' => $data->reference,
@@ -78,8 +80,8 @@ final readonly class RecordVesselFigure
                 ])->save());
 
                 $this->audit->record(AuditEvent::MeasurementSuperseded, $locked,
-                    ['quantity_base' => $locked->quantity_base, 'moisture_pct' => $locked->moisture_pct],
-                    ['quantity_base' => $figure->quantity_base, 'moisture_pct' => $figure->moisture_pct],
+                    ['quantity_base' => $locked->quantity_base, 'moisture_pct' => $locked->moisture_pct, 'damaged_base' => $locked->damaged_base],
+                    ['quantity_base' => $figure->quantity_base, 'moisture_pct' => $figure->moisture_pct, 'damaged_base' => $figure->damaged_base],
                     metadata: ['replacement' => $figure->ulid, 'kind' => $data->kind->value], reason: trim((string) $reason), actor: $actor);
             }
 
@@ -91,11 +93,24 @@ final readonly class RecordVesselFigure
     {
         $commodity = $operation->loadMissing('commodity')->commodity;
 
-        if ($data->unit->dimension() !== $commodity->primary_measure->dimension()) {
+        if (! in_array($data->unit->dimension(), $commodity->measuredDimensions(), true)
+            || ($data->kind->requiredDimension() !== null && $data->unit->dimension() !== $data->kind->requiredDimension())) {
             throw new InvalidVesselFigure('unit', 'operations.errors.quantity_dimension');
+        }
+        if ($data->damaged !== null) {
+            $damaged = BigDecimal::of($data->damaged);
+            if (! $data->kind->isTally()) {
+                throw new InvalidVesselFigure('damaged', 'quantities.errors.damaged_only_tally');
+            }
+            if ($damaged->isNegative() || $damaged->getFractionalPart()->isZero() === false || $damaged->isGreaterThan(BigDecimal::of($data->quantity))) {
+                throw new InvalidVesselFigure('damaged', 'quantities.errors.damaged_range');
+            }
         }
         if (! BigDecimal::of($data->quantity)->isPositive()) {
             throw new InvalidVesselFigure('quantity', 'quantities.errors.positive');
+        }
+        if ($data->unit->dimension() === Dimension::Count && BigDecimal::of($data->quantity)->getFractionalPart()->isZero() === false) {
+            throw new InvalidVesselFigure('quantity', 'quantities.errors.whole_units');
         }
         if ($data->measuredAt->greaterThan(CarbonImmutable::now('UTC')->addMinutes(self::FUTURE_TOLERANCE_MINUTES))) {
             throw new InvalidVesselFigure('measured_at', 'trips.errors.future');
@@ -105,7 +120,7 @@ final readonly class RecordVesselFigure
         }
 
         if ($data->moisturePct !== null) {
-            if (! $commodity->moisture_governed) {
+            if (! $commodity->moisture_governed || $data->unit->dimension() !== Dimension::Mass) {
                 throw new InvalidVesselFigure('moisture_pct', 'quantities.errors.moisture_not_governed');
             }
             $moisture = BigDecimal::of($data->moisturePct);

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Reconciliation\Enums;
 
+use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Sof\Enums\PortSide;
+use App\Models\Commodity;
 
 /**
  * The vessel-level quantity figures a bulk reconciliation is built from. Each kind is a fixed
@@ -17,6 +19,8 @@ enum VesselFigureKind: string
     case DischargeDraftSurvey = 'discharge_draft_survey';
     case ShipFigureLoad = 'ship_figure_load';
     case ShipFigureDischarge = 'ship_figure_discharge';
+    case LoadTally = 'load_tally';
+    case DischargeTally = 'discharge_tally';
 
     public function point(): MeasurementPoint
     {
@@ -24,6 +28,7 @@ enum VesselFigureKind: string
             self::BillOfLading => MeasurementPoint::Origin,
             self::LoadDraftSurvey, self::DischargeDraftSurvey => MeasurementPoint::DraftSurvey,
             self::ShipFigureLoad, self::ShipFigureDischarge => MeasurementPoint::ShipFigure,
+            self::LoadTally, self::DischargeTally => MeasurementPoint::PieceCount,
         };
     }
 
@@ -31,6 +36,7 @@ enum VesselFigureKind: string
     {
         return match ($this) {
             self::LoadDraftSurvey, self::DischargeDraftSurvey => MeasurementMethod::DraftSurvey,
+            self::LoadTally, self::DischargeTally => MeasurementMethod::Tally,
             default => MeasurementMethod::Declared,
         };
     }
@@ -38,15 +44,15 @@ enum VesselFigureKind: string
     public function side(): PortSide
     {
         return match ($this) {
-            self::BillOfLading, self::LoadDraftSurvey, self::ShipFigureLoad => PortSide::Load,
-            self::DischargeDraftSurvey, self::ShipFigureDischarge => PortSide::Discharge,
+            self::BillOfLading, self::LoadDraftSurvey, self::ShipFigureLoad, self::LoadTally => PortSide::Load,
+            self::DischargeDraftSurvey, self::ShipFigureDischarge, self::DischargeTally => PortSide::Discharge,
         };
     }
 
     public function defaultConfidence(): DataConfidence
     {
         return match ($this) {
-            self::LoadDraftSurvey, self::DischargeDraftSurvey => DataConfidence::Surveyor,
+            self::LoadDraftSurvey, self::DischargeDraftSurvey, self::LoadTally, self::DischargeTally => DataConfidence::Surveyor,
             default => DataConfidence::Confirmed,
         };
     }
@@ -54,6 +60,35 @@ enum VesselFigureKind: string
     public function isSurvey(): bool
     {
         return $this->method() === MeasurementMethod::DraftSurvey;
+    }
+
+    public function isTally(): bool
+    {
+        return $this->method() === MeasurementMethod::Tally;
+    }
+
+    /**
+     * The dimension a figure of this kind must be in, when fixed (a draft survey is a weight, a tally a count).
+     */
+    public function requiredDimension(): ?Dimension
+    {
+        return match (true) {
+            $this->isSurvey() => Dimension::Mass,
+            $this->isTally() => Dimension::Count,
+            default => null,
+        };
+    }
+
+    /**
+     * Kinds that make sense for a commodity: tallies for counted cargo, surveys for weighed cargo.
+     *
+     * @return list<self>
+     */
+    public static function relevantFor(Commodity $commodity): array
+    {
+        $dimensions = $commodity->measuredDimensions();
+
+        return array_values(array_filter(self::cases(), fn (self $kind) => $kind->requiredDimension() === null || in_array($kind->requiredDimension(), $dimensions, true)));
     }
 
     public static function fromMeasurement(MeasurementPoint $point, MeasurementMethod $method, ?PortSide $side): ?self

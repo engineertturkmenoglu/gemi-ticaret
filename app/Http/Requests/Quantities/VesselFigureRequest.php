@@ -41,12 +41,13 @@ final class VesselFigureRequest extends FormRequest
      */
     public function rules(): array
     {
-        $dimension = $this->operation()->loadMissing('commodity')->commodity->primary_measure->dimension();
+        $dimensions = $this->operation()->loadMissing('commodity')->commodity->measuredDimensions();
 
         return [
             'kind' => ['required', Rule::enum(VesselFigureKind::class)],
             'quantity' => ['required', 'decimal:0,6', 'gt:0', 'max:99999999999'],
-            'unit' => ['required', Rule::in(array_map(fn (UnitOfMeasure $u) => $u->value, UnitOfMeasure::forDimension($dimension)))],
+            'unit' => ['required', Rule::in(array_map(fn (UnitOfMeasure $u) => $u->value, array_merge(...array_map(fn ($d) => UnitOfMeasure::forDimension($d), $dimensions))))],
+            'damaged' => ['nullable', 'integer', 'min:0'],
             'measured_at' => ['required', 'date_format:Y-m-d\TH:i'],
             'confidence' => ['required', Rule::in(array_map(fn (DataConfidence $c) => $c->value, VesselFigureKind::allowedConfidence()))],
             'moisture_pct' => ['nullable', 'decimal:0,4', 'min:0', 'lt:100'],
@@ -88,6 +89,7 @@ final class VesselFigureRequest extends FormRequest
             sourceDocument: $this->filled('source_document') ? Document::query()->where('ulid', (string) $this->input('source_document'))->first() : null,
             reference: $this->filled('reference') ? trim((string) $this->input('reference')) : null,
             notes: $this->filled('notes') ? trim((string) $this->input('notes')) : null,
+            damaged: $this->filled('damaged') ? (string) $this->input('damaged') : null,
         );
     }
 }

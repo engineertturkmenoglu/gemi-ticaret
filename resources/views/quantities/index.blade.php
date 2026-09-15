@@ -5,6 +5,7 @@
     $confidenceOptions = collect(App\Domain\Reconciliation\Enums\VesselFigureKind::allowedConfidence())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all();
     $governed = $operation->commodity->moisture_governed;
     $defaultUnit = $quantities->preferredUnit($operation->commodity->primary_measure->dimension())->value;
+    $moistureInput = $governed;
 @endphp
 <x-layouts.app :title="__('quantities.title').' · '.$operation->reference">
     <div>
@@ -40,6 +41,7 @@
                                 </div>
                                 <p class="text-xs text-slate-500">
                                     {{ $figure->measured_at->setTimezone($port->zone())->format('d.m.Y H:i') }}
+                                    @if ($figure->damaged_base !== null) · {{ __('quantities.damaged_value', ['count' => (int) $figure->damaged_base]) }} @endif
                                     · {{ __('quantities.as_captured', ['value' => rtrim(rtrim($figure->original_value, '0'), '.'), 'unit' => $figure->original_unit]) }}
                                     @if ($figure->surveyor) · {{ __('quantities.by_surveyor', ['name' => $figure->surveyor->name]) }} @endif
                                     @if ($figure->ticket_number) · {{ __('quantities.reference_value', ['reference' => $figure->ticket_number]) }} @endif
@@ -64,6 +66,9 @@
                                             <x-select :id="'cu-'.$figure->ulid" name="unit" :label="__('quantities.fields.unit')" :options="$units" :selected="$figure->original_unit" />
                                             @if ($governed)
                                                 <x-input :id="'cm-'.$figure->ulid" name="moisture_pct" inputmode="decimal" :label="__('quantities.fields.moisture_pct')" :value="$figure->moisture_pct !== null ? rtrim(rtrim($figure->moisture_pct, '0'), '.') : null" optional />
+                                            @endif
+                                            @if ($kind->isTally())
+                                                <x-input :id="'cd-'.$figure->ulid" name="damaged" inputmode="numeric" :label="__('quantities.fields.damaged')" :value="$figure->damaged_base !== null ? (string) (int) $figure->damaged_base : null" optional />
                                             @endif
                                             <x-input :id="'cr-'.$figure->ulid" name="reason" :label="__('trips.fields.reason')" required minlength="5" />
                                             <div class="sm:col-span-2"><x-button>{{ __('ui.save') }}</x-button></div>
@@ -90,6 +95,9 @@
                     <x-select name="confidence" :label="__('quantities.fields.confidence')" :options="$confidenceOptions" :selected="old('confidence', 'surveyor')" />
                     @if ($governed)
                         <x-input name="moisture_pct" inputmode="decimal" :label="__('quantities.fields.moisture_pct')" :hint="__('quantities.hints.moisture')" optional />
+                    @endif
+                    @if (in_array(App\Domain\Measurement\Enums\Dimension::Count, $operation->commodity->measuredDimensions(), true))
+                        <x-input name="damaged" inputmode="numeric" :label="__('quantities.fields.damaged')" :hint="__('quantities.hints.damaged')" optional />
                     @endif
                     <x-select name="surveyor" :label="__('quantities.fields.surveyor')" :options="$surveyors" :placeholder="__('ui.none')" />
                     <x-select name="source_document" :label="__('quantities.fields.source_document')" :options="$documents" :placeholder="__('ui.none')" />

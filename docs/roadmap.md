@@ -70,7 +70,7 @@ deadfreight detection. Answers: *where did the cargo go, does quantity reconcile
 |---|---|---|
 | 4.1 | Vessel quantity evidence: BL figure, load/discharge draft surveys (independent surveyor), ship's figures, moisture — `MeasurementEvent`s with port side, surveyor, source document, confidence, correction by supersede; operation quantities page | ✅ |
 | 4.2 | `BulkWeightReconciliation`: three-way BL ≈ draft survey ≈ weighbridge totals, moisture → DMT, tolerance profile, per-leg variance, financial exposure from contract price; persisted `ReconciliationRun` (input hash, fingerprint, history); reconciliation page with drill-down to evidence | ✅ |
-| 4.3 | `UnitCountReconciliation`: piece/bag counts with damaged units, weight as secondary; piece-count capture | ⏳ |
+| 4.3 | `UnitCountReconciliation`: piece/bag counts with damaged units, weight as secondary; piece-count capture | ✅ |
 | 4.4 | Anomaly detection with severity and lifecycle (leg shortage/gain beyond leg tolerance, overdue in transit, unregistered plate, photo evidence review, duplicate ticket, over capacity, deadfreight vs contract); idempotent re-detection job; anomaly list | ⏳ |
 | 4.5 | Cases/claims from variances or anomalies: type, workflow, detected/claimed/recovered money, evidence pack, correspondence log, counterparty; "detected → recovered" KPI | ⏳ |
 | 4.6 | Operation progress & exposure panel (discharged vs BL, rate, ETA to completion, variance & exposure, exceptions) and demo data for the whole chain | ⏳ |

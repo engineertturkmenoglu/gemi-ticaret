@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Domain\Reconciliation\Services\ReconciliationEngine;
 use App\Domain\Reconciliation\Strategies\BulkWeight\BulkWeightReconciliation;
+use App\Domain\Reconciliation\Strategies\UnitCount\UnitCountReconciliation;
 use App\Domain\Vessel\Contracts\VesselDataProviderInterface;
 use App\Domain\Vessel\Providers\NullVesselDataProvider;
 use App\Listeners\RecordAuthenticationEvents;
@@ -50,7 +51,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Integrations degrade gracefully: the null provider is bound unless one is configured (docs/architecture.md §7).
         // Reconciliation strategies are added to this tag as they are implemented (Phase 2/4).
-        $this->app->tag([BulkWeightReconciliation::class], 'reconciliation.strategies');
+        $this->app->tag([BulkWeightReconciliation::class, UnitCountReconciliation::class], 'reconciliation.strategies');
         $this->app->singleton(ReconciliationEngine::class, fn ($app) => new ReconciliationEngine($app->tagged('reconciliation.strategies')));
 
         $this->app->bind(VesselDataProviderInterface::class, fn ($app) => $app->make((string) config('cargoflow.integrations.vessel_data', NullVesselDataProvider::class)));

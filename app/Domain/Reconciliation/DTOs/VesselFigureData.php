@@ -24,5 +24,6 @@ final readonly class VesselFigureData
         public ?Document $sourceDocument = null,
         public ?string $reference = null,
         public ?string $notes = null,
+        public ?string $damaged = null,
     ) {}
 }

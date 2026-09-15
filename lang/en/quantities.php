@@ -16,7 +16,10 @@ return [
     'as_captured' => 'entered as :value :unit',
     'by_surveyor' => 'surveyor :name',
     'reference_value' => 'ref. :reference',
+    'damaged_value' => ':count damaged',
     'kinds' => [
+        'load_tally' => 'Load port tally',
+        'discharge_tally' => 'Discharge port tally',
         'bill_of_lading' => 'Bill of lading',
         'load_draft_survey' => 'Load port draft survey',
         'discharge_draft_survey' => 'Discharge port draft survey',
@@ -24,6 +27,7 @@ return [
         'ship_figure_discharge' => 'Ship\'s figure at discharge',
     ],
     'fields' => [
+        'damaged' => 'Damaged units',
         'kind' => 'Figure',
         'quantity' => 'Quantity',
         'unit' => 'Unit',
@@ -36,10 +40,14 @@ return [
         'notes' => 'Notes',
     ],
     'hints' => [
+        'damaged' => 'Tallies only: units found damaged, included in the quantity.',
         'measured_at' => 'Local time at the port where the figure was established.',
         'moisture' => 'Wet basis. Used to compare dry quantities.',
     ],
     'errors' => [
+        'whole_units' => 'Counts must be whole units.',
+        'damaged_only_tally' => 'Damaged units can only be recorded on a tally.',
+        'damaged_range' => 'Damaged units must be a whole number between 0 and the tallied quantity.',
         'positive' => 'The quantity must be greater than zero.',
         'confidence' => 'Choose confirmed, surveyor, estimated or disputed.',
         'moisture_not_governed' => 'This commodity is not moisture-governed; leave moisture empty or change the commodity.',

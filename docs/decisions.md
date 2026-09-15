@@ -545,3 +545,18 @@ reconciliation; a repeated import doubles quantities.
 - Runs are stored append-only with input hash and result fingerprint; saving with unchanged inputs returns the
   latest run. The page always calculates live and flags when the latest saved run is stale. Viewing requires
   `reconciliation.view`, saving `reconciliation.run`.
+
+## ADR-038 — Unit count reconciliation and secondary measures
+
+**Decision.**
+- Counted cargo reconciles on pieces: BL count vs discharge tally (headline, operation tolerance profile), load
+  tally vs BL, and sound units (tally − damaged) vs BL. Damaged units are recorded on the tally they were found
+  in (`damaged_base`, included in the count), never as a separate negative figure.
+- Figures may be recorded in any dimension the commodity is measured in (primary + secondary measures); a draft
+  survey must be a weight and a tally a count. Weight is compared as information when both BL weight and an
+  outturn weight exist; it never overrides the count verdict.
+- Exposure values missing units beyond expected loss plus all damaged units (damage is claimable even within
+  tolerance), at a contract price per piece. A price per another unit is not converted (no average piece weight
+  is guessed) and is noted.
+- Without both a BL count and a discharge tally the reconciliation is not possible and says which figure is
+  missing; there is no provisional stage for counted cargo yet (partial tallies arrive with leg-level counts).

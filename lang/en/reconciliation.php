@@ -16,7 +16,8 @@ return [
     'allowed_shortage' => 'Allowed shortage',
     'expected_loss' => 'incl. expected loss :quantity',
     'exposure' => 'Financial exposure',
-    'exposure_help' => 'Value of the shortage beyond expected loss at the contract price — shown even within tolerance',
+    'exposure_help' => 'Loss beyond expected loss (and damaged units) at the contract price — shown even within tolerance',
+    'damaged_meta' => ':count damaged',
     'chain_title' => 'Quantity chain',
     'chain_help' => 'Each link compares one figure with the previous one (observed − reference; negative = shortage).',
     'link' => 'Link',
@@ -55,6 +56,10 @@ return [
         'count' => 'count',
     ],
     'comparisons' => [
+        'outturn_count_vs_bl' => 'Discharge tally vs bill of lading (count)',
+        'load_tally_vs_bl' => 'Load tally vs bill of lading (count)',
+        'sound_outturn_vs_bl' => 'Sound units at discharge vs bill of lading',
+        'weight_outturn_vs_bl' => 'Outturn weight vs bill of lading weight',
         'outturn_vs_bl' => 'Outturn vs bill of lading',
         'load_survey_vs_bl' => 'Load draft survey vs bill of lading',
         'discharge_survey_vs_load_survey' => 'Discharge draft survey vs load draft survey',
@@ -65,6 +70,8 @@ return [
         'ship_figure_discharge_vs_discharge_survey' => 'Ship\'s figure vs discharge draft survey',
     ],
     'lines' => [
+        'bill_of_lading_count' => 'Bill of lading (count)',
+        'discharge_tally' => 'Discharge tally',
         'bill_of_lading' => 'Bill of lading',
         'discharge_draft_survey' => 'Discharge draft survey',
         'weighbridge_total' => 'Port weighbridge total',
@@ -72,6 +79,9 @@ return [
         'destination_weighbridge_delivered' => 'Destination weighbridge, delivered trips',
     ],
     'notes' => [
+        'price_in_other_unit' => 'The contract price is per another unit (e.g. per tonne) and cannot value piece differences.',
+        'several_figures_load_tally' => 'Several load tallies are current; the strongest and latest is used.',
+        'several_figures_discharge_tally' => 'Several discharge tallies are current; the strongest and latest is used.',
         'discharge_in_progress' => 'Discharge is still in progress: the weighbridge total has no tolerance verdict yet.',
         'outturn_from_weighbridge' => 'No discharge draft survey: the outturn is the port weighbridge total.',
         'bill_of_lading_missing' => 'No bill of lading figure: only delivered trips can be reconciled.',
@@ -88,6 +98,8 @@ return [
         'several_figures_ship_figure_discharge' => 'Several ship\'s figures at discharge are current; the strongest and latest is used.',
     ],
     'missing' => [
+        'bill_of_lading_count' => 'A bill of lading figure in pieces',
+        'discharge_tally' => 'A discharge port tally',
         'bill_of_lading' => 'A bill of lading figure (or BL quantity on the operation)',
         'outturn' => 'An outturn: a discharge draft survey, or completed discharge with weighbridge trips',
         'delivered_trips' => 'Or at least one delivered trip with port and destination weights',

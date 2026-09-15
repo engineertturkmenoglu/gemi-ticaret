@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Cargo\Enums\CargoType;
 use App\Domain\Cargo\Enums\PrimaryMeasure;
+use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Reconciliation\Enums\ReconciliationStrategyKey;
 use App\Support\Audit\Auditable;
@@ -78,5 +79,22 @@ class Commodity extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->whereNull('archived_at');
+    }
+
+    /**
+     * Dimensions this cargo is measured in: the primary measure first, then secondary measures.
+     *
+     * @return list<Dimension>
+     */
+    public function measuredDimensions(): array
+    {
+        $dimensions = [$this->primary_measure->dimension()];
+        foreach ($this->secondary_measures as $measure) {
+            if (! in_array($measure->dimension(), $dimensions, true)) {
+                $dimensions[] = $measure->dimension();
+            }
+        }
+
+        return $dimensions;
     }
 }

@@ -16,7 +16,8 @@ return [
     'allowed_shortage' => 'İzin verilen eksik',
     'expected_loss' => 'beklenen fire :quantity dahil',
     'exposure' => 'Finansal etki',
-    'exposure_help' => 'Beklenen fireyi aşan eksiğin sözleşme fiyatıyla değeri — tolerans içindeyken de gösterilir',
+    'exposure_help' => 'Beklenen fireyi aşan kayıp (ve hasarlı adet) sözleşme fiyatıyla — tolerans içindeyken de gösterilir',
+    'damaged_meta' => ':count hasarlı',
     'chain_title' => 'Miktar zinciri',
     'chain_help' => 'Her halka bir rakamı öncekiyle karşılaştırır (gözlenen − referans; negatif = eksik).',
     'link' => 'Halka',
@@ -55,6 +56,10 @@ return [
         'count' => 'adet',
     ],
     'comparisons' => [
+        'outturn_count_vs_bl' => 'Tahliye tally vs konşimento (adet)',
+        'load_tally_vs_bl' => 'Yükleme tally vs konşimento (adet)',
+        'sound_outturn_vs_bl' => 'Tahliyede sağlam adet vs konşimento',
+        'weight_outturn_vs_bl' => 'Tahliye ağırlığı vs konşimento ağırlığı',
         'outturn_vs_bl' => 'Tahliye sonucu vs konşimento',
         'load_survey_vs_bl' => 'Yükleme draft survey vs konşimento',
         'discharge_survey_vs_load_survey' => 'Tahliye draft survey vs yükleme draft survey',
@@ -65,6 +70,8 @@ return [
         'ship_figure_discharge_vs_discharge_survey' => 'Gemi rakamı vs tahliye draft survey',
     ],
     'lines' => [
+        'bill_of_lading_count' => 'Konşimento (adet)',
+        'discharge_tally' => 'Tahliye tally',
         'bill_of_lading' => 'Konşimento',
         'discharge_draft_survey' => 'Tahliye draft survey',
         'weighbridge_total' => 'Liman kantarı toplamı',
@@ -72,6 +79,9 @@ return [
         'destination_weighbridge_delivered' => 'Varış kantarı, teslim edilen seferler',
     ],
     'notes' => [
+        'price_in_other_unit' => 'Sözleşme fiyatı başka bir birim başına (ör. ton) olduğundan adet farkları değerlenemez.',
+        'several_figures_load_tally' => 'Birden fazla geçerli yükleme tally var; en güçlü ve en yenisi kullanıldı.',
+        'several_figures_discharge_tally' => 'Birden fazla geçerli tahliye tally var; en güçlü ve en yenisi kullanıldı.',
         'discharge_in_progress' => 'Tahliye sürüyor: kantar toplamı için henüz tolerans kararı verilmez.',
         'outturn_from_weighbridge' => 'Tahliye draft survey yok: tahliye sonucu olarak liman kantarı toplamı kullanıldı.',
         'bill_of_lading_missing' => 'Konşimento rakamı yok: yalnızca teslim edilmiş seferler karşılaştırılabilir.',
@@ -88,6 +98,8 @@ return [
         'several_figures_ship_figure_discharge' => 'Tahliyede birden fazla geçerli gemi rakamı var; en güçlü ve en yenisi kullanıldı.',
     ],
     'missing' => [
+        'bill_of_lading_count' => 'Adet cinsinden bir konşimento rakamı',
+        'discharge_tally' => 'Bir tahliye limanı tally kaydı',
         'bill_of_lading' => 'Bir konşimento rakamı (veya operasyonda konşimento miktarı)',
         'outturn' => 'Bir tahliye sonucu: tahliye draft survey ya da kantar seferleriyle tamamlanmış tahliye',
         'delivered_trips' => 'Ya da liman ve varış tartımı olan en az bir teslim edilmiş sefer',

@@ -153,6 +153,11 @@ cargo only), confidence and notes; corrections supersede with reason. `MoistureN
 profiles, purchase-then-sales fixed price) → pure `BulkWeightCalculator` → `ReconciliationResult` with `stage`
 (provisional/final), `headlineKey`, `comparisons` (`ReconciliationComparison`: reference, observed, variance, %, wet/dry/count
 basis, tolerance evaluation, confidence, meta), `notes` and `inputHash`; `LegVarianceReport` drill-down.
+✅ `UnitCountReconciliation` (4.3): tally figures (`load_tally`/`discharge_tally` = piece_count/tally/side, whole units,
+`damaged_base` damaged units within the tally), BL in pieces, BL weight vs discharge survey (or ship's figure) as secondary
+check; `UnitCountCalculator` headline discharge tally − BL, sound outturn, exposure = ((missing − expected loss)⁺ +
+damaged) × price per piece. Shared `VesselFigureSelector` and `ContractPriceResolver` (price must be per unit of the
+reconciled dimension). `VesselFigureKind::relevantFor(commodity)` offers tallies for counted and surveys for weighed cargo.
 ✅ `ReconciliationRun` (append-only stored result: strategy, engine version, stage, input hash, fingerprint, headline
 figures, verdict, exposure Money, confidence, full result JSON, user; identical inputs reuse the latest run), ⏳ `Anomaly` (leg/operation, rule, severity,
 status), ⏳ `Case` (type: supplier_short_load | carrier_loss | surveyor_error | invoice_overbilling |

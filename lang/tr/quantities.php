@@ -16,7 +16,10 @@ return [
     'as_captured' => ':value :unit olarak girildi',
     'by_surveyor' => 'sörveyör :name',
     'reference_value' => 'ref. :reference',
+    'damaged_value' => ':count hasarlı',
     'kinds' => [
+        'load_tally' => 'Yükleme limanı tally',
+        'discharge_tally' => 'Tahliye limanı tally',
         'bill_of_lading' => 'Konşimento',
         'load_draft_survey' => 'Yükleme limanı draft survey',
         'discharge_draft_survey' => 'Tahliye limanı draft survey',
@@ -24,6 +27,7 @@ return [
         'ship_figure_discharge' => 'Tahliyede gemi rakamı',
     ],
     'fields' => [
+        'damaged' => 'Hasarlı adet',
         'kind' => 'Rakam',
         'quantity' => 'Miktar',
         'unit' => 'Birim',
@@ -36,10 +40,14 @@ return [
         'notes' => 'Notlar',
     ],
     'hints' => [
+        'damaged' => 'Yalnızca tally: hasarlı bulunan adet, miktara dahildir.',
         'measured_at' => 'Rakamın belirlendiği limanın yerel saati.',
         'moisture' => 'Yaş baz. Kuru miktarların karşılaştırılmasında kullanılır.',
     ],
     'errors' => [
+        'whole_units' => 'Adetler tam sayı olmalıdır.',
+        'damaged_only_tally' => 'Hasarlı adet yalnızca tally kaydına girilebilir.',
+        'damaged_range' => 'Hasarlı adet 0 ile sayılan miktar arasında tam sayı olmalıdır.',
         'positive' => 'Miktar sıfırdan büyük olmalıdır.',
         'confidence' => 'Doğrulanmış, sörveyör, tahmini veya itirazlı seçin.',
         'moisture_not_governed' => 'Bu emtia rutubete tabi değil; rutubeti boş bırakın veya emtiayı değiştirin.',

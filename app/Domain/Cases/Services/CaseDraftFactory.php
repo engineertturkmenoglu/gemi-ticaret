@@ -1,0 +1,146 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Cases\Services;
+
+use App\Domain\Anomaly\Enums\AnomalyRule;
+use App\Domain\Cases\DTOs\CaseData;
+use App\Domain\Cases\DTOs\CaseDraft;
+use App\Domain\Cases\Enums\CaseType;
+use App\Domain\Measurement\ValueObjects\Quantity;
+use App\Domain\Reconciliation\Services\ContractPriceResolver;
+use App\Models\Anomaly;
+use App\Models\Contract;
+use App\Models\MeasurementEvent;
+use App\Models\Operation;
+use App\Models\PhotoEvidence;
+use App\Models\ReconciliationRun;
+use App\Models\TransportLeg;
+use App\Support\Tenancy\TenantContext;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Proposes a case from what was detected: type, counterparty, quantity and value at stake, and the
+ * evidence pack. Amounts are calculated, never guessed; the user confirms or edits before saving.
+ */
+final readonly class CaseDraftFactory
+{
+    public function __construct(
+        private ContractPriceResolver $prices,
+        private TenantContext $tenant,
+    ) {}
+
+    public function blank(Operation $operation): CaseDraft
+    {
+        return new CaseDraft($operation, new CaseData(CaseType::Other, '', $this->tenant->requireCompany()->reporting_currency), []);
+    }
+
+    public function fromAnomaly(Anomaly $anomaly): CaseDraft
+    {
+        $operation = $anomaly->operation;
+        $subject = $anomaly->subject;
+        $evidence = [$anomaly];
+        $leg = match (true) {
+            $subject instanceof TransportLeg => $subject,
+            $subject instanceof MeasurementEvent => $subject->leg,
+            $subject instanceof PhotoEvidence => $subject->measurement->leg,
+            default => null,
+        };
+        if ($leg !== null) {
+            $evidence[] = $leg;
+            foreach ($leg->measurements()->whereNull('superseded_at')->with('photoEvidence')->get() as $measurement) {
+                $evidence[] = $measurement;
+                foreach ($measurement->photoEvidence as $photo) {
+                    $evidence[] = $photo;
+                }
+            }
+        } elseif ($subject instanceof Model) {
+            $evidence[] = $subject;
+        }
+
+        $counterparty = match (true) {
+            $leg !== null => $leg->carrier,
+            $subject instanceof Contract => $subject->counterparty,
+            default => $operation->supplier,
+        };
+
+        $quantity = $anomaly->quantity();
+        $atStake = $quantity !== null && $quantity->base->isNegative() ? Quantity::fromStorage((string) $quantity->base->negated(), $quantity->dimension) : $quantity;
+        [$amount, $currency] = $this->valuation($operation, $anomaly->rule === AnomalyRule::LegGain ? null : $atStake);
+
+        $title = $anomaly->rule->label().(isset($anomaly->context['vehicle']) ? ' · '.$anomaly->context['vehicle'].' #'.$anomaly->context['sequence'] : '');
+
+        return new CaseDraft($operation, new CaseData(
+            type: CaseType::suggestedFor($anomaly->rule),
+            title: mb_substr($title, 0, 200),
+            currency: $currency,
+            description: $anomaly->description(),
+            counterparty: $counterparty,
+            amountDetected: $amount,
+            quantity: $atStake,
+        ), $this->unique($evidence), 'anomaly');
+    }
+
+    public function fromRun(ReconciliationRun $run): CaseDraft
+    {
+        $operation = $run->operation;
+        $evidence = [$run];
+        foreach ((array) ($run->result['breakdown'] ?? []) as $line) {
+            foreach ((array) ($line['evidence'] ?? []) as $ref) {
+                if (($ref['type'] ?? null) === 'measurement_event' && is_string($ref['id'] ?? null)) {
+                    $figure = MeasurementEvent::query()->where('ulid', $ref['id'])->where('operation_id', $operation->id)->first();
+                    if ($figure !== null) {
+                        $evidence[] = $figure;
+                    }
+                }
+            }
+        }
+
+        $variance = $run->variance();
+        $shortage = $variance->base->isNegative() ? Quantity::fromStorage((string) $variance->base->negated(), $variance->dimension) : null;
+        $exposure = $run->exposure();
+
+        return new CaseDraft($operation, new CaseData(
+            type: CaseType::SupplierShortLoad,
+            title: mb_substr(__('cases.draft.run_title', ['comparison' => __('reconciliation.comparisons.'.($run->result['headline'] ?? 'outturn_vs_bl'))]), 0, 200),
+            currency: $exposure !== null ? $exposure->currency : $this->tenant->requireCompany()->reporting_currency,
+            description: __('cases.draft.run_description', ['pct' => $run->variance_pct, 'stage' => $run->stage->label(), 'fingerprint' => substr($run->fingerprint, 0, 12)]),
+            counterparty: $operation->supplier,
+            amountDetected: $exposure !== null && ! $exposure->isZero() ? $exposure->toStorage() : null,
+            quantity: $shortage,
+        ), $this->unique($evidence), 'reconciliation_run');
+    }
+
+    /**
+     * @return array{0: string|null, 1: string}
+     */
+    private function valuation(Operation $operation, ?Quantity $quantity): array
+    {
+        $notes = [];
+        $price = $quantity !== null ? $this->prices->resolve($operation, $quantity->dimension, $notes) : null;
+
+        return $price !== null
+            ? [$price->valueOf($quantity)->toStorage(), $price->price->currency]
+            : [null, $this->tenant->requireCompany()->reporting_currency];
+    }
+
+    /**
+     * @param  list<Model>  $models
+     * @return list<Model>
+     */
+    private function unique(array $models): array
+    {
+        $seen = [];
+
+        return array_values(array_filter($models, function (Model $m) use (&$seen): bool {
+            $key = $m->getMorphClass().':'.$m->getKey();
+            if (isset($seen[$key])) {
+                return false;
+            }
+            $seen[$key] = true;
+
+            return true;
+        }));
+    }
+}

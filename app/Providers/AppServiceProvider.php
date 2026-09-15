@@ -13,6 +13,8 @@ use App\Domain\Vessel\Providers\NullVesselDataProvider;
 use App\Listeners\RecordAuthenticationEvents;
 use App\Models\Anomaly;
 use App\Models\AuditLog;
+use App\Models\CaseFile;
+use App\Models\CaseNote;
 use App\Models\Commodity;
 use App\Models\Company;
 use App\Models\CompanyInvitation;
@@ -95,6 +97,8 @@ class AppServiceProvider extends ServiceProvider
             'import_batch' => ImportBatch::class,
             'reconciliation_run' => ReconciliationRun::class,
             'anomaly' => Anomaly::class,
+            'case_file' => CaseFile::class,
+            'case_note' => CaseNote::class,
             'audit_log' => AuditLog::class,
         ]);
 

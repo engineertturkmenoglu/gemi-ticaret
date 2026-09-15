@@ -582,3 +582,22 @@ reconciliation; a repeated import doubles quantities.
   preferred unit.
 - New permission `reconciliation.triage` (operations manager, commercial manager, logistics coordinator);
   viewing needs `reconciliation.view`. Deploys must run `cargoflow:sync-permissions`.
+
+## ADR-040 — Cases: from detection to recovered money, with evidence
+
+**Decision.**
+- A case can be opened blank, from an exception or from a saved reconciliation run. Drafts are proposals the user
+  confirms: type suggested from the rule, counterparty from the trip's carrier / the contract / the supplier, quantity at
+  stake from the finding, detected value = quantity × contract price (ContractPriceResolver) or the run's exposure, and
+  an evidence pack (exception, trip, current measurements, photos, run and its figures). Open exceptions put into a case
+  are acknowledged with the case reference.
+- Workflow guards: submitting needs a counterparty and a positive claimed amount; "recovered" needs money actually
+  recorded; write-off and reopening need a reason; closed cases are read-only until reopened. Status changes and
+  recoveries are audited semantically and written to the case timeline.
+- The recovered amount is never typed: it is the sum of recovery entries in the case currency (no FX; the currency is
+  locked once money is recorded). KPIs are grouped per currency — detected, claimed, recovered, written off, recovery
+  rate — never summed across currencies.
+- Evidence must belong to the case's operation; references posted from a draft are resolved inside the tenant, so a
+  foreign ULID simply does not resolve. Correspondence files are case documents.
+- Timeline and recovery dates are calendar days in the company time zone.
+- The time bar date on a case is manual here; Phase 5 derives demurrage time bars from contract terms and completion.

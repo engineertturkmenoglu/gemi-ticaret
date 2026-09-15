@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Anomalies\AnomalyController;
+use App\Http\Controllers\Cases\CaseController;
 use App\Http\Controllers\Contracts\ContractController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documents\DocumentController;
@@ -79,6 +80,15 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('trips/{leg}/arrival', [TripController::class, 'storeArrival'])->middleware('throttle:240,1')->name('trips.arrival');
         Route::post('trips/{leg}/cancel', [TripController::class, 'cancel'])->name('trips.cancel');
         Route::post('measurements/{measurement}/supersede', [TripController::class, 'supersede'])->name('measurements.supersede');
+        Route::get('cases', [CaseController::class, 'index'])->name('cases.index');
+        Route::get('cases/create', [CaseController::class, 'create'])->name('cases.create');
+        Route::post('cases', [CaseController::class, 'store'])->name('cases.store');
+        Route::get('cases/{case}', [CaseController::class, 'show'])->name('cases.show');
+        Route::put('cases/{case}', [CaseController::class, 'update'])->name('cases.update');
+        Route::post('cases/{case}/transition', [CaseController::class, 'transition'])->name('cases.transition');
+        Route::post('cases/{case}/notes', [CaseController::class, 'note'])->name('cases.notes.store');
+        Route::post('cases/{case}/recoveries', [CaseController::class, 'recovery'])->name('cases.recoveries.store');
+        Route::post('cases/{case}/evidence', [CaseController::class, 'evidence'])->name('cases.evidence.store');
         Route::get('anomalies', [AnomalyController::class, 'index'])->name('anomalies.index');
         Route::get('operations/{operation}/anomalies', [AnomalyController::class, 'forOperation'])->name('operations.anomalies.index');
         Route::post('operations/{operation}/anomalies/detect', [AnomalyController::class, 'detect'])->middleware('throttle:20,1')->name('operations.anomalies.detect');

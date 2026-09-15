@@ -162,10 +162,13 @@ reconciled dimension). `VesselFigureKind::relevantFor(commodity)` offers tallies
 figures, verdict, exposure Money, confidence, full result JSON, user; identical inputs reuse the latest run), ✅ `Anomaly` (4.4: operation, `AnomalyRule`, polymorphic subject — transport_leg, measurement_event, photo_evidence,
 contract, operation — dedupe key per rule+subject, `AnomalySeverity` low…critical, `AnomalyStatus` open/acknowledged/
 dismissed/resolved, locale-neutral context, impact quantity, first/last detected, resolved_at, status reason/user/time;
-`AnomalyDetector` rules, `SyncAnomalies`, `TriageAnomaly`, `DetectOperationAnomalies` job), ⏳ `Case` (type: supplier_short_load | carrier_loss | surveyor_error | invoice_overbilling |
-demurrage; status: open → evidence_gathering → submitted → negotiating → recovered | written_off;
-`amount_detected`, `amount_claimed`, `amount_recovered` as Money; evidence pack = documents +
-measurements; correspondence log).
+`AnomalyDetector` rules, `SyncAnomalies`, `TriageAnomaly`, `DetectOperationAnomalies` job), ✅ `CaseFile` (4.5; `Case` is a PHP keyword): operation, `CASE-YYYY-NNNN`, `CaseType` (supplier_short_load, carrier_loss,
+cargo_damage, surveyor_error, invoice_overbilling, demurrage, other), `CaseStatus` open → evidence_gathering → submitted →
+negotiating → recovered | written_off (reopen → negotiating), counterparty, owner, currency, detected / claimed Money,
+recovered = sum of recovery entries, quantity at stake, time bar date, submitted/closed times, documents (HasDocuments);
+`CaseEvidence` (anomaly, transport_leg, measurement_event, photo_evidence, reconciliation_run, document of the same
+operation); `CaseNote` timeline (note, correspondence in/out with reference, status change, recovery with amount), dated
+by company-local calendar day; `CaseDraftFactory` (from anomaly or reconciliation run), `CaseRecoveryKpis` per currency.
 
 ## 6. Laytime & demurrage (Phase 5)
 

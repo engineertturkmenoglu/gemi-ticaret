@@ -21,6 +21,7 @@ return [
     'nav' => [
         'main' => 'Main navigation',
         'dashboard' => 'Dashboard',
+        'cases' => 'Cases & claims',
         'anomalies' => 'Exceptions',
         'operations' => 'Operations',
         'contracts' => 'Contracts',

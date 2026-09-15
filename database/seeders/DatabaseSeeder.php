@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             // Detect anomalies once for the finished demo data instead of after every seeded record.
             AnomalyDetectionTrigger::paused(fn () => $this->call([DemoCompanySeeder::class, DemoCounterpartiesSeeder::class, DemoFleetSeeder::class, DemoOperationsSeeder::class, DemoContractsSeeder::class, DemoSofSeeder::class, DemoQuantitiesSeeder::class, DemoLogisticsSeeder::class, DemoTripsSeeder::class]));
             Artisan::call('cargoflow:detect-anomalies');
+            $this->call(DemoCasesSeeder::class);
         }
     }
 }

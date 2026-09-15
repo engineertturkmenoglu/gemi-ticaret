@@ -12,6 +12,7 @@ use App\Domain\Anomaly\Enums\AnomalyStatus;
 use App\Domain\Anomaly\Exceptions\InvalidTriage;
 use App\Http\Controllers\Controller;
 use App\Models\Anomaly;
+use App\Models\CaseEvidence;
 use App\Models\Operation;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -56,9 +57,13 @@ final class AnomalyController extends Controller
             ->orderByDesc('last_detected_at')
             ->paginate(50)->withQueryString();
 
+        $caseLinks = CaseEvidence::query()->where('evidence_type', 'anomaly')->whereIn('evidence_id', $anomalies->pluck('id'))
+            ->with('caseFile:id,ulid,reference')->get()->mapWithKeys(fn (CaseEvidence $e) => [$e->evidence_id => $e->caseFile])->all();
+
         return view('anomalies.index', [
             'operation' => $operation,
             'anomalies' => $anomalies,
+            'caseLinks' => $caseLinks,
             'filters' => [...$filters, 'status' => $status],
             'activeBySeverity' => (clone $base)->active()->toBase()->selectRaw('severity, count(*) as c')->groupBy('severity')->pluck('c', 'severity')->all(),
         ]);

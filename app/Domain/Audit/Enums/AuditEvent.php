@@ -58,6 +58,9 @@ enum AuditEvent: string
     case ReconciliationRun = 'reconciliation.run';
     case AnomalyTriaged = 'anomaly.triaged';
 
+    case CaseStatusChanged = 'case.status_changed';
+    case CaseRecoveryRecorded = 'case.recovery_recorded';
+
     public function label(): string
     {
         // Translation keys cannot contain dots (they would be read as nesting).

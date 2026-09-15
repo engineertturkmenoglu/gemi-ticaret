@@ -86,5 +86,7 @@ return [
         'import_completed' => 'İçe aktarma tamamlandı',
         'reconciliation_run' => 'Mutabakat çalıştırıldı',
         'anomaly_triaged' => 'Anomali değerlendirildi',
+        'case_status_changed' => 'Vaka durumu değişti',
+        'case_recovery_recorded' => 'Tahsilat kaydedildi',
     ],
 ];

@@ -1,0 +1,51 @@
+@php
+    use App\Domain\Cases\Enums\CaseStatus;
+    use App\Domain\Cases\Enums\CaseType;
+    $statusClass = fn (CaseStatus $s) => match ($s) {
+        CaseStatus::Recovered => 'bg-emerald-50 text-emerald-800',
+        CaseStatus::WrittenOff => 'bg-slate-200 text-slate-700',
+        CaseStatus::Submitted, CaseStatus::Negotiating => 'bg-sky-50 text-sky-900',
+        default => 'bg-amber-50 text-amber-900',
+    };
+@endphp
+<x-layouts.app :title="__('cases.title')">
+    <p class="text-sm text-slate-600">{{ __('cases.subtitle') }}</p>
+
+    @if ($kpis !== [])
+        <div class="space-y-3" data-kpis>
+            @foreach ($kpis as $kpi)
+                <dl class="grid grid-cols-2 gap-3 lg:grid-cols-5">
+                    <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.cases', ['currency' => $kpi['currency']]) }}</dt><dd class="mt-1 text-xl font-semibold">{{ $kpi['cases'] }}</dd><dd class="text-xs text-slate-500">{{ __('cases.kpi.open', ['count' => $kpi['open']]) }}</dd></div>
+                    <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.detected') }}</dt><dd class="mt-1 text-xl font-semibold" data-kpi-detected>{{ $kpi['detected']->format() }}</dd></div>
+                    <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.claimed') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $kpi['claimed']->format() }}</dd></div>
+                    <div class="rounded-xl border border-emerald-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.recovered') }}</dt><dd class="mt-1 text-xl font-semibold text-emerald-700" data-kpi-recovered>{{ $kpi['recovered']->format() }}</dd>@if ($kpi['recovery_rate'] !== null)<dd class="text-xs text-slate-500">{{ __('cases.kpi.rate', ['rate' => App\Support\Numbers\LocaleDecimalFormatter::number($kpi['recovery_rate'], 1, app()->getLocale())]) }}</dd>@endif</div>
+                    <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.written_off') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $kpi['written_off']->format() }}</dd></div>
+                </dl>
+            @endforeach
+        </div>
+    @endif
+
+    <form method="GET" action="{{ route('cases.index') }}" class="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <x-select name="status" :label="__('cases.fields.status')" :options="['active' => __('cases.filter_active'), 'closed' => __('cases.filter_closed')] + collect(CaseStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()" :selected="$filters['status'] ?? null" :placeholder="__('anomalies.all')" />
+        <x-select name="type" :label="__('cases.fields.type')" :options="CaseType::options()" :selected="$filters['type'] ?? null" :placeholder="__('anomalies.all')" />
+        <x-button variant="secondary">{{ __('ui.filter') }}</x-button>
+    </form>
+
+    @if ($cases->isEmpty())
+        <x-card><p class="text-sm text-slate-500">{{ __('cases.none') }}</p></x-card>
+    @else
+        <ul class="space-y-2">
+            @foreach ($cases as $case)
+                <li class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm" data-case="{{ $case->reference }}">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <a href="{{ route('cases.show', $case) }}" class="font-semibold text-brand-700 hover:underline">{{ $case->reference }} · {{ $case->title }}</a>
+                        <span class="rounded-full px-2 py-0.5 text-xs {{ $statusClass($case->status) }}">{{ $case->status->label() }}</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">{{ $case->type->label() }} · {{ $case->operation->reference }}@if ($case->counterparty) · {{ $case->counterparty->name }}@endif @if ($case->owner) · {{ $case->owner->name }}@endif</p>
+                    <p class="mt-1 text-sm">{{ __('cases.amounts_line', ['detected' => $case->detected()?->format() ?? '—', 'claimed' => $case->claimed()?->format() ?? '—', 'recovered' => $case->recovered()->format()]) }}</p>
+                </li>
+            @endforeach
+        </ul>
+        {{ $cases->links() }}
+    @endif
+</x-layouts.app>

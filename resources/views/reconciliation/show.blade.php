@@ -164,7 +164,11 @@
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $signed($run->variance()) }}<br><span class="text-xs">{{ $pct($run->variance_pct) }}</span></td>
                                 <td class="px-2 py-1"><span class="rounded-full border px-2 py-0.5 text-xs {{ $vClass }}">{{ __($vKey) }}</span></td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $run->exposure()?->format() ?? '—' }}</td>
-                                <td class="px-2 py-1 font-mono text-xs text-slate-500" title="{{ $run->fingerprint }}">{{ substr($run->fingerprint, 0, 12) }}… · {{ $run->engine_version }}</td>
+                                <td class="px-2 py-1 font-mono text-xs text-slate-500" title="{{ $run->fingerprint }}">{{ substr($run->fingerprint, 0, 12) }}… · {{ $run->engine_version }}
+                                    @can('create', [App\Models\CaseFile::class, $operation])
+                                        <br><a class="font-sans text-brand-700 underline" href="{{ route('cases.create', ['run' => $run->ulid]) }}" data-open-case-run>{{ __('cases.open_from_run') }}</a>
+                                    @endcan
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

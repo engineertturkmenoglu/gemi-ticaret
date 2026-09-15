@@ -86,5 +86,7 @@ return [
         'import_completed' => 'Import completed',
         'reconciliation_run' => 'Reconciliation run',
         'anomaly_triaged' => 'Anomaly triaged',
+        'case_status_changed' => 'Case status changed',
+        'case_recovery_recorded' => 'Recovery recorded',
     ],
 ];

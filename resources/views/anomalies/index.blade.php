@@ -79,6 +79,13 @@
                         <p class="mt-1 text-xs text-slate-600">{{ __('anomalies.changed_by', ['name' => $anomaly->statusChangedBy?->name ?? __('audit.system_actor'), 'time' => $time->format($anomaly->status_changed_at ?? $anomaly->last_detected_at)]) }}@if ($anomaly->status_reason): {{ $anomaly->status_reason }}@endif</p>
                     @endif
 
+                    @if (isset($caseLinks[$anomaly->id]))
+                        <p class="mt-1 text-xs"><a class="text-brand-700 underline" href="{{ route('cases.show', $caseLinks[$anomaly->id]) }}">{{ __('cases.linked_case', ['reference' => $caseLinks[$anomaly->id]->reference]) }}</a></p>
+                    @elseif ($anomaly->status->isActive())
+                        @can('create', [App\Models\CaseFile::class, $anomaly->operation])
+                            <p class="mt-1"><a class="text-xs font-medium text-brand-700 underline" href="{{ route('cases.create', ['anomaly' => $anomaly->ulid]) }}" data-open-case>{{ __('cases.open_from_anomaly') }}</a></p>
+                        @endcan
+                    @endif
                     @can('triage', $anomaly)
                         @if ($anomaly->status->manualTargets() !== [])
                             <div class="mt-2 flex flex-wrap gap-2">

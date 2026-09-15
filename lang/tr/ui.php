@@ -21,6 +21,7 @@ return [
     'nav' => [
         'main' => 'Ana menü',
         'dashboard' => 'Kontrol paneli',
+        'cases' => 'Vakalar ve talepler',
         'anomalies' => 'İstisnalar',
         'operations' => 'Operasyonlar',
         'contracts' => 'Sözleşmeler',

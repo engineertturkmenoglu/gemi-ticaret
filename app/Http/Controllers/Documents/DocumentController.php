@@ -30,7 +30,7 @@ final class DocumentController extends Controller
     /**
      * Morph aliases that accept documents. Anything else is rejected before any lookup.
      */
-    private const array PARENTS = ['operation', 'contract'];
+    private const array PARENTS = ['operation', 'contract', 'case_file'];
 
     public function store(Request $request, StoreDocument $store): RedirectResponse
     {

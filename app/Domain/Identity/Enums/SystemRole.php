@@ -46,13 +46,13 @@ enum SystemRole: string
                 P::OperationsView, P::OperationsCreate, P::OperationsUpdate, P::OperationsTransition,
                 P::ContractsView, P::DocumentsView, P::DocumentsUpload, P::SofView, P::SofManage,
                 P::LogisticsView, P::LogisticsManage, P::TripsView, P::TripsCapture, P::TripsManage, P::TripsImport,
-                P::ReconciliationView, P::ReconciliationRun, P::CasesView, P::CasesManage,
+                P::ReconciliationView, P::ReconciliationRun, P::ReconciliationTriage, P::CasesView, P::CasesManage,
                 P::LaytimeView, P::LaytimeCalculate, P::ClaimsView, P::ReportsView, P::ReportsExport, P::AiUse, P::UsersView,
             ],
             self::CommercialManager => [
                 P::CounterpartiesView, P::CounterpartiesManage, P::VesselsView, P::PortsView, P::CargoView, P::CargoManage,
                 P::OperationsView, P::OperationsCreate, P::OperationsUpdate, P::ContractsView, P::ContractsManage,
-                P::DocumentsView, P::DocumentsUpload, P::SofView, P::ReconciliationView, P::CasesView, P::CasesManage,
+                P::DocumentsView, P::DocumentsUpload, P::SofView, P::ReconciliationView, P::ReconciliationTriage, P::CasesView, P::CasesManage,
                 P::LaytimeView, P::LaytimeCalculate, P::ClaimsView, P::ClaimsManage, P::FinanceView,
                 P::ReportsView, P::ReportsExport, P::AiUse, P::AiConfirm,
             ],
@@ -63,7 +63,7 @@ enum SystemRole: string
             self::LogisticsCoordinator => [
                 P::CounterpartiesView, P::PortsView, P::CargoView, P::OperationsView, P::DocumentsView, P::DocumentsUpload,
                 P::LogisticsView, P::LogisticsManage, P::TripsView, P::TripsCapture, P::TripsManage, P::TripsImport,
-                P::ReconciliationView, P::CasesView,
+                P::ReconciliationView, P::ReconciliationTriage, P::CasesView,
             ],
             self::FieldOperator => [P::OperationsView, P::TripsView, P::TripsCapture, P::DocumentsUpload],
             self::FinanceManager => [

@@ -56,6 +56,7 @@ enum AuditEvent: string
     case ImportCompleted = 'import.completed';
 
     case ReconciliationRun = 'reconciliation.run';
+    case AnomalyTriaged = 'anomaly.triaged';
 
     public function label(): string
     {

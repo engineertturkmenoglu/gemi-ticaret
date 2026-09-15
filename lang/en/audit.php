@@ -85,5 +85,6 @@ return [
         'import_queued' => 'Import started',
         'import_completed' => 'Import completed',
         'reconciliation_run' => 'Reconciliation run',
+        'anomaly_triaged' => 'Anomaly triaged',
     ],
 ];

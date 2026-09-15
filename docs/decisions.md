@@ -560,3 +560,25 @@ reconciliation; a repeated import doubles quantities.
   is guessed) and is noted.
 - Without both a BL count and a discharge tally the reconciliation is not possible and says which figure is
   missing; there is no provisional stage for counted cargo yet (partial tallies arrive with leg-level counts).
+
+## ADR-039 — Anomalies: deterministic rules, one record per rule and subject, people decide
+
+**Decision.**
+- Rules (v1): trip shortage / gain beyond the leg tolerance profile (shortage severity by % of port net: ≥5
+  critical, ≥2 high, ≥1 medium; any gain ≥1 % high); truck overdue in transit (3 × the operation's median
+  delivered transit time, at least 2 h, or 24 h until five trips are delivered; > 2 × threshold high);
+  vehicle not in the fleet register (low); ticket photo needing review (high for reuse, destination at port,
+  editing software or post-capture modification); ticket number reused at the same point (high); net above
+  vehicle capacity + 2 % (medium); BL below contract minimum = quantity × (1 − tolerance %) (deadfreight,
+  high from 5 % short); reconciliation headline outside tolerance (high when final, medium provisional).
+- `SyncAnomalies` is idempotent: one row per (rule, subject) dedupe key; findings refresh open/acknowledged rows
+  without audit noise; a vanished condition resolves the row (system), a returning one reopens it; dismissed
+  rows stay dismissed (a person decided, reason mandatory, audited as `anomaly.triaged`). People cannot set
+  "resolved".
+- Detection is triggered by model events on legs, measurements, photo evidence and operation status (queued
+  job unique until processing, dispatched after commit), paused for seeders and imports which trigger once at
+  the end, and scheduled hourly for time-based rules.
+- Context is stored locale-neutral (numbers, rule and flag keys) and formatted in the reader's locale and
+  preferred unit.
+- New permission `reconciliation.triage` (operations manager, commercial manager, logistics coordinator);
+  viewing needs `reconciliation.view`. Deploys must run `cargoflow:sync-permissions`.

@@ -65,6 +65,7 @@ return [
         'trips_import' => 'Seferleri tablolardan içe aktar',
         'reconciliation_view' => 'Mutabakat sonuçlarını görüntüle',
         'reconciliation_run' => 'Mutabakat çalıştır',
+        'reconciliation_triage' => 'Anomalileri değerlendir',
         'reconciliation_override' => 'Mutabakat değerlerini manuel düzelt',
         'cases_view' => 'Vakaları görüntüle',
         'cases_manage' => 'Vakaları ve tahsilatları yönet',

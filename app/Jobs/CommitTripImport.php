@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Anomaly\Services\AnomalyDetectionTrigger;
 use App\Domain\Audit\Enums\AuditEvent;
 use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Import\Enums\ImportRowStatus;
@@ -63,12 +64,14 @@ final class CommitTripImport implements ShouldQueue
         $operation = $batch->operation;
         $unit = UnitOfMeasure::from((string) ($batch->options['unit'] ?? 'kg'));
 
-        $batch->rows()->where('status', ImportRowStatus::Valid)->orderBy('id')->chunkById(200, function ($rows) use ($load, $arrive, $actor, $operation, $unit): void {
+        // One anomaly detection for the whole batch, not one per imported trip.
+        AnomalyDetectionTrigger::paused(fn () => $batch->rows()->where('status', ImportRowStatus::Valid)->orderBy('id')->chunkById(200, function ($rows) use ($load, $arrive, $actor, $operation, $unit): void {
             /** @var ImportRow $row */
             foreach ($rows as $row) {
                 $this->importRow($row, $load, $arrive, $actor, $operation, $unit);
             }
-        });
+        }));
+        AnomalyDetectionTrigger::operationChanged($operation->id);
 
         $counts = $batch->rows()->toBase()->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
         ImportBatch::withoutGenericAudit(fn () => $batch->forceFill([

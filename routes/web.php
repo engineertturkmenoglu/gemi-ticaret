@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Account\ProfileController;
+use App\Http\Controllers\Anomalies\AnomalyController;
 use App\Http\Controllers\Contracts\ContractController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documents\DocumentController;
@@ -78,6 +79,10 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('trips/{leg}/arrival', [TripController::class, 'storeArrival'])->middleware('throttle:240,1')->name('trips.arrival');
         Route::post('trips/{leg}/cancel', [TripController::class, 'cancel'])->name('trips.cancel');
         Route::post('measurements/{measurement}/supersede', [TripController::class, 'supersede'])->name('measurements.supersede');
+        Route::get('anomalies', [AnomalyController::class, 'index'])->name('anomalies.index');
+        Route::get('operations/{operation}/anomalies', [AnomalyController::class, 'forOperation'])->name('operations.anomalies.index');
+        Route::post('operations/{operation}/anomalies/detect', [AnomalyController::class, 'detect'])->middleware('throttle:20,1')->name('operations.anomalies.detect');
+        Route::post('anomalies/{anomaly}/triage', [AnomalyController::class, 'triage'])->name('anomalies.triage');
         Route::get('operations/{operation}/reconciliation', [ReconciliationController::class, 'show'])->name('operations.reconciliation.show');
         Route::post('operations/{operation}/reconciliation', [ReconciliationController::class, 'run'])->middleware('throttle:30,1')->name('operations.reconciliation.run');
         Route::get('operations/{operation}/quantities', [VesselFigureController::class, 'index'])->name('operations.quantities.index');

@@ -39,6 +39,14 @@ return [
         ],
     ],
 
+    /*
+     * Anomaly detection (Slice 4.4). Trip transit norms come from the operation's own delivered trips;
+     * this default applies until enough trips are delivered.
+     */
+    'anomalies' => [
+        'default_transit_hours' => (int) env('ANOMALY_DEFAULT_TRANSIT_HOURS', 24),
+    ],
+
     'company_defaults' => [
         'timezone' => 'UTC',
         'reporting_currency' => 'USD',

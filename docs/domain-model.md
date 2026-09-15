@@ -159,8 +159,10 @@ check; `UnitCountCalculator` headline discharge tally − BL, sound outturn, exp
 damaged) × price per piece. Shared `VesselFigureSelector` and `ContractPriceResolver` (price must be per unit of the
 reconciled dimension). `VesselFigureKind::relevantFor(commodity)` offers tallies for counted and surveys for weighed cargo.
 ✅ `ReconciliationRun` (append-only stored result: strategy, engine version, stage, input hash, fingerprint, headline
-figures, verdict, exposure Money, confidence, full result JSON, user; identical inputs reuse the latest run), ⏳ `Anomaly` (leg/operation, rule, severity,
-status), ⏳ `Case` (type: supplier_short_load | carrier_loss | surveyor_error | invoice_overbilling |
+figures, verdict, exposure Money, confidence, full result JSON, user; identical inputs reuse the latest run), ✅ `Anomaly` (4.4: operation, `AnomalyRule`, polymorphic subject — transport_leg, measurement_event, photo_evidence,
+contract, operation — dedupe key per rule+subject, `AnomalySeverity` low…critical, `AnomalyStatus` open/acknowledged/
+dismissed/resolved, locale-neutral context, impact quantity, first/last detected, resolved_at, status reason/user/time;
+`AnomalyDetector` rules, `SyncAnomalies`, `TriageAnomaly`, `DetectOperationAnomalies` job), ⏳ `Case` (type: supplier_short_load | carrier_loss | surveyor_error | invoice_overbilling |
 demurrage; status: open → evidence_gathering → submitted → negotiating → recovered | written_off;
 `amount_detected`, `amount_claimed`, `amount_recovered` as Money; evidence pack = documents +
 measurements; correspondence log).

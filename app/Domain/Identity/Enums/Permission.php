@@ -55,6 +55,7 @@ enum Permission: string
     case ReconciliationView = 'reconciliation.view';
     case ReconciliationRun = 'reconciliation.run';
     case ReconciliationOverride = 'reconciliation.override';
+    case ReconciliationTriage = 'reconciliation.triage';
     case CasesView = 'cases.view';
     case CasesManage = 'cases.manage';
     case LaytimeView = 'laytime.view';

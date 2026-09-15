@@ -10,6 +10,10 @@
             <p class="text-sm text-slate-600">{{ $operation->loadPort->label() }} → {{ $operation->dischargePort->label() }}</p>
         </div>
         <div class="flex flex-col gap-2 sm:flex-row">
+            @can('viewAny', [App\Models\Anomaly::class, $operation])
+                @php($openExceptions = App\Models\Anomaly::query()->where('operation_id', $operation->id)->active()->count())
+                <x-button variant="secondary" :href="route('operations.anomalies.index', $operation)">{{ __('anomalies.open') }}@if ($openExceptions > 0) <span class="rounded-full bg-amber-100 px-2 text-xs text-amber-900" data-open-exceptions>{{ $openExceptions }}</span>@endif</x-button>
+            @endcan
             @can('view', [App\Models\ReconciliationRun::class, $operation])
                 <x-button variant="secondary" :href="route('operations.reconciliation.show', $operation)">{{ __('reconciliation.open') }}</x-button>
             @endcan

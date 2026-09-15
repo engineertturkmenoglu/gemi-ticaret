@@ -32,7 +32,8 @@ final readonly class AppLayoutComposer
             'textDirection' => $this->locales->direction(app()->getLocale()),
             'mainNav' => [
                 ['route' => 'dashboard', 'label' => __('ui.nav.dashboard'), 'active' => $this->request->routeIs('dashboard'), 'visible' => true],
-                ['route' => 'operations.index', 'label' => __('ui.nav.operations'), 'active' => $this->request->routeIs('operations.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::OperationsView->value)],
+                ['route' => 'operations.index', 'label' => __('ui.nav.operations'), 'active' => $this->request->routeIs('operations.*') && ! $this->request->routeIs('operations.anomalies.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::OperationsView->value)],
+                ['route' => 'anomalies.index', 'label' => __('ui.nav.anomalies'), 'active' => $this->request->routeIs('anomalies.*', 'operations.anomalies.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::ReconciliationView->value)],
                 ['route' => 'contracts.index', 'label' => __('ui.nav.contracts'), 'active' => $this->request->routeIs('contracts.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::ContractsView->value)],
                 ['route' => 'logistics.assets.index', 'label' => __('ui.nav.logistics'), 'active' => $this->request->routeIs('logistics.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::LogisticsView->value)],
                 ['route' => 'counterparties.index', 'label' => __('ui.nav.counterparties'), 'active' => $this->request->routeIs('counterparties.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::CounterpartiesView->value)],

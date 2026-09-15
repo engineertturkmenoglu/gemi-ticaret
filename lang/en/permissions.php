@@ -65,6 +65,7 @@ return [
         'trips_import' => 'Import trips from spreadsheets',
         'reconciliation_view' => 'View reconciliation results',
         'reconciliation_run' => 'Run reconciliation',
+        'reconciliation_triage' => 'Triage anomalies',
         'reconciliation_override' => 'Override reconciliation figures',
         'cases_view' => 'View cases',
         'cases_manage' => 'Manage cases and recoveries',

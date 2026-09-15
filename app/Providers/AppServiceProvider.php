@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Anomaly\Services\AnomalyDetectionTrigger;
 use App\Domain\Reconciliation\Services\ReconciliationEngine;
 use App\Domain\Reconciliation\Strategies\BulkWeight\BulkWeightReconciliation;
 use App\Domain\Reconciliation\Strategies\UnitCount\UnitCountReconciliation;
 use App\Domain\Vessel\Contracts\VesselDataProviderInterface;
 use App\Domain\Vessel\Providers\NullVesselDataProvider;
 use App\Listeners\RecordAuthenticationEvents;
+use App\Models\Anomaly;
 use App\Models\AuditLog;
 use App\Models\Commodity;
 use App\Models\Company;
@@ -61,6 +63,12 @@ class AppServiceProvider extends ServiceProvider
     {
         Date::use(CarbonImmutable::class);
 
+        // Evidence changed → re-detect the operation's anomalies (queued, unique per operation).
+        TransportLeg::saved(fn (TransportLeg $leg) => AnomalyDetectionTrigger::operationChanged($leg->operation_id));
+        MeasurementEvent::saved(fn (MeasurementEvent $measurement) => AnomalyDetectionTrigger::operationChanged($measurement->operation_id));
+        PhotoEvidence::created(fn (PhotoEvidence $evidence) => AnomalyDetectionTrigger::operationChanged($evidence->measurement()->value('operation_id')));
+        Operation::updated(fn (Operation $operation) => $operation->wasChanged('status') ? AnomalyDetectionTrigger::operationChanged($operation->id) : null);
+
         // Stable polymorphic names: audit rows (hashed) and role assignments must survive class renames.
         Relation::enforceMorphMap([
             'user' => User::class,
@@ -86,6 +94,7 @@ class AppServiceProvider extends ServiceProvider
             'photo_evidence' => PhotoEvidence::class,
             'import_batch' => ImportBatch::class,
             'reconciliation_run' => ReconciliationRun::class,
+            'anomaly' => Anomaly::class,
             'audit_log' => AuditLog::class,
         ]);
 

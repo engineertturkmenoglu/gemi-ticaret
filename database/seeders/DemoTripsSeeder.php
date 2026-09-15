@@ -26,7 +26,8 @@ use Illuminate\Http\UploadedFile;
 /**
  * Around 300 truck trips for MV Aurora from Iskenderun port to the steel works, deterministic
  * (seeded RNG), with a handful of intentional anomalies for the reconciliation demo:
- * large shortages, one suspicious gain, unregistered plates and a truck in transit for too long.
+ * large shortages, one suspicious gain, unregistered plates, an overloaded truck and a truck in transit
+ * for too long.
  */
 class DemoTripsSeeder extends Seeder
 {
@@ -58,6 +59,8 @@ class DemoTripsSeeder extends Seeder
             $anomalies = [37 => -1450, 88 => -920, 151 => -610, 203 => 410, 260 => -1180];
             $unregistered = [64 => '34 KLM 482', 219 => '01 ADN 77'];
             $stuck = 180;
+            // One truck loaded well above its 34 t registered capacity.
+            $overloaded = [111 => 36400];
 
             for ($i = 0; $i < self::TRIPS; $i++) {
                 $departed = $commenced->addMinutes((int) floor($window * $i / self::TRIPS) + mt_rand(0, 9));
@@ -74,6 +77,7 @@ class DemoTripsSeeder extends Seeder
                 $truck = $trucks[$i % $trucks->count()];
                 $tare = 13800 + mt_rand(0, 900);
                 $net = 30500 + mt_rand(0, 2200);
+                $net = $overloaded[$i] ?? $net;
                 $leg = $load($field, $aurora, new TruckLoadData(
                     vehicle: $unregistered[$i] ?? $truck->display_identifier,
                     reading: WeighbridgeReading::from((string) ($tare + $net), (string) $tare, null, UnitOfMeasure::Kilogram),

@@ -41,7 +41,7 @@ class DemoLogisticsSeeder extends Seeder
                         AssetKind::Truck,
                         sprintf('31 %s %03d', $letters, 100 + $i),
                         $carrier,
-                        Quantity::of('32', UnitOfMeasure::MetricTonne),
+                        Quantity::of('34', UnitOfMeasure::MetricTonne),
                         Quantity::of((string) (13.8 + ($i % 5) / 10), UnitOfMeasure::MetricTonne),
                         null,
                     );

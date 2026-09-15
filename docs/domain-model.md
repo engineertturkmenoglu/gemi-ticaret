@@ -99,7 +99,8 @@ ReconciliationResult (value object, persisted as ReconciliationRun)
   breakdown: lines[], engine_version, input_hash
 
 Strategies: BulkWeightReconciliation ✔P4 · UnitCountReconciliation ✔P4 ·
-            LiquidVolumeReconciliation (stub P2) · Container/Piece (enum + empty)
+            LiquidVolumeReconciliation ✅ stub (P2: LiquidVolumeInputs contract, VolumeCorrectionFactor
+            GOV×VCF=GSV; not registered, refuses to produce figures) · Container/Piece (enum only)
 ```
 
 `DataConfidence` (all KPIs): confirmed · surveyor · imported · ai_extracted · calculated ·

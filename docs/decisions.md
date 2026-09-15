@@ -380,3 +380,13 @@ personal data can be erased. Both cannot hold if personal values are written int
   and load-side events (which never imply a discharge status).
 - Evidence first: if an operation keeps a discharge SOF, it cannot be moved to Completed until the
   SOF records completion of cargo operations. Operations without any SOF keep the manual path.
+
+## ADR-030 — Liquid volume reconciliation stays a stub until its maths is proven
+
+**Decision.** `LiquidVolumeReconciliation` implements the strategy interface and defines its inputs
+(`LiquidVolumeInputs`: ship's figures, shore tank, ROB, OBQ, each with a surveyor-stated VCF), and
+the one unambiguous calculation (gross standard volume = gross observed volume × VCF, VCF at 5 dp,
+plausibility-checked). It is **not** tagged into `reconciliation.strategies`, and `reconcile()`
+throws `ReconciliationNotAvailable`, so liquid cargo is never presented as reconciled. ASTM D1250
+table lookups, BS&W, vessel experience factor and volume-to-mass conversion are left for the real
+implementation; they map to Phase 3 `MeasurementEvent` points without schema change.

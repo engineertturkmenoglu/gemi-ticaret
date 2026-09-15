@@ -40,7 +40,10 @@ invitation email via Redis worker and document upload/download hash equality on 
 |---|---|---|
 | 2.1 | Statement of facts: system + company event types (milestones reserved to system types), point and period events per port side, port-local entry stored in UTC, confidence + source document, revisions with mandatory reason, soft delete with reason, chronology warnings, mobile-first timeline | ✅ |
 | 2.2 | Discharge progress derived from SOF (state, key times, stoppages, net working time), status suggestions for the operation, "SOF ahead of status" attention rule | ✅ |
-| 2.3 | `LiquidVolumeReconciliation` behind the strategy interface: liquid measurement inputs contract, not registered with the engine | ⏳ |
+| 2.3 | `LiquidVolumeReconciliation` behind the strategy interface: liquid measurement inputs contract, not registered with the engine | ✅ |
+
+**Phase 2 complete.** Verified: 272 tests on MySQL, Larastan level 8, Pint, clean `migrate:fresh --seed`,
+audit verification, headless Chrome checks of SOF timeline, event types and port-call cards.
 
 ## Phase 3 — Logistics
 Carriers, assets, drivers (no forced logins) · `TransportLeg` / TruckTrip · `MeasurementEvent`s ·

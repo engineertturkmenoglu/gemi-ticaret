@@ -33,6 +33,7 @@ final readonly class AppLayoutComposer
             'mainNav' => [
                 ['route' => 'dashboard', 'label' => __('ui.nav.dashboard'), 'active' => $this->request->routeIs('dashboard'), 'visible' => true],
                 ['route' => 'operations.index', 'label' => __('ui.nav.operations'), 'active' => $this->request->routeIs('operations.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::OperationsView->value)],
+                ['route' => 'contracts.index', 'label' => __('ui.nav.contracts'), 'active' => $this->request->routeIs('contracts.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::ContractsView->value)],
                 ['route' => 'counterparties.index', 'label' => __('ui.nav.counterparties'), 'active' => $this->request->routeIs('counterparties.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::CounterpartiesView->value)],
                 ['route' => 'commodities.index', 'label' => __('ui.nav.commodities'), 'active' => $this->request->routeIs('commodities.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::CargoView->value)],
                 ['route' => 'vessels.index', 'label' => __('ui.nav.vessels'), 'active' => $this->request->routeIs('vessels.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::VesselsView->value)],

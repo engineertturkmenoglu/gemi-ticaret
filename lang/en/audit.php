@@ -31,6 +31,7 @@ return [
         'tolerance_profile' => 'Tolerance profile',
         'operation' => 'Operation',
         'document' => 'Document',
+        'contract' => 'Contract',
         'role' => 'Role',
         'audit_log' => 'Audit entry',
     ],
@@ -69,5 +70,7 @@ return [
         'operation_status_changed' => 'Operation status changed',
         'document_downloaded' => 'Document downloaded',
         'document_integrity_failed' => 'Document integrity check failed',
+        'contract_operation_linked' => 'Contract linked to operation',
+        'contract_operation_unlinked' => 'Contract unlinked from operation',
     ],
 ];

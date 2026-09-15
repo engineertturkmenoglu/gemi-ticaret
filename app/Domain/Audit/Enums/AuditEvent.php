@@ -43,6 +43,9 @@ enum AuditEvent: string
     case DocumentDownloaded = 'document.downloaded';
     case DocumentIntegrityFailed = 'document.integrity_failed';
 
+    case ContractLinked = 'contract.operation_linked';
+    case ContractUnlinked = 'contract.operation_unlinked';
+
     public function label(): string
     {
         // Translation keys cannot contain dots (they would be read as nesting).

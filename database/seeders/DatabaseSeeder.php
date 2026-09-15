@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
         $this->call([ReferencePortsSeeder::class, ReferenceCommoditiesSeeder::class]);
 
         if (! app()->isProduction()) {
-            $this->call([DemoCompanySeeder::class, DemoCounterpartiesSeeder::class, DemoFleetSeeder::class, DemoOperationsSeeder::class]);
+            $this->call([DemoCompanySeeder::class, DemoCounterpartiesSeeder::class, DemoFleetSeeder::class, DemoOperationsSeeder::class, DemoContractsSeeder::class]);
         }
     }
 }

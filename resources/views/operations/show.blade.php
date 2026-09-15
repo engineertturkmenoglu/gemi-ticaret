@@ -107,6 +107,20 @@
             </dl>
         </x-card>
 
+        @can(App\Domain\Identity\Enums\Permission::ContractsView->value)
+            <x-card :title="__('contracts.contracts_on_operation')">
+                @if ($operation->contracts->isEmpty())
+                    <p class="text-sm text-slate-500">{{ __('contracts.no_contracts') }}</p>
+                @else
+                    <ul class="space-y-2 text-sm">
+                        @foreach ($operation->contracts as $contract)
+                            <li><a class="font-medium text-brand-600 hover:underline" href="{{ route('contracts.show', $contract) }}">{{ $contract->reference }}</a> <span class="text-slate-500">· {{ $contract->contract_type->label() }} · {{ $contract->counterparty->name }}</span></li>
+                        @endforeach
+                    </ul>
+                @endif
+            </x-card>
+        @endcan
+
         @can(App\Domain\Identity\Enums\Permission::DocumentsView->value)
             <div class="lg:col-span-2">
                 @include('documents.panel', ['parent' => $operation, 'documents' => $operation->documents])

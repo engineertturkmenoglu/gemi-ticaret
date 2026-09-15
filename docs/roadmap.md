@@ -28,7 +28,11 @@ at 375–1440 px.
 | 1.3 | Ports (UN/LOCODE, IANA timezone, global reference + tenant-defined) and vessels (IMO validation, `VesselDataProviderInterface` + null provider) | ✅ |
 | 1.4 | Commodity-agnostic cargo: `CargoType`, `PrimaryMeasure`, `ToleranceProfile`; reconciliation interfaces, `MeasurementEvent`/`TransportLeg` enums and `ReconciliationResult` committed | ✅ |
 | 1.5 | Operations: vessel call for a cargo between ports, BL quantity, explicit status machine with audited transitions, exception-first list | ✅ |
-| 1.6 | Contracts (structured terms, laycan, time-bar days, price formula field) and documents (private disk, SHA-256, authorized download, cross-tenant download tests) | ⏳ |
+| 1.6 | Contracts (structured terms, laycan, time-bar days, price formula field) and documents (private disk, SHA-256, authorized download, cross-tenant download tests) | ✅ |
+
+**Phase 1 complete.** Verified: 254 tests / 3,491 assertions on MySQL, Larastan level 8, Pint, clean
+rollback + `migrate:fresh --seed`, audit verification, headless Chrome checks at 375–1440 px, e2e
+invitation email via Redis worker and document upload/download hash equality on the Docker stack.
 
 ## Phase 2 — Port operation
 SOF event timeline (system + custom event types, visual timeline, port timezone), discharge

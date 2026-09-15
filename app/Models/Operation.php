@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
@@ -55,6 +56,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property-read Counterparty|null $buyer
  * @property-read Counterparty|null $agent
  * @property-read Collection<int, OperationStatusChange> $statusChanges
+ * @property-read Collection<int, Contract> $contracts
+ * @property-read Collection<int, Document> $documents
  */
 class Operation extends Model implements HasDocuments, ReconciliationSubject
 {
@@ -159,6 +162,14 @@ class Operation extends Model implements HasDocuments, ReconciliationSubject
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Counterparty::class, 'agent_id');
+    }
+
+    /**
+     * @return BelongsToMany<Contract, $this>
+     */
+    public function contracts(): BelongsToMany
+    {
+        return $this->belongsToMany(Contract::class)->withPivot('created_at');
     }
 
     /**

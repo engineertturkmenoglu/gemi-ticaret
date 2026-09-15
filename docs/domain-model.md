@@ -40,7 +40,7 @@ Company ──< AuditLog (hash chain) ── AuditChainHead
 | ✅ `Operation` | commodity from load port to discharge port; vessel, supplier/buyer/agent (type-checked); BL quantity in base unit + as captured; laycan; ETA (UTC, entered/shown in discharge port tz); `OP-YYYY-NNNN` per-company gapless reference; implements `ReconciliationSubject` |
 | ✅ `OperationStatusChange` | status history: from, to, reason, user, microsecond timestamp |
 | ✅ `CompanySequence` | per-company gapless counters, drawn inside the using transaction |
-| ⏳ `Contract` | structured terms (laycan, rates, tolerance, price formula, time-bar days) separated from the stored original document |
+| ✅ `Contract` | sales / purchase / voyage charter / COA / logistics; counterparty type checked per contract type; quantity ± tolerance (base unit + as captured); fixed price (original currency, 4 dp) or index-linked formula; incoterm; laycan; discharge rate + laytime basis + notice time; demurrage/despatch per day with currency; claim time-bar days (required with demurrage); signed original attached as `Document`; linked to operations (same commodity) |
 | ✅ `Document` | polymorphic (operation, contract); typed (BL, charter party, SOF, draft survey, weighbridge ticket, invoice…); private disk path `{company}/{yyyy}/{mm}/{ulid}.bin`; MIME sniffed from bytes; SHA-256 verified on every download; soft delete keeps the file; downloads audited |
 
 `Operation` status: `draft → planned → nominated → arrived → berthed → discharging → completed →

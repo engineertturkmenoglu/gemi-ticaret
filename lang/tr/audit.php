@@ -31,6 +31,7 @@ return [
         'tolerance_profile' => 'Tolerans profili',
         'operation' => 'Operasyon',
         'document' => 'Belge',
+        'contract' => 'Sözleşme',
         'role' => 'Rol',
         'audit_log' => 'Denetim kaydı',
     ],
@@ -69,5 +70,7 @@ return [
         'operation_status_changed' => 'Operasyon durumu değişti',
         'document_downloaded' => 'Belge indirildi',
         'document_integrity_failed' => 'Belge bütünlük kontrolü başarısız',
+        'contract_operation_linked' => 'Sözleşme operasyona bağlandı',
+        'contract_operation_unlinked' => 'Sözleşmenin operasyon bağlantısı kaldırıldı',
     ],
 ];

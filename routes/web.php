@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Account\ProfileController;
+use App\Http\Controllers\Contracts\ContractController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documents\DocumentController;
 use App\Http\Controllers\Invitations\InvitationAcceptanceController;
@@ -45,6 +46,10 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('documents', [DocumentController::class, 'store'])->middleware('throttle:30,1')->name('documents.store');
         Route::get('documents/{document}/download', [DocumentController::class, 'download'])->middleware('throttle:60,1')->name('documents.download');
         Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+
+        Route::resource('contracts', ContractController::class)->except('destroy');
+        Route::post('contracts/{contract}/operations', [ContractController::class, 'link'])->name('contracts.operations.link');
+        Route::delete('contracts/{contract}/operations/{operation}', [ContractController::class, 'unlink'])->name('contracts.operations.unlink');
 
         Route::resource('operations', OperationController::class)->except('destroy');
         Route::post('operations/{operation}/transition', [OperationController::class, 'transition'])->name('operations.transition');

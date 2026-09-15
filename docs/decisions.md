@@ -325,3 +325,19 @@ personal data can be erased. Both cannot hold if personal values are written int
   resolved through their tenant scopes, so foreign documents are 404. Downloads are audited and
   served as attachments with `nosniff`, `no-store` and a sandbox CSP; filenames are sanitized.
 - Removal is a soft delete that keeps the stored file.
+
+## ADR-027 — Contract terms are structured data, the signed paper is evidence
+
+**Decision.**
+- Terms are typed columns (not free text) because later engines consume them: discharge rate,
+  laytime basis and notice time feed laytime (Phase 5); demurrage/despatch rates and currency feed
+  demurrage; `claim_time_bar_days` drives the time-bar countdown; price basis/formula and unit
+  price feed provisional/final invoicing (Phase 6). The signed original is attached as a
+  `Document` and never parsed silently (AI extraction in Phase 7 proposes, humans confirm).
+- A demurrage rate without a claim time bar is rejected: an unrecorded time bar is how demurrage
+  money is silently lost (SPEC §4).
+- Prices keep their original currency at 4 decimals and are only formatted, never converted.
+  Index-linked prices are recorded verbatim with `price_basis = formula`.
+- Counterparty roles must fit the contract type (sales→buyer, purchase→supplier, charter/COA→
+  shipowner or charterer, logistics→carrier). Contracts link only to operations carrying the same
+  commodity; links and unlinks are audited.

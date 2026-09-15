@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Tenancy\Enums\MembershipStatus;
+use App\Support\Audit\Auditable;
 use App\Support\Database\HasPublicUlid;
 use App\Support\Tenancy\BelongsToCompany;
 use Carbon\CarbonImmutable;
@@ -25,10 +26,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['user_id', 'status', 'joined_at'])]
 class CompanyMembership extends Model
 {
-    use BelongsToCompany;
-
     /** @use HasFactory<CompanyMembershipFactory> */
-    use HasFactory, HasPublicUlid;
+    use Auditable, HasFactory, HasPublicUlid;
+
+    use BelongsToCompany;
 
     /**
      * @return array<string, string>

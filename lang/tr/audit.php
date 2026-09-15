@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'title' => 'Denetim kaydı',
+    'subtitle' => 'Bu şirketteki her değişikliğin değiştirilemez kaydı.',
+    'empty' => 'Filtrelerinize uyan denetim kaydı yok.',
+    'filter_event' => 'Olay',
+    'all_events' => 'Tüm olaylar',
+    'actor' => 'Yapan',
+    'system_actor' => 'Sistem',
+    'subject' => 'Kayıt',
+    'occurred_at' => 'Zaman',
+    'sequence' => '#',
+    'changes' => 'Değişiklikler',
+    'old' => 'Önce',
+    'new' => 'Sonra',
+    'reason' => 'Gerekçe',
+    'ip_address' => 'IP adresi',
+    'chain' => [
+        'valid' => 'Bütünlük doğrulandı: :count kayıt, zincir sağlam.',
+        'broken' => 'Bütünlük kontrolü #:sequence numaralı kayıtta başarısız (:problem).',
+        'verify' => 'Bütünlüğü doğrula',
+    ],
+    'events' => [
+        'model.created' => 'Kayıt oluşturuldu',
+        'model.updated' => 'Kayıt güncellendi',
+        'model.deleted' => 'Kayıt silindi',
+        'auth.login' => 'Oturum açıldı',
+        'auth.logout' => 'Oturum kapatıldı',
+        'auth.login_failed' => 'Başarısız oturum açma denemesi',
+        'auth.lockout' => 'Oturum açma kilitlendi',
+        'auth.password_reset' => 'Parola sıfırlandı',
+        'auth.password_changed' => 'Parola değiştirildi',
+        'auth.email_verified' => 'E-posta doğrulandı',
+        'auth.two_factor_enabled' => 'İki adımlı doğrulama etkinleştirildi',
+        'auth.two_factor_disabled' => 'İki adımlı doğrulama devre dışı bırakıldı',
+        'auth.recovery_codes_regenerated' => 'Kurtarma kodları yenilendi',
+        'company.registered' => 'Şirket kaydedildi',
+        'company.settings_updated' => 'Şirket ayarları güncellendi',
+        'tenancy.company_switched' => 'Şirket değiştirildi',
+        'role.created' => 'Rol oluşturuldu',
+        'role.updated' => 'Rol güncellendi',
+        'role.deleted' => 'Rol silindi',
+        'user.profile_updated' => 'Profil güncellendi',
+    ],
+];

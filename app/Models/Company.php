@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Tenancy\Enums\CompanyStatus;
 use App\Domain\Tenancy\Enums\MembershipStatus;
+use App\Support\Audit\Auditable;
 use App\Support\Database\HasPublicUlid;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -33,7 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
-    use HasFactory, HasPublicUlid;
+    use Auditable, HasFactory, HasPublicUlid;
 
     /**
      * @return array<string, string>

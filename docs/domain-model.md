@@ -15,8 +15,8 @@ Money = `DECIMAL(20,4)` + `CHAR(3)` currency. Quantities stored in base units (k
 | ✅ `CompanyMembership` | tenant | user ↔ company, status (active/suspended), joined_at |
 | ⏳ `Role` (Spatie) | global (system) or tenant (custom) | `is_system`, `key` (system), description |
 | ⏳ `Permission` (Spatie) | global | code catalog `module.action` |
-| ⏳ `AuditLog` | tenant or platform chain | hash-chained, append-only |
-| ⏳ `AuditChainHead` | per chain | last sequence + hash; locked on write |
+| ✅ `AuditLog` | tenant or platform chain | hash-chained, append-only |
+| ✅ `AuditChainHead` | per chain | last sequence + hash; locked on write |
 | ⏳ `Currency` | global reference | ISO 4217 |
 | ⏳ Value objects | — | `Money`, `ExchangeRate`, `Quantity`, `UnitOfMeasure`, `Dimension` |
 

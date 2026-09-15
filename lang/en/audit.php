@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'title' => 'Audit log',
+    'subtitle' => 'Tamper-evident record of every change in this company.',
+    'empty' => 'No audit entries match your filters.',
+    'filter_event' => 'Event',
+    'all_events' => 'All events',
+    'actor' => 'Actor',
+    'system_actor' => 'System',
+    'subject' => 'Subject',
+    'occurred_at' => 'When',
+    'sequence' => '#',
+    'changes' => 'Changes',
+    'old' => 'Before',
+    'new' => 'After',
+    'reason' => 'Reason',
+    'ip_address' => 'IP address',
+    'chain' => [
+        'valid' => 'Integrity verified: :count entries, chain intact.',
+        'broken' => 'Integrity check failed at entry #:sequence (:problem).',
+        'verify' => 'Verify integrity',
+    ],
+    'events' => [
+        'model.created' => 'Record created',
+        'model.updated' => 'Record updated',
+        'model.deleted' => 'Record deleted',
+        'auth.login' => 'Signed in',
+        'auth.logout' => 'Signed out',
+        'auth.login_failed' => 'Failed sign-in attempt',
+        'auth.lockout' => 'Sign-in locked out',
+        'auth.password_reset' => 'Password reset',
+        'auth.password_changed' => 'Password changed',
+        'auth.email_verified' => 'Email verified',
+        'auth.two_factor_enabled' => 'Two-factor authentication enabled',
+        'auth.two_factor_disabled' => 'Two-factor authentication disabled',
+        'auth.recovery_codes_regenerated' => 'Recovery codes regenerated',
+        'company.registered' => 'Company registered',
+        'company.settings_updated' => 'Company settings updated',
+        'tenancy.company_switched' => 'Switched company',
+        'role.created' => 'Role created',
+        'role.updated' => 'Role updated',
+        'role.deleted' => 'Role deleted',
+        'user.profile_updated' => 'Profile updated',
+    ],
+];

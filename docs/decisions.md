@@ -145,3 +145,16 @@ with audit entries. Joining an existing company happens via invitation (Phase 1)
 role matrix, system roles and custom-role UI are stable from Phase 0. Permissions for unbuilt
 modules gate nothing yet; they are not placeholders for fake features but the authorization
 contract later slices implement.
+
+## ADR-017 — Audit writes: explicit semantic events + generic model diffs
+
+**Decision.** `AuditLogger` is the only writer. Models that hold business state use the
+`Auditable` trait (created/updated/deleted diffs, redacted attributes). Actions additionally record
+semantic events that a diff cannot express (login, company switch, role permissions changed,
+overrides with reason). Canonical hashing sorts JSON object keys recursively because MySQL JSON
+columns do not preserve key order (verified by test). Timestamps are hashed with microseconds.
+
+**Consequences.** The immutability triggers need `log_bin_trust_function_creators=1` (or SUPER)
+on MySQL with binary logging — set in `compose.yaml`; managed MySQL (RDS/Cloud SQL) needs the
+equivalent parameter group setting. Audit rows have no cascading foreign keys; users and
+companies are deactivated, never hard-deleted, while audit rows reference them.

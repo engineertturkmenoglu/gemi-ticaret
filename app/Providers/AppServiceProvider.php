@@ -15,6 +15,7 @@ use App\Models\CompanyInvitation;
 use App\Models\CompanyMembership;
 use App\Models\Counterparty;
 use App\Models\CounterpartyContact;
+use App\Models\Document;
 use App\Models\Operation;
 use App\Models\Port;
 use App\Models\Role;
@@ -61,6 +62,7 @@ class AppServiceProvider extends ServiceProvider
             'commodity' => Commodity::class,
             'tolerance_profile' => ToleranceProfile::class,
             'operation' => Operation::class,
+            'document' => Document::class,
             'audit_log' => AuditLog::class,
         ]);
 

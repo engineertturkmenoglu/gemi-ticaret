@@ -35,9 +35,20 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Private files are only ever streamed through authorized controllers.
+            'serve' => false,
             'throw' => false,
             'report' => false,
+        ],
+
+        // Operational evidence (BLs, surveys, tickets). Never public; see DocumentController.
+        'documents' => [
+            'driver' => env('DOCUMENTS_DISK_DRIVER', 'local'),
+            'root' => storage_path('app/private/documents'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => true,
         ],
 
         'public' => [

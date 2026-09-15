@@ -81,7 +81,11 @@ final class OperationController extends Controller
         $operation->load([
             'commodity', 'vessel', 'loadPort', 'dischargePort', 'supplier', 'buyer', 'agent',
             'statusChanges' => fn ($q) => $q->with('changedBy:id,name')->orderByDesc('changed_at'),
+            'documents' => fn ($q) => $q->with('uploadedBy:id,name')->latest('id'),
         ]);
+
+        // Documents belong to this operation: reuse it instead of loading the parent per document.
+        $operation->documents->each(fn ($document) => $document->setRelation('documentable', $operation));
 
         return view('operations.show', [
             'operation' => $operation,

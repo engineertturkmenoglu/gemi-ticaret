@@ -30,6 +30,7 @@ return [
         'commodity' => 'Yük tanımı',
         'tolerance_profile' => 'Tolerans profili',
         'operation' => 'Operasyon',
+        'document' => 'Belge',
         'role' => 'Rol',
         'audit_log' => 'Denetim kaydı',
     ],
@@ -66,5 +67,7 @@ return [
         'member_suspended' => 'Üye askıya alındı',
         'member_reactivated' => 'Üye yeniden etkinleştirildi',
         'operation_status_changed' => 'Operasyon durumu değişti',
+        'document_downloaded' => 'Belge indirildi',
+        'document_integrity_failed' => 'Belge bütünlük kontrolü başarısız',
     ],
 ];

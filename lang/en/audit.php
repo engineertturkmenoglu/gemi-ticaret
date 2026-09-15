@@ -30,6 +30,7 @@ return [
         'commodity' => 'Commodity',
         'tolerance_profile' => 'Tolerance profile',
         'operation' => 'Operation',
+        'document' => 'Document',
         'role' => 'Role',
         'audit_log' => 'Audit entry',
     ],
@@ -66,5 +67,7 @@ return [
         'member_suspended' => 'Member suspended',
         'member_reactivated' => 'Member reactivated',
         'operation_status_changed' => 'Operation status changed',
+        'document_downloaded' => 'Document downloaded',
+        'document_integrity_failed' => 'Document integrity check failed',
     ],
 ];

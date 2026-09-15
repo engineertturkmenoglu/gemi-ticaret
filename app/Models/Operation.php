@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Cargo\Enums\CargoType;
 use App\Domain\Cargo\Enums\PrimaryMeasure;
+use App\Domain\Document\Contracts\HasDocuments;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Reconciliation\Contracts\ReconciliationSubject;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  * A vessel operation: one commodity carried from a load port to a discharge port.
@@ -54,7 +56,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Counterparty|null $agent
  * @property-read Collection<int, OperationStatusChange> $statusChanges
  */
-class Operation extends Model implements ReconciliationSubject
+class Operation extends Model implements HasDocuments, ReconciliationSubject
 {
     use Auditable, BelongsToCompany, HasPublicUlid;
 
@@ -157,6 +159,14 @@ class Operation extends Model implements ReconciliationSubject
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Counterparty::class, 'agent_id');
+    }
+
+    /**
+     * @return MorphMany<Document, $this>
+     */
+    public function documents(): MorphMany
+    {
+        return $this->morphMany(Document::class, 'documentable');
     }
 
     /**

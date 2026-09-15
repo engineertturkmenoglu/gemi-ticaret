@@ -308,3 +308,20 @@ personal data can be erased. Both cannot hold if personal values are written int
   explicit short names. (A too-long generated name broke a migration mid-way; the failed
   migration then left a lock that made later test runs deadlock — always run migrations with a
   timeout and read the first error.)
+
+## ADR-026 — Documents are evidence: private, fingerprinted, verified on read
+
+**Decision.**
+- Files live on the private `documents` disk under a random path (`{company ulid}/{yyyy}/{mm}/{ulid}.bin`);
+  no public link exists and Laravel's local-disk file serving is disabled.
+- Content type is sniffed from the bytes with `finfo` against an allow-list (PDF, JPEG/PNG/WebP/HEIC,
+  DOCX/XLSX, CSV, TXT), max 25 MB. Client names/extensions are never trusted (a PHP payload named
+  `invoice.pdf` is rejected — this was caught by a test: the framework's extension-based guess would
+  have accepted it).
+- SHA-256 is recorded at upload and re-checked on every download; a mismatch returns 409, logs
+  critical and writes `document.integrity_failed` to the audit chain. Duplicates (same hash on the
+  same record) are refused.
+- Access requires the document permission **and** view access to the parent record; parents are
+  resolved through their tenant scopes, so foreign documents are 404. Downloads are audited and
+  served as attachments with `nosniff`, `no-store` and a sandbox CSP; filenames are sanitized.
+- Removal is a soft delete that keeps the stored file.

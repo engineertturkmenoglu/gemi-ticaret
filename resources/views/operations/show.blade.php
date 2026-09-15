@@ -107,6 +107,12 @@
             </dl>
         </x-card>
 
+        @can(App\Domain\Identity\Enums\Permission::DocumentsView->value)
+            <div class="lg:col-span-2">
+                @include('documents.panel', ['parent' => $operation, 'documents' => $operation->documents])
+            </div>
+        @endcan
+
         <x-card :title="__('operations.history')">
             <ol class="space-y-3">
                 @foreach ($operation->statusChanges as $change)

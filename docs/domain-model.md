@@ -41,7 +41,7 @@ Company ──< AuditLog (hash chain) ── AuditChainHead
 | ✅ `OperationStatusChange` | status history: from, to, reason, user, microsecond timestamp |
 | ✅ `CompanySequence` | per-company gapless counters, drawn inside the using transaction |
 | ⏳ `Contract` | structured terms (laycan, rates, tolerance, price formula, time-bar days) separated from the stored original document |
-| ⏳ `Document` | private storage, typed (BL, SOF, survey report, invoice…), authorized download, hash |
+| ✅ `Document` | polymorphic (operation, contract); typed (BL, charter party, SOF, draft survey, weighbridge ticket, invoice…); private disk path `{company}/{yyyy}/{mm}/{ulid}.bin`; MIME sniffed from bytes; SHA-256 verified on every download; soft delete keeps the file; downloads audited |
 
 `Operation` status: `draft → planned → nominated → arrived → berthed → discharging → completed →
 reconciled → closed`, `cancelled` (with reason) from any status before discharging ends; transitions

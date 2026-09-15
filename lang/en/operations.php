@@ -3,6 +3,23 @@
 declare(strict_types=1);
 
 return [
+    'progress' => [
+        'title' => 'Operation progress',
+        'discharged' => 'Discharged (port weighbridge)',
+        'of_reference' => 'of :reference BL · :remaining remaining',
+        'rate_24h' => 'Last 24 hours',
+        'average' => 'average :rate per day',
+        'required' => 'contract requires :rate per day',
+        'completion' => 'Estimated completion',
+        'completion_help' => 'at the last 24 h rate, :zone',
+        'no_estimate' => 'no estimate (not discharging or no recent weighing)',
+        'trips' => 'Trips',
+        'trips_detail' => ':in_transit in transit · :delivered delivered · :vehicles trucks in 24 h',
+        'payload' => 'average payload :payload',
+        'variance' => 'Quantity variance',
+        'exceptions' => 'Open exceptions',
+        'open_cases' => ':count open cases',
+    ],
     'title' => 'Operations',
     'subtitle' => 'Vessel operations from load port to discharge port.',
     'new' => 'New operation',

@@ -170,6 +170,11 @@ recovered = sum of recovery entries, quantity at stake, time bar date, submitted
 operation); `CaseNote` timeline (note, correspondence in/out with reference, status change, recovery with amount), dated
 by company-local calendar day; `CaseDraftFactory` (from anomaly or reconciliation run), `CaseRecoveryKpis` per currency.
 
+✅ `OperationProgressReport` → `OperationProgress` (4.6): discharged port weighbridge net (non-cancelled) vs BL with
+confidences, progress %, remaining, last-24 h and average daily rate, contract required rate, estimated completion while
+discharging, trips / in transit / delivered / active trucks / average payload, live reconciliation result, active
+exceptions by severity, open cases.
+
 ## 6. Laytime & demurrage (Phase 5)
 
 ⏳ `LaytimeCalculation` (contract terms snapshot, SOF snapshot, engine version, allowed / used /

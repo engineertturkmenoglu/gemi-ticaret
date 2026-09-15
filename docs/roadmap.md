@@ -73,7 +73,11 @@ deadfreight detection. Answers: *where did the cargo go, does quantity reconcile
 | 4.3 | `UnitCountReconciliation`: piece/bag counts with damaged units, weight as secondary; piece-count capture | ✅ |
 | 4.4 | Anomaly detection with severity and lifecycle (leg shortage/gain beyond leg tolerance, overdue in transit, unregistered plate, photo evidence review, duplicate ticket, over capacity, deadfreight vs contract); idempotent re-detection job; anomaly list | ✅ |
 | 4.5 | Cases/claims from variances or anomalies: type, workflow, detected/claimed/recovered money, evidence pack, correspondence log, counterparty; "detected → recovered" KPI | ✅ |
-| 4.6 | Operation progress & exposure panel (discharged vs BL, rate, ETA to completion, variance & exposure, exceptions) and demo data for the whole chain | ⏳ |
+| 4.6 | Operation progress & exposure panel (discharged vs BL, rate, ETA to completion, variance & exposure, exceptions) and demo data for the whole chain | ✅ |
+
+**Phase 4 complete.** Verified: 361 tests on MySQL (calculator figures cross-checked with bc), Larastan level 8, Pint,
+clean `migrate:fresh --seed` with anomaly detection and a demo claim, migration rollbacks, audit verification, headless
+Chrome checks of quantities, reconciliation, exceptions, cases and the operation panel at 375/768/1440 px.
 
 ## Phase 5 — Laytime / Demurrage
 Rules-based laytime engine (audit trail, visible manual overrides) · demurrage/despatch with

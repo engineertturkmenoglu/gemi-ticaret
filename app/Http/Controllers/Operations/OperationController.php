@@ -11,6 +11,7 @@ use App\Domain\Operation\Actions\TransitionOperation;
 use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Operation\Exceptions\InvalidOperation;
 use App\Domain\Operation\Services\OperationAttention;
+use App\Domain\Operation\Services\OperationProgressReport;
 use App\Domain\Operation\Services\OperationStateMachine;
 use App\Domain\Sof\Enums\PortSide;
 use App\Domain\Sof\Services\PortCallProgress;
@@ -77,7 +78,7 @@ final class OperationController extends Controller
         return redirect()->route('operations.show', $operation)->with('status', __('operations.flash.created', ['reference' => $operation->reference]));
     }
 
-    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention, PortCallProgress $progress, StatusSuggestion $suggestion): View
+    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention, PortCallProgress $progress, StatusSuggestion $suggestion, OperationProgressReport $report): View
     {
         Gate::authorize('view', $operation);
 
@@ -103,6 +104,7 @@ final class OperationController extends Controller
             'loadCall' => $load,
             'suggestion' => $suggestion->next($operation, $discharge),
             'suggestionEvidence' => $suggestion->evidence($discharge),
+            'progress' => $report->for($operation),
         ]);
     }
 

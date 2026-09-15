@@ -601,3 +601,17 @@ reconciliation; a repeated import doubles quantities.
   foreign ULID simply does not resolve. Correspondence files are case documents.
 - Timeline and recovery dates are calendar days in the company time zone.
 - The time bar date on a case is manual here; Phase 5 derives demurrage time bars from contract terms and completion.
+
+## ADR-041 — Operation progress panel: live, deterministic, labelled estimates
+
+**Decision.**
+- The operation page shows a live panel computed on request from current evidence (no cached KPI tables yet):
+  discharged = port weighbridge net of non-cancelled trips; progress against the BL figure (or the operation's BL,
+  labelled estimated); last-24-hour and average daily rates; the contract discharge rate when present (panel turns
+  amber when the last 24 h are below it); estimated completion = remaining ÷ last-24-hour rate, shown only while
+  discharging and always labelled *estimated*; trip counts, trucks active in 24 h, average payload; the live
+  reconciliation headline and exposure; active exceptions by severity and open cases.
+- Every figure shows its confidence (weakest weighing confidence, BL figure confidence).
+- Sections follow permissions (trips, reconciliation, exceptions), so an executive sees quantities and risk without trip
+  details and a field operator sees progress without commercial figures.
+- Laytime remaining and demurrage exposure join the panel in Phase 5.

@@ -3,6 +3,23 @@
 declare(strict_types=1);
 
 return [
+    'progress' => [
+        'title' => 'Operasyon ilerlemesi',
+        'discharged' => 'Tahliye edilen (liman kantarı)',
+        'of_reference' => ':reference konşimentonun · :remaining kaldı',
+        'rate_24h' => 'Son 24 saat',
+        'average' => 'günlük ortalama :rate',
+        'required' => 'sözleşme günlük :rate istiyor',
+        'completion' => 'Tahmini bitiş',
+        'completion_help' => 'son 24 saat hızıyla, :zone',
+        'no_estimate' => 'tahmin yok (tahliye yok veya yakın zamanda tartım yok)',
+        'trips' => 'Seferler',
+        'trips_detail' => ':in_transit yolda · :delivered teslim · 24 saatte :vehicles araç',
+        'payload' => 'ortalama yük :payload',
+        'variance' => 'Miktar farkı',
+        'exceptions' => 'Açık istisnalar',
+        'open_cases' => ':count açık vaka',
+    ],
     'title' => 'Operasyonlar',
     'subtitle' => 'Yükleme limanından tahliye limanına gemi operasyonları.',
     'new' => 'Yeni operasyon',

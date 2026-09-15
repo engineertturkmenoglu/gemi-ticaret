@@ -33,6 +33,7 @@ enum AuditEvent: string
 
     public function label(): string
     {
-        return __('audit.events.'.$this->value);
+        // Translation keys cannot contain dots (they would be read as nesting).
+        return __('audit.events.'.str_replace('.', '_', $this->value));
     }
 }

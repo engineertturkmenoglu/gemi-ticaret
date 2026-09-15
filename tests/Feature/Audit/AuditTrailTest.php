@@ -87,7 +87,7 @@ final class AuditTrailTest extends TestCase
 
         $this->assertSame(['name' => 'Atlas'], $update->old_values);
         $this->assertSame(['name' => 'Atlas Commodities'], $update->new_values);
-        $this->assertSame($company->getMorphClass(), $update->subject_type);
+        $this->assertSame('company', $update->subject_type);
     }
 
     #[Test]

@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Listeners\RecordAuthenticationEvents;
+use App\Models\AuditLog;
+use App\Models\Company;
+use App\Models\CompanyMembership;
+use App\Models\Role;
+use App\Models\User;
 use App\View\Composers\AppLayoutComposer;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -25,6 +31,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Date::use(CarbonImmutable::class);
+
+        // Stable polymorphic names: audit rows (hashed) and role assignments must survive class renames.
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'company' => Company::class,
+            'company_membership' => CompanyMembership::class,
+            'role' => Role::class,
+            'audit_log' => AuditLog::class,
+        ]);
 
         // No lazy loading (N+1), no silently discarded attributes, no missing attributes outside production.
         Model::shouldBeStrict(! $this->app->isProduction());

@@ -172,3 +172,25 @@ companies are deactivated, never hard-deleted, while audit rows reference them.
 - The UI uses the system font stack: no third-party font download on poor port/site links.
 - Company switching posts the target ULID in the body; it is only a candidate re-validated
   against an active membership (works without JavaScript).
+
+## ADR-019 — Roles have no global tenant scope; catalog seeded as reference data
+
+**Decision.**
+- `Role` deliberately has no global scope. Spatie builds one global permission cache from
+  `Permission::with('roles')`; a tenant scope there would cache one tenant's view for everyone.
+  Tenant isolation for roles is enforced by `Role::visibleToTenant()` and a tenant-aware
+  `resolveRouteBinding()` (foreign custom roles → 404), covered by cross-tenant tests.
+- `ResolveTenant` unsets the user's cached `roles`/`permissions` relations after setting the
+  tenant, so a relation loaded under another company can never answer a permission check.
+- The permission catalog and system roles are applied by a reference-data migration
+  (`seed_permission_catalog`) that calls `SyncPermissionCatalog`, and by
+  `cargoflow:sync-permissions`, which **must run on every deploy** after `migrate`.
+- Anti-escalation: an actor may add/remove only permissions they hold in the current company;
+  permissions already on a role that the actor does not hold are preserved. Enforced in the
+  FormRequest (message) and again in the Action (exception).
+- Custom role names may not equal a system role key or its label in any enabled locale.
+- A custom role still assigned to members cannot be deleted.
+- `Relation::enforceMorphMap()` gives stable polymorphic names (`user`, `company`, `role`, …) so
+  hashed audit rows and role assignments survive class renames.
+- Translation keys never contain dots (`audit.events.role_created`), because the translator reads
+  dots as nesting; enum values keep their dotted form.

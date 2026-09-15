@@ -72,6 +72,18 @@ class AuditLog extends Model
         ];
     }
 
+    public function subjectLabel(): ?string
+    {
+        if ($this->subject_type === null) {
+            return null;
+        }
+
+        $key = 'audit.subjects.'.$this->subject_type;
+        $label = __($key);
+
+        return $label === $key ? $this->subject_type : $label;
+    }
+
     /**
      * @return BelongsTo<User, $this>
      */

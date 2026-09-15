@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * Global identity. Tenant access is granted only through active memberships (ADR-004).
@@ -37,7 +38,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasPublicUlid, Notifiable, TwoFactorAuthenticatable;
+    use HasFactory, HasPublicUlid, HasRoles, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * @var array<string, mixed>

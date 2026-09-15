@@ -7,6 +7,7 @@ namespace App\Domain\Identity\Actions;
 use App\Domain\Audit\Enums\AuditEvent;
 use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Identity\DTOs\CompanyRegistrationData;
+use App\Domain\Identity\Enums\SystemRole;
 use App\Domain\Tenancy\Enums\MembershipStatus;
 use App\Models\Company;
 use App\Models\CompanyMembership;
@@ -55,6 +56,9 @@ final readonly class RegisterCompany
                     'status' => MembershipStatus::Active,
                     'joined_at' => now(),
                 ]);
+
+                // Spatie's team id is the tenant context, so the role is granted for this company only.
+                $user->assignRole(SystemRole::Owner->value);
 
                 $this->audit->record(AuditEvent::CompanyRegistered, $company, new: ['company' => $company->name, 'owner_email' => $user->email], actor: $user);
             });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\View\Composers;
 
+use App\Domain\Identity\Enums\Permission;
 use App\Domain\Localization\Services\SupportedLocales;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
@@ -29,6 +30,10 @@ final readonly class AppLayoutComposer
                 ? $user->accessibleCompanies()->orderBy('companies.name')->get(['companies.id', 'companies.ulid', 'companies.name'])
                 : collect(),
             'textDirection' => $this->locales->direction(app()->getLocale()),
+            'settingsNav' => $user instanceof User && $this->tenant->hasCompany() ? [
+                ['route' => 'settings.roles.index', 'label' => __('ui.nav.roles'), 'active' => $this->request->routeIs('settings.roles.*'), 'visible' => $user->can(Permission::RolesView->value)],
+                ['route' => 'settings.audit.index', 'label' => __('ui.nav.audit'), 'active' => $this->request->routeIs('settings.audit.*'), 'visible' => $user->can(Permission::AuditView->value)],
+            ] : [],
         ]);
     }
 }

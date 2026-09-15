@@ -53,6 +53,9 @@ final class ResolveTenant
         }
 
         $this->context->set($company);
+        // Spatie caches role/permission relations on the model instance; never let a relation
+        // loaded under another tenant leak into this request's permission checks.
+        $user->unsetRelation('roles')->unsetRelation('permissions');
 
         // The company default locale can only apply once the tenant is known.
         $this->locales->apply($request);

@@ -13,7 +13,11 @@ No slice starts while tests / static analysis / migrations are red.
 | 0.3 | Tamper-evident audit: hash-chained `audit_logs`, `AuditLogger`, `Auditable` trait, DB immutability triggers, `cargoflow:audit-verify` (scheduled daily) | ✅ |
 | 0.4 | Auth (Fortify): register (creates company + owner), login/logout, forgot/reset, email verification, profile, password change, TOTP 2FA + recovery codes; EN/TR localization + locale resolution; mobile-first layout | ✅ |
 | 0.5 | Roles & permissions: permission catalog, system roles, custom role CRUD with anti-escalation, per-company assignment, policies, permission-gated audit log viewer, tests | ✅ |
-| 0.6 | Currency / unit foundations (`TimezoneResolver` + `DisplayTime` shipped in 0.5): currencies reference data, `Money`/`ExchangeRate`/`CurrencyConverter`, `Quantity`/`UnitOfMeasure`, company regional settings UI | ⏳ |
+| 0.6 | Currency / unit foundations (`TimezoneResolver` + `DisplayTime` shipped in 0.5): currencies reference data, `Money`/`ExchangeRate`/`CurrencyConverter`, `Quantity`/`UnitOfMeasure`, company regional settings UI | ✅ |
+
+**Phase 0 complete.** Verified: 150 tests / 1,850 assertions on MySQL, Larastan level 8, Pint,
+clean `migrate:fresh --seed` and full rollback, audit chain verification, headless Chrome checks
+at 375–1440 px.
 
 ## Phase 1 — Core operation
 Companies (settings, branding) · user invitations + membership management (last-owner

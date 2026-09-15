@@ -7,6 +7,9 @@ namespace Database\Seeders;
 use App\Domain\Identity\Actions\RegisterCompany;
 use App\Domain\Identity\DTOs\CompanyRegistrationData;
 use App\Domain\Identity\Enums\SystemRole;
+use App\Domain\Measurement\Enums\UnitOfMeasure;
+use App\Domain\Tenancy\Actions\UpdateCompanySettings;
+use App\Domain\Tenancy\DTOs\CompanySettingsData;
 use App\Domain\Tenancy\Enums\MembershipStatus;
 use App\Models\Company;
 use App\Models\CompanyMembership;
@@ -23,7 +26,7 @@ class DemoCompanySeeder extends Seeder
 {
     public const string PASSWORD = 'password';
 
-    public function run(RegisterCompany $registerCompany, TenantContext $tenant): void
+    public function run(RegisterCompany $registerCompany, UpdateCompanySettings $updateSettings, TenantContext $tenant): void
     {
         $owner = $registerCompany(new CompanyRegistrationData(
             name: 'Deniz Aksoy',
@@ -36,6 +39,16 @@ class DemoCompanySeeder extends Seeder
         $owner->forceFill(['email_verified_at' => now()])->save();
 
         $atlas = Company::query()->where('slug', 'atlas-commodities')->sole();
+
+        $tenant->runForCompany($atlas, fn () => $updateSettings($owner, new CompanySettingsData(
+            name: 'Atlas Commodities',
+            countryCode: 'TR',
+            defaultLocale: 'en',
+            defaultTimezone: 'Europe/Istanbul',
+            reportingCurrency: 'USD',
+            massUnit: UnitOfMeasure::MetricTonne,
+            volumeUnit: UnitOfMeasure::CubicMetre,
+        )));
 
         $team = [
             [SystemRole::Administrator, 'Selin Yıldız', 'admin'],

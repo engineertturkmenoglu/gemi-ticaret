@@ -22,6 +22,7 @@ return [
         'main' => 'Main navigation',
         'dashboard' => 'Dashboard',
         'settings' => 'Settings',
+        'company' => 'Company settings',
         'roles' => 'Roles & permissions',
         'audit' => 'Audit log',
         'profile' => 'Profile & security',

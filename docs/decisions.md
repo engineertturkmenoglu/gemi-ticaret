@@ -194,3 +194,19 @@ companies are deactivated, never hard-deleted, while audit rows reference them.
   hashed audit rows and role assignments survive class renames.
 - Translation keys never contain dots (`audit.events.role_created`), because the translator reads
   dots as nesting; enum values keep their dotted form.
+
+## ADR-020 — Currency reference data, display formatting, owner locale
+
+**Decision.**
+- `currencies` holds current ISO 4217 codes from brick/money's dataset; precious metals, SDR,
+  bond units, fund and test codes are inactive (real X-currencies such as XOF/XAF stay active).
+  `companies.reporting_currency` references it. Localized names come from symfony/intl.
+- Money keeps 4 decimals at rest; constructing a Money with more precision throws instead of
+  rounding silently. Multiplication rounds HALF_UP explicitly. Display rounds to minor units.
+- Mass/volume display units are enums cast on `Company`; storage is always base units.
+- Self-registration no longer pins the owner's personal locale, so the owner follows the company
+  default (found by the browser check of company settings).
+- Company settings changes record one semantic `company.settings_updated` event with a diff;
+  the generic model diff is suppressed for that save (`withoutGenericAudit`).
+- The schema guard test rejects FLOAT/DOUBLE/REAL and `timestamp` columns and requires tenant
+  tables to have an index starting with `company_id`.

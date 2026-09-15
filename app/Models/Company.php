@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Tenancy\Enums\CompanyStatus;
 use App\Domain\Tenancy\Enums\MembershipStatus;
 use App\Support\Audit\Auditable;
@@ -27,8 +28,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $default_locale
  * @property string $default_timezone
  * @property string $reporting_currency
- * @property string $mass_unit
- * @property string $volume_unit
+ * @property UnitOfMeasure $mass_unit
+ * @property UnitOfMeasure $volume_unit
  */
 #[Fillable(['name', 'slug', 'country_code', 'default_locale', 'default_timezone', 'reporting_currency', 'mass_unit', 'volume_unit'])]
 class Company extends Model
@@ -43,6 +44,8 @@ class Company extends Model
     {
         return [
             'status' => CompanyStatus::class,
+            'mass_unit' => UnitOfMeasure::class,
+            'volume_unit' => UnitOfMeasure::class,
         ];
     }
 

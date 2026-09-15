@@ -6,6 +6,7 @@ use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Localization\GuestLocaleController;
 use App\Http\Controllers\Settings\AuditLogController;
+use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Tenancy\SwitchCompanyController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,8 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('/settings/profile', ProfileController::class)->name('account.profile');
 
         Route::prefix('settings')->name('settings.')->group(function (): void {
+            Route::get('company', [CompanySettingsController::class, 'edit'])->name('company.edit');
+            Route::put('company', [CompanySettingsController::class, 'update'])->name('company.update');
             Route::resource('roles', RoleController::class);
             Route::get('audit', [AuditLogController::class, 'index'])->name('audit.index');
             Route::post('audit/verify', [AuditLogController::class, 'verify'])->middleware('throttle:6,1')->name('audit.verify');

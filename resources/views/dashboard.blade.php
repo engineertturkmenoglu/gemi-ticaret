@@ -19,7 +19,7 @@
             <dl class="mt-3 grid grid-cols-1 gap-3 text-sm">
                 <div>
                     <dt class="text-slate-500">{{ __('dashboard.company.locale') }}</dt>
-                    <dd class="font-medium text-slate-800">{{ $company->default_locale }}</dd>
+                    <dd class="font-medium text-slate-800">{{ config('cargoflow.locales.'.$company->default_locale.'.native', $company->default_locale) }}</dd>
                 </div>
                 <div>
                     <dt class="text-slate-500">{{ __('dashboard.company.timezone') }}</dt>
@@ -27,11 +27,11 @@
                 </div>
                 <div>
                     <dt class="text-slate-500">{{ __('dashboard.company.currency') }}</dt>
-                    <dd class="font-medium text-slate-800">{{ $company->reporting_currency }}</dd>
+                    <dd class="font-medium text-slate-800">{{ $company->reporting_currency }} — {{ \Symfony\Component\Intl\Currencies::getName($company->reporting_currency, app()->getLocale()) }}</dd>
                 </div>
                 <div>
                     <dt class="text-slate-500">{{ __('dashboard.company.units') }}</dt>
-                    <dd class="font-medium text-slate-800">{{ $company->mass_unit }} · {{ $company->volume_unit }}</dd>
+                    <dd class="font-medium text-slate-800">{{ $company->mass_unit->label() }} · {{ $company->volume_unit->label() }}</dd>
                 </div>
             </dl>
         </x-card>

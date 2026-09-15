@@ -37,7 +37,7 @@ final readonly class RegisterCompany
                 'name' => $data->name,
                 'email' => Str::lower($data->email),
                 'password' => Hash::make($data->password),
-                'locale' => $data->locale,
+                // No personal override: the owner follows the company default until they choose one.
             ]);
 
             $company = Company::query()->create([

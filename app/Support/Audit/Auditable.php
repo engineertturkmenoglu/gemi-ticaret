@@ -17,6 +17,28 @@ use Illuminate\Database\Eloquent\Model;
  */
 trait Auditable
 {
+    private static bool $auditingSuspended = false;
+
+    /**
+     * For Actions that record a richer semantic event themselves; avoids a duplicate generic diff.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $callback
+     * @return T
+     */
+    public static function withoutGenericAudit(callable $callback): mixed
+    {
+        $previous = self::$auditingSuspended;
+        self::$auditingSuspended = true;
+
+        try {
+            return $callback();
+        } finally {
+            self::$auditingSuspended = $previous;
+        }
+    }
+
     public static function bootAuditable(): void
     {
         static::created(static function (Model $model): void {
@@ -45,6 +67,10 @@ trait Auditable
      */
     private static function audit(Model $model, AuditEvent $event, array $old, array $new): void
     {
+        if (self::$auditingSuspended) {
+            return;
+        }
+
         $company = $model instanceof Company ? $model : null;
 
         app(AuditLogger::class)->record($event, $model, $old, $new, company: $company);

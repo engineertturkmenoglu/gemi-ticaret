@@ -15,6 +15,26 @@ npm install && npm run build
 open http://localhost:8181      # mail: http://localhost:8025
 ```
 
-Demo login after seeding: `owner@atlas-commodities.test` / `password`.
+Demo logins after seeding (password `password`): `owner@`, `admin@`, `operations@`, `commercial@`,
+`port@`, `logistics@`, `field@`, `finance@`, `executive@`, `auditor@` — all `…atlas-commodities.test`.
+
+## Deploy checklist
+
+```sh
+php artisan migrate --force
+php artisan cargoflow:sync-permissions   # permission catalog + system roles (every deploy)
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+Required secrets: `APP_KEY`, `AUDIT_HMAC_KEY` (+ `AUDIT_KEY_ID`). MySQL needs
+`log_bin_trust_function_creators=1` (or SUPER) for the audit immutability triggers.
+
+## Quality gates
+
+```sh
+docker compose exec app php artisan test
+docker compose exec app composer analyse
+docker compose exec app vendor/bin/pint --test
+```
 
 Documentation lives in [`docs/`](docs): specification, architecture, domain model, roadmap, decisions.

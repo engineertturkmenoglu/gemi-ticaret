@@ -17,8 +17,8 @@ Money = `DECIMAL(20,4)` + `CHAR(3)` currency. Quantities stored in base units (k
 | ✅ `Permission` (Spatie) | global | code catalog `module.action` |
 | ✅ `AuditLog` | tenant or platform chain | hash-chained, append-only |
 | ✅ `AuditChainHead` | per chain | last sequence + hash; locked on write |
-| ⏳ `Currency` | global reference | ISO 4217 |
-| ⏳ Value objects | — | `Money`, `ExchangeRate`, `Quantity`, `UnitOfMeasure`, `Dimension` |
+| ✅ `Currency` | global reference | ISO 4217 current codes; metals/funds/test codes inactive; names localized via symfony/intl |
+| ✅ Value objects | — | `Money`, `ExchangeRate`, `ConvertedMoney`, `Quantity`, `UnitOfMeasure`, `Dimension` |
 
 ```
 User ──< CompanyMembership >── Company ──< (all tenant records)

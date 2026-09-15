@@ -22,6 +22,7 @@ return [
         'main' => 'Ana menü',
         'dashboard' => 'Kontrol paneli',
         'settings' => 'Ayarlar',
+        'company' => 'Şirket ayarları',
         'roles' => 'Roller ve yetkiler',
         'audit' => 'Denetim kaydı',
         'profile' => 'Profil ve güvenlik',

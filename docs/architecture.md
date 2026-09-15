@@ -195,6 +195,11 @@ The core never assumes weight, trucks, or weighbridges.
 - Moisture normalization (wet → dry metric tonne) and volume ↔ mass (density/VCF) are
   domain services in later phases, never unit conversions.
 
+**Presentation without floats.** `NumberFormatter` only accepts PHP floats under strict types, so
+`LocaleDecimalFormatter` takes separators and the currency pattern from ICU and the digits from the
+decimal string (verified beyond 2^53). `QuantityFormatter` renders in the company's preferred unit;
+changing display units or reporting currency never rewrites stored data.
+
 ## 10. Audit (tamper-evident)
 
 - `audit_logs` is append-only. Each row stores actor, company, event, subject (type + id),

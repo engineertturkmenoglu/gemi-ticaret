@@ -77,7 +77,8 @@ final class RegistrationTest extends TestCase
         $this->withSession([LocaleResolver::SESSION_KEY => 'tr'])->post('/register', $this->payload());
 
         $this->assertSame('tr', Company::query()->sole()->default_locale);
-        $this->assertSame('tr', User::query()->sole()->locale);
+        // The owner follows the company default rather than a pinned personal override.
+        $this->assertNull(User::query()->sole()->locale);
     }
 
     #[Test]

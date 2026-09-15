@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Domain\Vessel\Providers\NullVesselDataProvider;
 
 return [
     /*
@@ -16,6 +17,14 @@ return [
      * Defaults for newly registered companies. Every value is changeable in company settings;
      * nothing in the domain assumes these.
      */
+    /*
+     * External integrations (Phase 8). Each defaults to a null implementation so the product works
+     * without credentials.
+     */
+    'integrations' => [
+        'vessel_data' => env('VESSEL_DATA_PROVIDER', NullVesselDataProvider::class),
+    ],
+
     'company_defaults' => [
         'timezone' => 'UTC',
         'reporting_currency' => 'USD',

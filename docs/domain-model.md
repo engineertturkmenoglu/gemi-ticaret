@@ -33,8 +33,8 @@ Company ──< AuditLog (hash chain) ── AuditChainHead
 |---|---|
 | ✅ `Counterparty` | multi-type (supplier, buyer, shipowner, charterer, broker, agent, surveyor, carrier, stevedore, warehouse, bank, insurer, other) via `counterparty_types`; archived not deleted; no login required; KYC/sanctions later |
 | ✅ `CounterpartyContact` | person at a counterparty; personal data audited without values; erasable (anonymized) |
-| ⏳ `Port` | global reference (UN/LOCODE) + tenant aliases; **IANA timezone** |
-| ⏳ `Vessel` | IMO, name, flag, DWT; enriched via `VesselDataProviderInterface` (null by default) |
+| ✅ `Port` | global reference (company_id NULL, curated UN/LOCODE seed) + tenant-defined ports/terminals/jetties; **IANA timezone required**; `SharedOrTenantOwned` |
+| ✅ `Vessel` | tenant-scoped; IMO (check digit), MMSI, flag, type, `deadweight_kg` (base unit), gross tonnage; optional enrichment via `VesselDataProviderInterface` (null provider by default, fills empty fields only, source recorded) |
 | ⏳ `Cargo` | commodity, `CargoType`, `primary_measure`, `secondary_measures[]`, `quality_tracked`, `moisture_governed`, `ToleranceProfile` |
 | ⏳ `Operation` | vessel call for a cargo: load port, discharge port, BL quantity, status machine |
 | ⏳ `Contract` | structured terms (laycan, rates, tolerance, price formula, time-bar days) separated from the stored original document |

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Vessel\Contracts\VesselDataProviderInterface;
+use App\Domain\Vessel\Providers\NullVesselDataProvider;
 use App\Listeners\RecordAuthenticationEvents;
 use App\Models\AuditLog;
 use App\Models\Company;
@@ -11,8 +13,10 @@ use App\Models\CompanyInvitation;
 use App\Models\CompanyMembership;
 use App\Models\Counterparty;
 use App\Models\CounterpartyContact;
+use App\Models\Port;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Vessel;
 use App\View\Composers\AppLayoutComposer;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +32,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Integrations degrade gracefully: the null provider is bound unless one is configured (docs/architecture.md §7).
+        $this->app->bind(VesselDataProviderInterface::class, fn ($app) => $app->make((string) config('cargoflow.integrations.vessel_data', NullVesselDataProvider::class)));
     }
 
     public function boot(): void
@@ -44,6 +49,8 @@ class AppServiceProvider extends ServiceProvider
             'role' => Role::class,
             'counterparty' => Counterparty::class,
             'counterparty_contact' => CounterpartyContact::class,
+            'port' => Port::class,
+            'vessel' => Vessel::class,
             'audit_log' => AuditLog::class,
         ]);
 

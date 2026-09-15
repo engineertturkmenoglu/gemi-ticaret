@@ -25,6 +25,8 @@ return [
         'company_invitation' => 'Invitation',
         'counterparty' => 'Counterparty',
         'counterparty_contact' => 'Contact',
+        'port' => 'Port',
+        'vessel' => 'Vessel',
         'role' => 'Role',
         'audit_log' => 'Audit entry',
     ],

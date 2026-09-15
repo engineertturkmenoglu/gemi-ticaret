@@ -246,3 +246,21 @@ personal data can be erased. Both cannot hold if personal values are written int
   (pagination, `limit 20` autocomplete, chunked streaming export). CSV cells starting with
   `= + - @` are prefixed to neutralize spreadsheet formula injection.
 - Later personal-data holders (drivers in Phase 3) follow the same pattern.
+
+## ADR-023 — Shared reference data with tenant extensions; integrations behind null providers
+
+**Decision.**
+- `SharedOrTenantOwned` (ports, later commodities/tolerance templates): rows with `company_id NULL`
+  are global reference data visible to every tenant; tenants add their own rows. The scope fails
+  closed without a tenant; tenants cannot update global or foreign rows (model guard + policy);
+  global rows are written only in system mode (idempotent `ReferencePortsSeeder`, run on deploy).
+  UN/LOCODE uniqueness is checked against global + own rows, so tenants cannot shadow a
+  reference port but foreign tenants' private codes never collide.
+- Vessels are tenant-scoped (what one company knows about a ship is its own data). A shared
+  vessel registry may come from providers later without schema changes for tenants.
+- `VesselDataProviderInterface` is bound to `NullVesselDataProvider` by default
+  (`VESSEL_DATA_PROVIDER`). UI features that need a provider render only when `isAvailable()`.
+  Enrichment never overwrites values entered by people and records source and time.
+- Deadweight is a mass → `deadweight_kg` via `Quantity`; gross tonnage is a dimensionless index.
+- The reference port list is a curated subset with approximate coordinates; a full UN/LOCODE import
+  is a Phase 8 integration.

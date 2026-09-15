@@ -22,6 +22,8 @@ return [
         'main' => 'Ana menü',
         'dashboard' => 'Kontrol paneli',
         'counterparties' => 'Karşı taraflar',
+        'vessels' => 'Gemiler',
+        'ports' => 'Limanlar',
         'settings' => 'Ayarlar',
         'company' => 'Şirket ayarları',
         'members' => 'Üyeler',

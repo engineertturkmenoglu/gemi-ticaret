@@ -25,6 +25,8 @@ return [
         'company_invitation' => 'Davet',
         'counterparty' => 'Karşı taraf',
         'counterparty_contact' => 'İlgili kişi',
+        'port' => 'Liman',
+        'vessel' => 'Gemi',
         'role' => 'Rol',
         'audit_log' => 'Denetim kaydı',
     ],

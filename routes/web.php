@@ -9,6 +9,8 @@ use App\Http\Controllers\Localization\GuestLocaleController;
 use App\Http\Controllers\MasterData\CounterpartyContactController;
 use App\Http\Controllers\MasterData\CounterpartyController;
 use App\Http\Controllers\MasterData\CounterpartyLookupController;
+use App\Http\Controllers\MasterData\PortController;
+use App\Http\Controllers\MasterData\VesselController;
 use App\Http\Controllers\Settings\AuditLogController;
 use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Settings\InvitationController;
@@ -43,6 +45,9 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('counterparties/{counterparty}/restore', [CounterpartyController::class, 'restore'])->name('counterparties.restore');
         Route::post('counterparties/{counterparty}/contacts', [CounterpartyContactController::class, 'store'])->name('counterparties.contacts.store');
         Route::put('counterparties/{counterparty}/contacts/{contact}', [CounterpartyContactController::class, 'update'])->name('counterparties.contacts.update');
+        Route::resource('ports', PortController::class)->except('destroy');
+        Route::resource('vessels', VesselController::class)->except('destroy');
+        Route::post('vessels/{vessel}/fetch-particulars', [VesselController::class, 'fetchParticulars'])->middleware('throttle:10,1')->name('vessels.fetch-particulars');
         Route::post('counterparties/{counterparty}/contacts/{contact}/anonymize', [CounterpartyContactController::class, 'anonymize'])->name('counterparties.contacts.anonymize');
 
         Route::prefix('settings')->name('settings.')->group(function (): void {

@@ -21,6 +21,7 @@ return [
     'nav' => [
         'main' => 'Ana menü',
         'dashboard' => 'Kontrol paneli',
+        'counterparties' => 'Karşı taraflar',
         'settings' => 'Ayarlar',
         'company' => 'Şirket ayarları',
         'members' => 'Üyeler',

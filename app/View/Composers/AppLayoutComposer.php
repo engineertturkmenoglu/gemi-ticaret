@@ -30,6 +30,10 @@ final readonly class AppLayoutComposer
                 ? $user->accessibleCompanies()->orderBy('companies.name')->get(['companies.id', 'companies.ulid', 'companies.name'])
                 : collect(),
             'textDirection' => $this->locales->direction(app()->getLocale()),
+            'mainNav' => [
+                ['route' => 'dashboard', 'label' => __('ui.nav.dashboard'), 'active' => $this->request->routeIs('dashboard'), 'visible' => true],
+                ['route' => 'counterparties.index', 'label' => __('ui.nav.counterparties'), 'active' => $this->request->routeIs('counterparties.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::CounterpartiesView->value)],
+            ],
             'settingsNav' => $user instanceof User && $this->tenant->hasCompany() ? [
                 ['route' => 'settings.company.edit', 'label' => __('ui.nav.company'), 'active' => $this->request->routeIs('settings.company.*'), 'visible' => $user->can(Permission::CompanySettingsManage->value)],
                 ['route' => 'settings.members.index', 'label' => __('ui.nav.members'), 'active' => $this->request->routeIs('settings.members.*', 'settings.invitations.*'), 'visible' => $user->can(Permission::UsersView->value)],

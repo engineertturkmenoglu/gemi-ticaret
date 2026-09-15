@@ -11,9 +11,7 @@
     <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{{ __('ui.skip_to_content') }}</a>
 
     @php
-        $navItems = [
-            ['route' => 'dashboard', 'label' => __('ui.nav.dashboard'), 'active' => request()->routeIs('dashboard')],
-        ];
+        $navItems = array_values(array_filter($mainNav ?? [], fn (array $item): bool => $item['visible']));
         $settingsItems = array_values(array_filter([
             ['route' => 'account.profile', 'label' => __('ui.nav.profile'), 'active' => request()->routeIs('account.*'), 'visible' => true],
             ...($settingsNav ?? []),

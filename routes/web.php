@@ -6,6 +6,9 @@ use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Invitations\InvitationAcceptanceController;
 use App\Http\Controllers\Localization\GuestLocaleController;
+use App\Http\Controllers\MasterData\CounterpartyContactController;
+use App\Http\Controllers\MasterData\CounterpartyController;
+use App\Http\Controllers\MasterData\CounterpartyLookupController;
 use App\Http\Controllers\Settings\AuditLogController;
 use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Settings\InvitationController;
@@ -32,6 +35,15 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::post('/companies/switch', SwitchCompanyController::class)->name('companies.switch');
         Route::get('/settings/profile', ProfileController::class)->name('account.profile');
+
+        Route::get('counterparties/search', [CounterpartyLookupController::class, 'search'])->middleware('throttle:120,1')->name('counterparties.search');
+        Route::get('counterparties/export', [CounterpartyLookupController::class, 'export'])->middleware('throttle:10,1')->name('counterparties.export');
+        Route::resource('counterparties', CounterpartyController::class)->except('destroy');
+        Route::post('counterparties/{counterparty}/archive', [CounterpartyController::class, 'archive'])->name('counterparties.archive');
+        Route::post('counterparties/{counterparty}/restore', [CounterpartyController::class, 'restore'])->name('counterparties.restore');
+        Route::post('counterparties/{counterparty}/contacts', [CounterpartyContactController::class, 'store'])->name('counterparties.contacts.store');
+        Route::put('counterparties/{counterparty}/contacts/{contact}', [CounterpartyContactController::class, 'update'])->name('counterparties.contacts.update');
+        Route::post('counterparties/{counterparty}/contacts/{contact}/anonymize', [CounterpartyContactController::class, 'anonymize'])->name('counterparties.contacts.anonymize');
 
         Route::prefix('settings')->name('settings.')->group(function (): void {
             Route::get('company', [CompanySettingsController::class, 'edit'])->name('company.edit');

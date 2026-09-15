@@ -86,6 +86,14 @@ trait Auditable
 
         $values = array_diff_key($values, array_flip($ignored));
 
+        // Personal data (KVKK/GDPR) is marked as changed but never copied into the immutable trail.
+        $personal = defined($model::class.'::PERSONAL_DATA') ? (array) constant($model::class.'::PERSONAL_DATA') : [];
+        foreach ($personal as $attribute) {
+            if (array_key_exists($attribute, $values)) {
+                $values[$attribute] = '[personal data]';
+            }
+        }
+
         return array_map(
             static fn (mixed $value): mixed => $value instanceof \BackedEnum ? $value->value : ($value instanceof \DateTimeInterface ? $value->format('Y-m-d\TH:i:s.u\Z') : $value),
             $values,

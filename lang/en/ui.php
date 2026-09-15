@@ -21,6 +21,7 @@ return [
     'nav' => [
         'main' => 'Main navigation',
         'dashboard' => 'Dashboard',
+        'counterparties' => 'Counterparties',
         'settings' => 'Settings',
         'company' => 'Company settings',
         'members' => 'Members',

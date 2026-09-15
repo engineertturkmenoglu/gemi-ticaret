@@ -23,6 +23,8 @@ return [
         'company' => 'Şirket',
         'company_membership' => 'Üyelik',
         'company_invitation' => 'Davet',
+        'counterparty' => 'Karşı taraf',
+        'counterparty_contact' => 'İlgili kişi',
         'role' => 'Rol',
         'audit_log' => 'Denetim kaydı',
     ],

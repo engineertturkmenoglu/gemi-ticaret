@@ -23,6 +23,8 @@ return [
         'company' => 'Company',
         'company_membership' => 'Membership',
         'company_invitation' => 'Invitation',
+        'counterparty' => 'Counterparty',
+        'counterparty_contact' => 'Contact',
         'role' => 'Role',
         'audit_log' => 'Audit entry',
     ],

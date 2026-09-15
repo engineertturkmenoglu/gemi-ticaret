@@ -24,7 +24,7 @@ at 375–1440 px.
 | # | Slice | Status |
 |---|---|---|
 | 1.1 | Members: email invitations (signed token, new & existing accounts), member list/search, role assignment with anti-escalation, suspend/reactivate, "administration always retained" invariant | ✅ |
-| 1.2 | Counterparties (multi-type, contacts, no forced logins), tenant-safe search/autocomplete endpoint, KVKK/GDPR personal-data groundwork | ⏳ |
+| 1.2 | Counterparties (multi-type, contacts, no forced logins), tenant-safe search/autocomplete endpoint, KVKK/GDPR personal-data groundwork | ✅ |
 | 1.3 | Ports (UN/LOCODE, IANA timezone, global reference + tenant-defined) and vessels (IMO validation, `VesselDataProviderInterface` + null provider) | ⏳ |
 | 1.4 | Commodity-agnostic cargo: `CargoType`, `PrimaryMeasure`, `ToleranceProfile`; reconciliation interfaces, `MeasurementEvent`/`TransportLeg` enums and `ReconciliationResult` committed | ⏳ |
 | 1.5 | Operations: vessel call for a cargo between ports, BL quantity, explicit status machine with audited transitions, exception-first list | ⏳ |

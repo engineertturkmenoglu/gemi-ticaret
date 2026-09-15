@@ -31,7 +31,8 @@ Company ──< AuditLog (hash chain) ── AuditChainHead
 
 | Entity | Notes |
 |---|---|
-| ⏳ `Counterparty` | supplier, buyer, shipowner, charterer, agent, surveyor, carrier…; no login required; KYC/sanctions status later |
+| ✅ `Counterparty` | multi-type (supplier, buyer, shipowner, charterer, broker, agent, surveyor, carrier, stevedore, warehouse, bank, insurer, other) via `counterparty_types`; archived not deleted; no login required; KYC/sanctions later |
+| ✅ `CounterpartyContact` | person at a counterparty; personal data audited without values; erasable (anonymized) |
 | ⏳ `Port` | global reference (UN/LOCODE) + tenant aliases; **IANA timezone** |
 | ⏳ `Vessel` | IMO, name, flag, DWT; enriched via `VesselDataProviderInterface` (null by default) |
 | ⏳ `Cargo` | commodity, `CargoType`, `primary_measure`, `secondary_measures[]`, `quality_tracked`, `moisture_governed`, `ToleranceProfile` |

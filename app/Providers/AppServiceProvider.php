@@ -9,6 +9,8 @@ use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyMembership;
+use App\Models\Counterparty;
+use App\Models\CounterpartyContact;
 use App\Models\Role;
 use App\Models\User;
 use App\View\Composers\AppLayoutComposer;
@@ -40,6 +42,8 @@ class AppServiceProvider extends ServiceProvider
             'company_membership' => CompanyMembership::class,
             'company_invitation' => CompanyInvitation::class,
             'role' => Role::class,
+            'counterparty' => Counterparty::class,
+            'counterparty_contact' => CounterpartyContact::class,
             'audit_log' => AuditLog::class,
         ]);
 

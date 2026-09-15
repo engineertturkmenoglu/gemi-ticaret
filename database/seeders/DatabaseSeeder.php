@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
         $syncPermissions();
 
         if (! app()->isProduction()) {
-            $this->call(DemoCompanySeeder::class);
+            $this->call([DemoCompanySeeder::class, DemoCounterpartiesSeeder::class]);
         }
     }
 }

@@ -228,3 +228,21 @@ companies are deactivated, never hard-deleted, while audit rows reference them.
   system-mode lookup that requires both ULID and token.
 - The invitation email is a queued notification dispatched after commit, rendered in the company's
   default language; the plain token exists only in that job payload and the email.
+
+## ADR-022 — Personal data vs. an immutable audit trail (KVKK/GDPR)
+
+**Context.** The audit log is append-only and hash-chained; KVKK art. 7 / GDPR art. 17 require that
+personal data can be erased. Both cannot hold if personal values are written into audit rows.
+
+**Decision.**
+- Models declare `PERSONAL_DATA` attributes. The `Auditable` trait records that such an attribute
+  changed but stores `[personal data]` instead of the value. The audit trail stays verifiable and
+  never needs rewriting.
+- Erasure is anonymization (`AnonymizeContact`): personal fields cleared, `anonymized_at` set, the
+  record and its references kept; anonymized contacts cannot be edited back.
+- Counterparties are archived, never deleted, because operational and financial records refer to
+  them.
+- Every list/search/export endpoint is tenant-scoped through the model scope and bounded
+  (pagination, `limit 20` autocomplete, chunked streaming export). CSV cells starting with
+  `= + - @` are prefixed to neutralize spreadsheet formula injection.
+- Later personal-data holders (drivers in Phase 3) follow the same pattern.

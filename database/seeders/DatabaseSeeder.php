@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
     public function run(SyncPermissionCatalog $syncPermissions): void
     {
         $syncPermissions();
-        $this->call(ReferencePortsSeeder::class);
+        $this->call([ReferencePortsSeeder::class, ReferenceCommoditiesSeeder::class]);
 
         if (! app()->isProduction()) {
             $this->call([DemoCompanySeeder::class, DemoCounterpartiesSeeder::class, DemoFleetSeeder::class]);

@@ -27,6 +27,8 @@ return [
         'counterparty_contact' => 'İlgili kişi',
         'port' => 'Liman',
         'vessel' => 'Gemi',
+        'commodity' => 'Yük tanımı',
+        'tolerance_profile' => 'Tolerans profili',
         'role' => 'Rol',
         'audit_log' => 'Denetim kaydı',
     ],

@@ -35,7 +35,8 @@ Company ──< AuditLog (hash chain) ── AuditChainHead
 | ✅ `CounterpartyContact` | person at a counterparty; personal data audited without values; erasable (anonymized) |
 | ✅ `Port` | global reference (company_id NULL, curated UN/LOCODE seed) + tenant-defined ports/terminals/jetties; **IANA timezone required**; `SharedOrTenantOwned` |
 | ✅ `Vessel` | tenant-scoped; IMO (check digit), MMSI, flag, type, `deadweight_kg` (base unit), gross tonnage; optional enrichment via `VesselDataProviderInterface` (null provider by default, fills empty fields only, source recorded) |
-| ⏳ `Cargo` | commodity, `CargoType`, `primary_measure`, `secondary_measures[]`, `quality_tracked`, `moisture_governed`, `ToleranceProfile` |
+| ✅ `Commodity` | cargo definition: `CargoType`, `PrimaryMeasure`, `secondary_measures[]`, `quality_tracked`, `moisture_governed` (only dry bulk/bagged by weight), default unit; global templates + tenant-defined (`SharedOrTenantOwned`) |
+| ✅ `ToleranceProfile` | tenant-owned; commodity/load port/discharge port (NULL = any), scope leg/operation, expected loss %, tolerance %, minimum tolerance in base unit; most specific match wins (commodity 4, discharge 2, load 1) |
 | ⏳ `Operation` | vessel call for a cargo: load port, discharge port, BL quantity, status machine |
 | ⏳ `Contract` | structured terms (laycan, rates, tolerance, price formula, time-bar days) separated from the stored original document |
 | ⏳ `Document` | private storage, typed (BL, SOF, survey report, invoice…), authorized download, hash |
@@ -43,7 +44,15 @@ Company ──< AuditLog (hash chain) ── AuditChainHead
 `Operation` status: `draft → planned → nominated → arrived → berthed → discharging → completed →
 reconciled → closed` (+ `cancelled`); transitions only through `TransitionOperation` action.
 
-## 3. Commodity-agnostic core (committed Phase 0/1, implemented by Phase 4)
+## 3. Commodity-agnostic core (contracts committed in slice 1.4, strategies implemented in Phase 4)
+
+Implemented in code: `CargoType`, `PrimaryMeasure`, `ToleranceScope`, `MeasurementPoint`,
+`MeasurementMethod`, `TransportMode`, `DataConfidence` (with `weakest()`),
+`ReconciliationStrategyKey::for(type, measure)`, `ReconciliationSubject`,
+`ReconciliationStrategyInterface`, `ReconciliationResult`/`ReconciliationLine`/`EvidenceReference`,
+`ReconciliationEngine` (tagged strategies; `ReconciliationNotAvailable` until a strategy exists),
+`ToleranceCalculator`, `ToleranceProfileResolver`. In this document "Cargo" is the `Commodity`
+model; the quantity carried on an operation is recorded on the operation (slice 1.5).
 
 ```
 enum CargoType: bulk_dry | bulk_liquid | bagged | breakbulk | containerized | project | roro

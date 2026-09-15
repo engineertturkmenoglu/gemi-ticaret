@@ -33,6 +33,7 @@ final readonly class AppLayoutComposer
             'mainNav' => [
                 ['route' => 'dashboard', 'label' => __('ui.nav.dashboard'), 'active' => $this->request->routeIs('dashboard'), 'visible' => true],
                 ['route' => 'counterparties.index', 'label' => __('ui.nav.counterparties'), 'active' => $this->request->routeIs('counterparties.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::CounterpartiesView->value)],
+                ['route' => 'commodities.index', 'label' => __('ui.nav.commodities'), 'active' => $this->request->routeIs('commodities.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::CargoView->value)],
                 ['route' => 'vessels.index', 'label' => __('ui.nav.vessels'), 'active' => $this->request->routeIs('vessels.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::VesselsView->value)],
                 ['route' => 'ports.index', 'label' => __('ui.nav.ports'), 'active' => $this->request->routeIs('ports.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::PortsView->value)],
             ],

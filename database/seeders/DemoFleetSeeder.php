@@ -4,28 +4,32 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Domain\Cargo\Actions\SaveToleranceProfile;
+use App\Domain\Cargo\DTOs\ToleranceProfileData;
+use App\Domain\Cargo\Enums\ToleranceScope;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Vessel\Actions\SaveVessel;
 use App\Domain\Vessel\DTOs\VesselData;
 use App\Domain\Vessel\Enums\VesselType;
 use App\Domain\Vessel\ValueObjects\ImoNumber;
+use App\Models\Commodity;
 use App\Models\Company;
 use App\Models\Port;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Seeder;
 
 /**
- * Fictional vessels and a private discharge jetty for the demo tenant. IMO numbers are made up but
+ * Fictional vessels, a private discharge jetty and coal tolerance profiles for the demo tenant. IMO numbers are made up but
  * carry valid check digits.
  */
 class DemoFleetSeeder extends Seeder
 {
-    public function run(SaveVessel $saveVessel, TenantContext $tenant): void
+    public function run(SaveVessel $saveVessel, SaveToleranceProfile $saveProfile, TenantContext $tenant): void
     {
         $atlas = Company::query()->where('slug', 'atlas-commodities')->sole();
 
-        $tenant->runForCompany($atlas, function () use ($saveVessel): void {
+        $tenant->runForCompany($atlas, function () use ($saveVessel, $saveProfile): void {
             $saveVessel(new VesselData(
                 name: 'MV Aurora', type: VesselType::BulkCarrier, imo: ImoNumber::fromString('9074729'),
                 flagCountryCode: 'MT', callSign: '9HA4512', yearBuilt: 2012,
@@ -47,6 +51,14 @@ class DemoFleetSeeder extends Seeder
                 'latitude' => '36.701200',
                 'longitude' => '36.204400',
             ]))->save();
+
+            // Coal from Taranto to Iskenderun: operation-level outturn allowance and per-truck tolerance.
+            $coal = Commodity::query()->whereNull('company_id')->where('name', 'Steam coal')->sole();
+            $taranto = Port::query()->whereNull('company_id')->where('unlocode', 'ITTAR')->sole();
+            $iskenderun = Port::query()->whereNull('company_id')->where('unlocode', 'TRISK')->sole();
+
+            $saveProfile(new ToleranceProfileData(ToleranceScope::Operation, '0.2500', '0.5000', $coal, $taranto, $iskenderun, notes: 'Outturn vs BL per sales contract'));
+            $saveProfile(new ToleranceProfileData(ToleranceScope::Leg, '0.0000', '0.5000', $coal, minimumTolerance: Quantity::of('200', UnitOfMeasure::Kilogram), notes: 'Weighbridge accuracy per truck'));
         });
     }
 }

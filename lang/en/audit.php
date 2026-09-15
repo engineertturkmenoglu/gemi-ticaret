@@ -27,6 +27,8 @@ return [
         'counterparty_contact' => 'Contact',
         'port' => 'Port',
         'vessel' => 'Vessel',
+        'commodity' => 'Commodity',
+        'tolerance_profile' => 'Tolerance profile',
         'role' => 'Role',
         'audit_log' => 'Audit entry',
     ],

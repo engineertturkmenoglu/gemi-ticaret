@@ -264,3 +264,25 @@ personal data can be erased. Both cannot hold if personal values are written int
 - Deadweight is a mass → `deadweight_kg` via `Quantity`; gross tonnage is a dimensionless index.
 - The reference port list is a curated subset with approximate coordinates; a full UN/LOCODE import
   is a Phase 8 integration.
+
+## ADR-024 — Commodity-agnostic core: contracts now, strategies later
+
+**Decision.**
+- "Cargo" in SPEC §3.1 is implemented as `Commodity` (the definition of a traded good) plus the
+  operation-level quantity (slice 1.5). Each commodity declares `CargoType` and `PrimaryMeasure`;
+  allowed combinations are enforced in `SaveCommodity` (e.g. dry bulk → weight only, containerized →
+  containers only). Moisture can govern only dry bulk or bagged cargo reconciled by weight.
+- Strategy selection is a pure function `ReconciliationStrategyKey::for(type, measure)`; liquid bulk
+  reconciled by mass uses the weight strategy. Strategies register through the container tag
+  `reconciliation.strategies`; with none registered the engine throws
+  `ReconciliationNotAvailable` rather than inventing numbers. Per SPEC §3.5, bodies of
+  BulkWeight/UnitCount land in Phase 4 and the LiquidVolume stub in Phase 2; no empty placeholder
+  classes are shipped now.
+- `ReconciliationResult` enforces: at least one explained line, one dimension throughout, variance %
+  at 4 decimals with HALF_UP (zero reference → 0), confidence = weakest line (never stated by the
+  strategy), and a SHA-256 fingerprint for persisted runs.
+- Tolerance semantics (deterministic, `ToleranceCalculator`): band = max(reference × tolerance %,
+  minimum tolerance); allowed shortage = reference × expected loss % + band; allowed excess = band.
+  Without a matching profile, variances are reported but never judged "within tolerance".
+- `DataConfidence` order (strongest → weakest): confirmed, surveyor, imported, ai_extracted,
+  calculated, estimated, disputed, missing.

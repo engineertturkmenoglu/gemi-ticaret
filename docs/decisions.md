@@ -478,3 +478,31 @@ can be forged; phones often omit GPS.
   device position or flagged as taken at the port; site geofences come with destination master data.
 - Only JPEG/TIFF EXIF is read (PHP `exif`); HEIC/WebP/PNG photos are stored and marked `no_metadata`.
   Offline-queued captures do not carry photos yet.
+
+## ADR-035 — Spreadsheet imports: validate everything first, commit through capture actions
+
+**Context.** Carriers and weighbridge operators send trip lists as Excel/CSV with their own headers,
+Turkish or English, comma or point decimals and local date formats. A bad import silently distorts
+reconciliation; a repeated import doubles quantities.
+
+**Decision.**
+- Flow: upload (file stored as an operation `import_file` document, reused when the same bytes are
+  uploaded again) → column mapping proposed from EN/TR header synonyms plus guessed date format and
+  decimal separator → validation of every row with the same rules as live capture → preview with
+  per-row errors/warnings and a CSV error report → commit via a queued job. Nothing touches trips
+  before commit; validation can be re-run until then.
+- Parsing is exact: numbers become decimals (no floats; XLSX numeric cells use PHP's shortest
+  round-trip string), times are wall-clock in the discharge port's zone stored as UTC, formats are
+  strict (31.02 is an error, not 03.03). CSV delimiter and Windows-1254 encoding are detected.
+  Files are limited to 5,000 data rows; OpenSpout streams them.
+- Idempotency: each row's fingerprint (operation, normalized plate, port time, port net, port ticket)
+  maps to deterministic UUIDv5 client UUIDs for the leg and destination measurement, reusing the
+  offline-capture idempotency (ADR-033). Repeats inside a file, trips already in the operation, job
+  retries and two previews of the same file committed one after the other all end as duplicates, never
+  as second trips.
+- The job calls `RecordTruckLoad` / `RecordTruckArrival` as the uploading user with confidence
+  `imported`; rows refused at commit time (e.g. operation closed meanwhile) are `failed` with the
+  reason. Unknown carrier/driver names are warnings, not errors (fleet register carrier still applies).
+- The error report neutralises spreadsheet formula injection. Import files cannot be deleted while a
+  batch refers to them. Permission `trips.import` plus access to the operation; batches are
+  tenant-scoped (foreign ULIDs are 404).

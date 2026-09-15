@@ -53,7 +53,11 @@ audit verification, headless Chrome checks of SOF timeline, event types and port
 | 3.2 | Transport legs and measurement events: generic `TransportLeg` (mode, carrier, asset, driver, seals, status) with truck trip capture; weighbridge gross/tare/net at port and destination as `MeasurementEvent`s with confidence, ticket number and source document; operation trips list | ✅ |
 | 3.3 | Offline-first mobile capture: installable PWA screen, device-side queue, idempotent sync endpoint (client UUID), sync status | ✅ |
 | 3.4 | Ticket photo evidence: EXIF/GPS extraction, distance to port/destination, capture-time vs recorded time, editing-software flags, verification result shown with the measurement | ✅ |
-| 3.5 | Spreadsheet import (CSV/XLSX): column mapping → validation → preview → error report → commit via queued job with row fingerprints (idempotent) → counts | ⏳ |
+| 3.5 | Spreadsheet import (CSV/XLSX): column mapping → validation → preview → error report → commit via queued job with row fingerprints (idempotent) → counts | ✅ |
+
+**Phase 3 complete.** Verified: 330 tests on MySQL, Larastan level 8, Pint, clean `migrate:fresh --seed`,
+migration rollback, audit verification, headless Chrome checks of offline capture (queue offline → sync
+online), ticket photo evidence and a 121-row CSV import committed by the real Redis queue worker.
 
 ## Phase 4 — Reconciliation (FIRST MAJOR MILESTONE)
 Strategy engine · `BulkWeightReconciliation` (three-way BL ≈ draft survey ≈ shore/weighbridge;

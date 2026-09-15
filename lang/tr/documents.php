@@ -29,6 +29,7 @@ return [
         'certificate_of_quality' => 'Kalite sertifikası',
         'invoice' => 'Fatura',
         'correspondence' => 'Yazışma',
+        'import_file' => 'İçe aktarma dosyası',
         'other' => 'Diğer',
     ],
     'errors' => [

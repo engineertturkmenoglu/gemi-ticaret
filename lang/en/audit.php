@@ -82,5 +82,7 @@ return [
         'sof_event_removed' => 'SOF event removed',
         'measurement_superseded' => 'Measurement corrected',
         'transport_leg_cancelled' => 'Trip cancelled',
+        'import_queued' => 'Import started',
+        'import_completed' => 'Import completed',
     ],
 ];

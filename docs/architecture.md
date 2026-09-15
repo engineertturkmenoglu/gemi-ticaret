@@ -228,8 +228,10 @@ changing display units or reporting currency never rewrites stored data.
 
 - Blade + Tailwind CSS v4 + Alpine.js via Vite; mobile-first. Large tables render as card lists
   under `md`. Breakpoints verified: 375 / 430 / 768 / 1024 / 1440.
-- Server-rendered first for field connectivity; offline-first capture (Phase 3) uses a small
-  PWA/service-worker module for trips and tickets.
+- Server-rendered first for field connectivity; offline-first capture uses a small service worker
+  plus an IndexedDB queue (`resources/js/offline-capture.js`, ADR-033).
+- Long-running work goes through the Redis queue worker (`queue` service), e.g. spreadsheet imports
+  (`App\Jobs\CommitTripImport`); jobs inherit the dispatcher's tenant via hidden Context.
 
 ## 13. Quality gates
 

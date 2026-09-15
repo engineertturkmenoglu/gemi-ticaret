@@ -18,6 +18,7 @@ use App\Models\Counterparty;
 use App\Models\CounterpartyContact;
 use App\Models\Document;
 use App\Models\Driver;
+use App\Models\ImportBatch;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
 use App\Models\PhotoEvidence;
@@ -79,6 +80,7 @@ class AppServiceProvider extends ServiceProvider
             'transport_leg' => TransportLeg::class,
             'measurement_event' => MeasurementEvent::class,
             'photo_evidence' => PhotoEvidence::class,
+            'import_batch' => ImportBatch::class,
             'audit_log' => AuditLog::class,
         ]);
 

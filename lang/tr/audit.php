@@ -82,5 +82,7 @@ return [
         'sof_event_removed' => 'SOF olayı kaldırıldı',
         'measurement_superseded' => 'Ölçüm düzeltildi',
         'transport_leg_cancelled' => 'Sefer iptal edildi',
+        'import_queued' => 'İçe aktarma başlatıldı',
+        'import_completed' => 'İçe aktarma tamamlandı',
     ],
 ];

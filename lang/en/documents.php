@@ -29,6 +29,7 @@ return [
         'certificate_of_quality' => 'Certificate of quality',
         'invoice' => 'Invoice',
         'correspondence' => 'Correspondence',
+        'import_file' => 'Import file',
         'other' => 'Other',
     ],
     'errors' => [

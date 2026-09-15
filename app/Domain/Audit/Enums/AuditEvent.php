@@ -52,6 +52,9 @@ enum AuditEvent: string
     case MeasurementSuperseded = 'measurement.superseded';
     case TransportLegCancelled = 'transport_leg.cancelled';
 
+    case ImportQueued = 'import.queued';
+    case ImportCompleted = 'import.completed';
+
     public function label(): string
     {
         // Translation keys cannot contain dots (they would be read as nesting).

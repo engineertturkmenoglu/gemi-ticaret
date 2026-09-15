@@ -123,7 +123,11 @@ number, source document, coordinates, `client_uuid` of the capturing device; cor
 (SQL aggregates over current, non-cancelled figures), ✅ `PhotoEvidence` (ticket photo of a measurement: operation
 document + SHA-256, EXIF capture time UTC with offset-known flag, GPS, camera/software, reference location and source
 device/port, distance to reference and to the port, time delta to the weighing, `PhotoVerificationStatus`
-consistent/partial/review and `PhotoFlag` list; written once, never edits the measurement).
+consistent/partial/review and `PhotoFlag` list; written once, never edits the measurement), ✅ `ImportBatch`
+(operation, source document, kind `truck_trips`, `ImportStatus` uploaded → validated → queued → processing →
+completed/failed, headers + sample, column mapping, unit/date format/decimal separator, row counts) and
+`ImportRow` (row number, SHA-256 fingerprint, `ImportRowStatus` valid/invalid/duplicate/imported/failed,
+normalized data, errors, warnings, created leg).
 
 ## 4. Port operation (Phase 2)
 

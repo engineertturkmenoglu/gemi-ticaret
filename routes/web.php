@@ -6,6 +6,7 @@ use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Contracts\ContractController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documents\DocumentController;
+use App\Http\Controllers\Imports\TripImportController;
 use App\Http\Controllers\Invitations\InvitationAcceptanceController;
 use App\Http\Controllers\Localization\GuestLocaleController;
 use App\Http\Controllers\Logistics\DriverController;
@@ -75,6 +76,12 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('trips/{leg}/arrival', [TripController::class, 'storeArrival'])->middleware('throttle:240,1')->name('trips.arrival');
         Route::post('trips/{leg}/cancel', [TripController::class, 'cancel'])->name('trips.cancel');
         Route::post('measurements/{measurement}/supersede', [TripController::class, 'supersede'])->name('measurements.supersede');
+        Route::get('operations/{operation}/trips/imports', [TripImportController::class, 'create'])->name('operations.trips.imports.create');
+        Route::post('operations/{operation}/trips/imports', [TripImportController::class, 'store'])->middleware('throttle:20,1')->name('operations.trips.imports.store');
+        Route::get('trip-imports/{batch}', [TripImportController::class, 'show'])->name('trip-imports.show');
+        Route::post('trip-imports/{batch}/validate', [TripImportController::class, 'validateMapping'])->middleware('throttle:30,1')->name('trip-imports.validate');
+        Route::post('trip-imports/{batch}/commit', [TripImportController::class, 'commit'])->name('trip-imports.commit');
+        Route::get('trip-imports/{batch}/errors.csv', [TripImportController::class, 'errors'])->name('trip-imports.errors');
         Route::post('measurements/{measurement}/photos', [TicketPhotoController::class, 'store'])->middleware('throttle:30,1')->name('measurements.photos.store');
         Route::post('operations/{operation}/transition', [OperationController::class, 'transition'])->name('operations.transition');
 

@@ -29,6 +29,9 @@ php artisan db:seed --class=ReferenceSofEventTypesSeeder --force # system SOF ev
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 
+Run a queue worker (`php artisan queue:work redis`) and `php artisan queue:restart` after each deploy —
+trip imports are committed by queued jobs.
+
 Required secrets: `APP_KEY`, `AUDIT_HMAC_KEY` (+ `AUDIT_KEY_ID`). MySQL needs
 `log_bin_trust_function_creators=1` (or SUPER) for the audit immutability triggers.
 

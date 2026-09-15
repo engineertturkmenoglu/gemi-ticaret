@@ -17,6 +17,7 @@ enum DocumentType: string
     case CertificateOfQuality = 'certificate_of_quality';
     case Invoice = 'invoice';
     case Correspondence = 'correspondence';
+    case ImportFile = 'import_file';
     case Other = 'other';
 
     public function label(): string

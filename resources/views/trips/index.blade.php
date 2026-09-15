@@ -13,6 +13,9 @@
         </div>
         @can('capture', [App\Models\TransportLeg::class, $operation])
             <div class="flex flex-wrap gap-2">
+                @can('create', [App\Models\ImportBatch::class, $operation])
+                    <x-button variant="secondary" :href="route('operations.trips.imports.create', $operation)">{{ __('imports.open') }}</x-button>
+                @endcan
                 <x-button variant="secondary" :href="route('operations.trips.offline', $operation)">{{ __('trips.offline.open') }}</x-button>
                 <x-button :href="route('operations.trips.capture', $operation)">{{ __('trips.open_capture') }}</x-button>
             </div>

@@ -214,7 +214,9 @@ The core never assumes weight, trucks, or weighbridges.
 - Translation files only (`lang/{locale}/*.php`); no hardcoded UI strings. English is the fallback.
 - Supported locales are configured in `config/cargoflow.php`; adding IT/ES/DE/AR/ZH = add a
   locale entry + translation files (RTL flag already on the locale definition).
-- Locale resolution: user preference → company default → `Accept-Language` (guests) → `en`.
+- Locale resolution (`LocaleResolver`): user preference → company default → guest session choice →
+  `Accept-Language` → `en`. Applied in the web group and re-applied by `ResolveTenant`.
+- Framework strings used by notifications/mail are translated through `lang/{locale}.json`.
 - A test asserts every key present in `en` exists in all other enabled locales.
 
 ## 12. Frontend

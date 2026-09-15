@@ -9,6 +9,7 @@ use App\Domain\Tenancy\Exceptions\TenantContextMissing;
 use App\Models\Company;
 use App\Models\CompanyMembership;
 use App\Models\User;
+use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -90,13 +91,15 @@ final class TenantScopeTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $membership = $this->tenant()->runForCompany($this->atlas, fn () => CompanyMembership::query()->create([
+        // Strict models (non-production) make the attempt loud; in production it is discarded and
+        // the company is stamped from the context either way.
+        $this->expectException(MassAssignmentException::class);
+
+        $this->tenant()->runForCompany($this->atlas, fn () => CompanyMembership::query()->create([
             'user_id' => $user->id,
             'company_id' => $this->rival->id,
             'joined_at' => now(),
         ]));
-
-        $this->assertSame($this->atlas->id, $membership->company_id);
     }
 
     #[Test]

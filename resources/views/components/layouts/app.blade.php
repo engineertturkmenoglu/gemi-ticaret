@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $textDirection }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ isset($title) ? $title.' · ' : '' }}{{ __('ui.app_name') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="min-h-dvh" x-data="{ navOpen: false }" @keydown.escape.window="navOpen = false">
+    <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{{ __('ui.skip_to_content') }}</a>
+
+    @php
+        $navItems = [
+            ['route' => 'dashboard', 'label' => __('ui.nav.dashboard'), 'active' => request()->routeIs('dashboard')],
+        ];
+        $settingsItems = array_values(array_filter([
+            ['route' => 'account.profile', 'label' => __('ui.nav.profile'), 'active' => request()->routeIs('account.*'), 'visible' => true],
+            ...($settingsNav ?? []),
+        ], fn (array $item): bool => $item['visible']));
+    @endphp
+
+    <div class="lg:flex">
+        {{-- Mobile overlay --}}
+        <div x-cloak x-show="navOpen" x-transition.opacity class="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" @click="navOpen = false"></div>
+
+        {{-- Sidebar: off-canvas drawer below lg, static column from lg --}}
+        <aside
+            id="app-nav"
+            class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] -translate-x-full overflow-y-auto border-r border-slate-200 bg-white transition-transform lg:static lg:z-auto lg:min-h-dvh lg:w-64 lg:translate-x-0"
+            :class="{ 'translate-x-0': navOpen, '-translate-x-full': !navOpen }"
+        >
+            <div class="flex h-14 items-center justify-between border-b border-slate-200 px-4">
+                <a href="{{ route('dashboard') }}" class="font-bold tracking-tight text-brand-700">{{ __('ui.app_name') }}</a>
+                <button type="button" class="rounded p-2 text-slate-500 lg:hidden" @click="navOpen = false">
+                    <span class="sr-only">{{ __('ui.close_menu') }}</span>
+                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/></svg>
+                </button>
+            </div>
+
+            @if ($currentCompany)
+                <div class="border-b border-slate-200 p-4">
+                    <p class="text-xs font-medium uppercase tracking-wide text-slate-400">{{ __('tenancy.current_company') }}</p>
+                    @if ($switchableCompanies->count() > 1)
+                        <form method="POST" action="{{ route('companies.switch') }}" class="mt-1">
+                            @csrf
+                            <label for="company-switcher" class="sr-only">{{ __('tenancy.switch_company') }}</label>
+                            <select id="company-switcher" name="company" onchange="this.form.requestSubmit()" class="block w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm">
+                                @foreach ($switchableCompanies as $company)
+                                    <option value="{{ $company->ulid }}" @selected($company->id === $currentCompany->id)>{{ $company->name }}</option>
+                                @endforeach
+                            </select>
+                            <noscript><x-button variant="secondary" class="mt-2 w-full">{{ __('tenancy.switch_company') }}</x-button></noscript>
+                        </form>
+                    @else
+                        <p class="mt-1 truncate text-sm font-semibold text-slate-800">{{ $currentCompany->name }}</p>
+                    @endif
+                </div>
+            @endif
+
+            <nav aria-label="{{ __('ui.nav.main') }}" class="space-y-6 p-3">
+                <ul class="space-y-1">
+                    @foreach ($navItems as $item)
+                        <li>
+                            <a href="{{ route($item['route']) }}" @class([
+                                'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium',
+                                'bg-brand-50 text-brand-700' => $item['active'],
+                                'text-slate-700 hover:bg-slate-100' => ! $item['active'],
+                            ]) @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <div>
+                    <p class="px-3 text-xs font-medium uppercase tracking-wide text-slate-400">{{ __('ui.nav.settings') }}</p>
+                    <ul class="mt-2 space-y-1">
+                        @foreach ($settingsItems as $item)
+                            <li>
+                                <a href="{{ route($item['route']) }}" @class([
+                                    'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium',
+                                    'bg-brand-50 text-brand-700' => $item['active'],
+                                    'text-slate-700 hover:bg-slate-100' => ! $item['active'],
+                                ]) @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+
+        <div class="min-w-0 flex-1">
+            <header class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+                <button type="button" class="-ml-2 rounded p-2 text-slate-600 lg:hidden" @click="navOpen = true" aria-controls="app-nav" :aria-expanded="navOpen.toString()">
+                    <span class="sr-only">{{ __('ui.open_menu') }}</span>
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5"/></svg>
+                </button>
+
+                <h1 class="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">{{ $title ?? '' }}</h1>
+
+                <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+                    <button type="button" class="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-slate-700 hover:bg-slate-100" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true">
+                        <span class="sr-only">{{ __('ui.nav.account_menu') }}</span>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700" aria-hidden="true">{{ mb_strtoupper(mb_substr($layoutUser->name, 0, 1)) }}</span>
+                        <span class="hidden max-w-40 truncate sm:inline">{{ $layoutUser->name }}</span>
+                    </button>
+                    <div x-cloak x-show="open" x-transition class="absolute right-0 mt-2 w-56 rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+                        <p class="truncate px-4 py-2 text-xs text-slate-500">{{ $layoutUser->email }}</p>
+                        <a href="{{ route('account.profile') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">{{ __('ui.nav.profile') }}</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-100">{{ __('ui.nav.sign_out') }}</button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            <main id="content" class="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+                <x-flash />
+                {{ $slot }}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

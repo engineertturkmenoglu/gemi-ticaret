@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'app_name' => 'CargoFlow Intelligence',
+    'tagline' => 'Yük operasyonları, uçtan uca mutabık.',
+    'skip_to_content' => 'İçeriğe geç',
+    'open_menu' => 'Menüyü aç',
+    'close_menu' => 'Menüyü kapat',
+    'language' => 'Dil',
+    'save' => 'Kaydet',
+    'cancel' => 'İptal',
+    'confirm' => 'Onayla',
+    'continue' => 'Devam et',
+    'back' => 'Geri',
+    'optional' => 'isteğe bağlı',
+    'none' => 'Yok',
+    'inherit_company_default' => 'Şirket varsayılanını kullan (:value)',
+    'nav' => [
+        'main' => 'Ana menü',
+        'dashboard' => 'Kontrol paneli',
+        'settings' => 'Ayarlar',
+        'profile' => 'Profil ve güvenlik',
+        'sign_out' => 'Çıkış yap',
+        'account_menu' => 'Hesap menüsü',
+    ],
+    'errors' => [
+        'summary' => 'Lütfen işaretli alanları düzeltin.',
+    ],
+];

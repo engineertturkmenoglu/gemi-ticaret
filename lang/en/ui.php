@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'app_name' => 'CargoFlow Intelligence',
+    'tagline' => 'Cargo operations, reconciled end to end.',
+    'skip_to_content' => 'Skip to content',
+    'open_menu' => 'Open menu',
+    'close_menu' => 'Close menu',
+    'language' => 'Language',
+    'save' => 'Save',
+    'cancel' => 'Cancel',
+    'confirm' => 'Confirm',
+    'continue' => 'Continue',
+    'back' => 'Back',
+    'optional' => 'optional',
+    'none' => 'None',
+    'inherit_company_default' => 'Use company default (:value)',
+    'nav' => [
+        'main' => 'Main navigation',
+        'dashboard' => 'Dashboard',
+        'settings' => 'Settings',
+        'profile' => 'Profile & security',
+        'sign_out' => 'Sign out',
+        'account_menu' => 'Account menu',
+    ],
+    'errors' => [
+        'summary' => 'Please correct the highlighted fields.',
+    ],
+];

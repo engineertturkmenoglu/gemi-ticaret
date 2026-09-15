@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Localization\Services\LocaleResolver;
 use App\Models\User;
 use App\Support\Tenancy\CurrentCompanyResolver;
 use App\Support\Tenancy\TenantContext;
@@ -22,6 +23,7 @@ final class ResolveTenant
     public function __construct(
         private readonly TenantContext $context,
         private readonly CurrentCompanyResolver $resolver,
+        private readonly LocaleResolver $locales,
     ) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -51,6 +53,9 @@ final class ResolveTenant
         }
 
         $this->context->set($company);
+
+        // The company default locale can only apply once the tenant is known.
+        $this->locales->apply($request);
 
         return $next($request);
     }

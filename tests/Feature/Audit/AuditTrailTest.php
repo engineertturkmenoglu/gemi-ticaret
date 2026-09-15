@@ -225,7 +225,7 @@ final class AuditTrailTest extends TestCase
         $second = Company::factory()->create();
         $this->addMember($second, $user);
 
-        $this->actingAs($user)->post(route('companies.switch', $second->ulid))->assertRedirect();
+        $this->actingAs($user)->post(route('companies.switch'), ['company' => $second->ulid])->assertRedirect();
 
         $entry = $this->tenant()->runForCompany($second, fn () => AuditLog::query()->where('event', AuditEvent::CompanySwitched)->sole());
         $this->assertSame($user->id, $entry->actor_user_id);

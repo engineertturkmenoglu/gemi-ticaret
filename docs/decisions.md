@@ -158,3 +158,17 @@ columns do not preserve key order (verified by test). Timestamps are hashed with
 on MySQL with binary logging — set in `compose.yaml`; managed MySQL (RDS/Cloud SQL) needs the
 equivalent parameter group setting. Audit rows have no cascading foreign keys; users and
 companies are deactivated, never hard-deleted, while audit rows reference them.
+
+## ADR-018 — Strict Eloquent, account-enumeration resistance, system fonts
+
+**Decision.**
+- `Model::shouldBeStrict()` outside production: lazy loading (N+1), silently discarded
+  attributes (e.g. an attempted `company_id` mass assignment) and missing attributes throw.
+- The forgot-password endpoint answers identically whether or not the account exists
+  (`GenericPasswordResetLinkResponse`); failed logins for unknown emails go to the platform
+  audit chain.
+- Account-level events (login, password, 2FA, profile) are audited on the chain of the company
+  the user is working in (`UserEventCompany`), or on the platform chain if there is none.
+- The UI uses the system font stack: no third-party font download on poor port/site links.
+- Company switching posts the target ULID in the body; it is only a candidate re-validated
+  against an active membership (works without JavaScript).

@@ -112,7 +112,7 @@ final class ResolveTenantTest extends TestCase
 
         $this->actingAs($user)
             ->withSession([ResolveTenant::SESSION_KEY => $first->id])
-            ->post(route('companies.switch', $second->ulid))
+            ->post(route('companies.switch'), ['company' => $second->ulid])
             ->assertRedirect(route('dashboard'))
             ->assertSessionHas(ResolveTenant::SESSION_KEY, $second->id);
 
@@ -127,7 +127,7 @@ final class ResolveTenantTest extends TestCase
         $foreign = Company::factory()->create();
 
         $this->actingAs($user)
-            ->post(route('companies.switch', $foreign->ulid))
+            ->post(route('companies.switch'), ['company' => $foreign->ulid])
             ->assertNotFound();
 
         $this->get('/dashboard')->assertSee($own->name);
@@ -140,6 +140,6 @@ final class ResolveTenantTest extends TestCase
         $suspended = Company::factory()->create();
         $this->addMember($suspended, $user, MembershipStatus::Suspended);
 
-        $this->actingAs($user)->post(route('companies.switch', $suspended->ulid))->assertNotFound();
+        $this->actingAs($user)->post(route('companies.switch'), ['company' => $suspended->ulid])->assertNotFound();
     }
 }

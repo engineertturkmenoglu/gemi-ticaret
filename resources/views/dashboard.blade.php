@@ -1,1 +1,39 @@
-<h1>{{ $company->name }}</h1>
+<x-layouts.app :title="__('dashboard.title')">
+    <p class="text-lg font-semibold text-slate-900">{{ __('dashboard.greeting', ['name' => $user->name]) }}</p>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+        <x-card :title="__('dashboard.attention.title')" class="lg:col-span-2">
+            <ul class="space-y-3">
+                @unless ($user->hasConfirmedTwoFactor())
+                    <li class="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <span class="text-sm text-amber-900">{{ __('dashboard.attention.two_factor') }}</span>
+                        <x-button variant="secondary" :href="route('account.profile').'#two-factor'">{{ __('dashboard.attention.two_factor_action') }}</x-button>
+                    </li>
+                @endunless
+                <li class="rounded-lg border border-slate-200 p-3 text-sm text-slate-600">{{ __('dashboard.attention.no_operations') }}</li>
+            </ul>
+        </x-card>
+
+        <x-card :title="__('dashboard.company.title')">
+            <p class="font-semibold text-slate-900">{{ $company->name }}</p>
+            <dl class="mt-3 grid grid-cols-1 gap-3 text-sm">
+                <div>
+                    <dt class="text-slate-500">{{ __('dashboard.company.locale') }}</dt>
+                    <dd class="font-medium text-slate-800">{{ $company->default_locale }}</dd>
+                </div>
+                <div>
+                    <dt class="text-slate-500">{{ __('dashboard.company.timezone') }}</dt>
+                    <dd class="font-medium text-slate-800">{{ $company->default_timezone }}</dd>
+                </div>
+                <div>
+                    <dt class="text-slate-500">{{ __('dashboard.company.currency') }}</dt>
+                    <dd class="font-medium text-slate-800">{{ $company->reporting_currency }}</dd>
+                </div>
+                <div>
+                    <dt class="text-slate-500">{{ __('dashboard.company.units') }}</dt>
+                    <dd class="font-medium text-slate-800">{{ $company->mass_unit }} · {{ $company->volume_unit }}</dd>
+                </div>
+            </dl>
+        </x-card>
+    </div>
+</x-layouts.app>

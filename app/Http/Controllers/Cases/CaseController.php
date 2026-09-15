@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Cases;
 use App\Domain\Cases\Actions\AddCaseNote;
 use App\Domain\Cases\Actions\AttachCaseEvidence;
 use App\Domain\Cases\Actions\OpenCase;
+use App\Domain\Cases\Actions\RecordAgreement;
 use App\Domain\Cases\Actions\RecordRecovery;
 use App\Domain\Cases\Actions\SaveCaseDetails;
 use App\Domain\Cases\Actions\TransitionCase;
@@ -16,6 +17,7 @@ use App\Domain\Cases\Enums\CaseType;
 use App\Domain\Cases\Exceptions\InvalidCase;
 use App\Domain\Cases\Services\CaseDraftFactory;
 use App\Domain\Cases\Services\CaseRecoveryKpis;
+use App\Domain\Cases\Services\ClaimDocumentChecklist;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cases\CaseRequest;
@@ -23,6 +25,7 @@ use App\Models\Anomaly;
 use App\Models\CaseFile;
 use App\Models\CompanyMembership;
 use App\Models\Counterparty;
+use App\Models\LaytimeCalculation;
 use App\Models\Operation;
 use App\Models\ReconciliationRun;
 use App\Models\User;
@@ -63,6 +66,7 @@ final class CaseController extends Controller
     {
         $draft = match (true) {
             $request->filled('anomaly') => $drafts->fromAnomaly(Anomaly::query()->where('ulid', $request->string('anomaly')->toString())->with(['operation', 'subject'])->firstOrFail()),
+            $request->filled('laytime') => $drafts->fromLaytime(LaytimeCalculation::query()->where('ulid', $request->string('laytime')->toString())->with(['operation', 'contract.counterparty'])->firstOrFail()),
             $request->filled('run') => $drafts->fromRun(ReconciliationRun::query()->where('ulid', $request->string('run')->toString())->with('operation')->firstOrFail()),
             default => $drafts->blank(Operation::query()->where('ulid', $request->string('operation')->toString())->firstOrFail()),
         };
@@ -80,9 +84,12 @@ final class CaseController extends Controller
         Gate::authorize('create', [CaseFile::class, $operation]);
 
         $evidence = $this->resolveEvidence($request->input('evidence', []));
+        $calculation = $request->filled('laytime_calculation')
+            ? LaytimeCalculation::query()->where('ulid', $request->string('laytime_calculation')->toString())->where('operation_id', $operation->id)->first()
+            : null;
 
         try {
-            $case = $open($this->actor($request), $operation, $request->toData(), $evidence);
+            $case = $open($this->actor($request), $operation, $request->toData(), $evidence, $calculation, $calculation?->contract);
         } catch (InvalidCase $e) {
             return back()->withInput()->withErrors([$e->field => __($e->translationKey)]);
         }
@@ -90,7 +97,7 @@ final class CaseController extends Controller
         return redirect()->route('cases.show', $case)->with('status', __('cases.flash.opened', ['reference' => $case->reference]));
     }
 
-    public function show(CaseFile $case): View
+    public function show(CaseFile $case, ClaimDocumentChecklist $checklist): View
     {
         Gate::authorize('view', $case);
 
@@ -98,6 +105,7 @@ final class CaseController extends Controller
 
         return view('cases.show', [
             'case' => $case,
+            'checklist' => $checklist->for($case),
             'attachable' => Anomaly::query()->where('operation_id', $case->operation_id)->active()
                 ->whereNotIn('id', $case->evidence->where('evidence_type', 'anomaly')->pluck('evidence_id'))->limit(50)->get(),
             ...$this->formOptions($case->operation),
@@ -168,6 +176,24 @@ final class CaseController extends Controller
         }
 
         return redirect()->route('cases.show', $case)->with('status', __('cases.flash.recovered'));
+    }
+
+    public function agreement(Request $request, CaseFile $case, RecordAgreement $record): RedirectResponse
+    {
+        Gate::authorize('manage', $case);
+        $input = $request->validate([
+            'amount' => ['required', 'decimal:0,4', 'gt:0'],
+            'agreed_on' => ['required', 'date_format:Y-m-d'],
+            'note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        try {
+            $record($this->actor($request), $case, (string) $input['amount'], $this->date($input['agreed_on']), $input['note'] ?? null);
+        } catch (InvalidCase $e) {
+            return back()->withInput()->withErrors([$e->field => __($e->translationKey)]);
+        }
+
+        return redirect()->route('cases.show', $case)->with('status', __('cases.flash.agreed'));
     }
 
     public function evidence(Request $request, CaseFile $case, AttachCaseEvidence $attach): RedirectResponse

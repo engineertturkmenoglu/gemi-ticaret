@@ -6,6 +6,7 @@ return [
     'title' => 'Laytime & demurrage',
     'open' => 'Laytime',
     'subtitle' => 'Discharge at :port. Calculated from the charter terms and the statement of facts; all times :zone.',
+    'open_claim' => 'Open claim',
     'save' => 'Save this calculation',
     'missing_title' => 'Laytime cannot be calculated yet',
     'allowed' => 'Laytime allowed',

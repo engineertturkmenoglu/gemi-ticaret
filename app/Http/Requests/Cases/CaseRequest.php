@@ -6,6 +6,7 @@ namespace App\Http\Requests\Cases;
 
 use App\Domain\Cases\DTOs\CaseData;
 use App\Domain\Cases\Enums\CaseType;
+use App\Domain\Cases\Enums\ClaimDirection;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Models\CompanyMembership;
@@ -28,6 +29,8 @@ final class CaseRequest extends FormRequest
     {
         return [
             'type' => ['required', Rule::enum(CaseType::class)],
+            'direction' => ['nullable', Rule::enum(ClaimDirection::class)],
+            'laytime_calculation' => ['nullable', 'ulid'],
             'title' => ['required', 'string', 'min:3', 'max:200'],
             'description' => ['nullable', 'string', 'max:5000'],
             'counterparty' => ['nullable', 'ulid', function (string $attribute, mixed $value, Closure $fail): void {
@@ -66,6 +69,7 @@ final class CaseRequest extends FormRequest
             amountDetected: $this->filled('amount_detected') ? (string) $this->input('amount_detected') : null,
             amountClaimed: $this->filled('amount_claimed') ? (string) $this->input('amount_claimed') : null,
             quantity: $this->filled('quantity') ? Quantity::of((string) $this->input('quantity'), UnitOfMeasure::from((string) $this->input('quantity_unit'))) : null,
+            direction: ClaimDirection::tryFrom((string) $this->input('direction')) ?? ClaimDirection::Receivable,
             timeBarOn: $this->filled('time_bar_on') ? (CarbonImmutable::createFromFormat('Y-m-d', (string) $this->input('time_bar_on'), 'UTC') ?: null)?->startOfDay() : null,
         );
     }

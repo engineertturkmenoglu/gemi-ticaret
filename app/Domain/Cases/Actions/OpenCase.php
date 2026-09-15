@@ -8,9 +8,12 @@ use App\Domain\Anomaly\Actions\TriageAnomaly;
 use App\Domain\Anomaly\Enums\AnomalyStatus;
 use App\Domain\Cases\DTOs\CaseData;
 use App\Domain\Cases\Enums\CaseStatus;
+use App\Domain\Cases\Exceptions\InvalidCase;
 use App\Domain\Operation\Services\CompanySequenceGenerator;
 use App\Models\Anomaly;
 use App\Models\CaseFile;
+use App\Models\Contract;
+use App\Models\LaytimeCalculation;
 use App\Models\Operation;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -34,11 +37,15 @@ final readonly class OpenCase
     /**
      * @param  list<Model>  $evidence
      */
-    public function __invoke(User $actor, Operation $operation, CaseData $data, array $evidence = []): CaseFile
+    public function __invoke(User $actor, Operation $operation, CaseData $data, array $evidence = [], ?LaytimeCalculation $calculation = null, ?Contract $contract = null): CaseFile
     {
         $this->details->assertValid($data);
 
-        return $this->db->transaction(function () use ($actor, $operation, $data, $evidence): CaseFile {
+        if ($calculation !== null && $calculation->operation_id !== $operation->id) {
+            throw new InvalidCase('evidence', 'cases.errors.evidence_not_in_operation');
+        }
+
+        return $this->db->transaction(function () use ($actor, $operation, $data, $evidence, $calculation, $contract): CaseFile {
             $now = CarbonImmutable::now('UTC');
             $case = new CaseFile;
             $case->forceFill([
@@ -47,6 +54,8 @@ final readonly class OpenCase
                 'status' => CaseStatus::Open,
                 'amount_recovered' => '0',
                 'created_by_user_id' => $actor->id,
+                'laytime_calculation_id' => $calculation?->id,
+                'contract_id' => $contract?->id,
                 ...$this->details->attributes($data),
             ])->save();
 

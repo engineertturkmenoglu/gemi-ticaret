@@ -5,6 +5,7 @@
 @endphp
 <div class="grid gap-3 sm:grid-cols-2">
     <x-select name="type" :label="__('cases.fields.type')" :options="$types" :selected="old('type', $values?->type->value)" />
+    <x-select name="direction" :label="__('cases.fields.direction_claim')" :options="collect(App\Domain\Cases\Enums\ClaimDirection::cases())->mapWithKeys(fn ($d) => [$d->value => $d->label()])->all()" :selected="old('direction', $values?->direction->value)" />
     <x-input name="title" :label="__('cases.fields.title')" :value="old('title', $values?->title)" required maxlength="200" />
     <x-select name="counterparty" :label="__('cases.fields.counterparty')" :options="$counterparties" :selected="old('counterparty', $values?->counterparty?->ulid)" :placeholder="__('ui.none')" />
     <x-select name="owner" :label="__('cases.fields.owner')" :options="$members" :selected="old('owner', $values?->owner?->ulid)" :placeholder="__('ui.none')" />

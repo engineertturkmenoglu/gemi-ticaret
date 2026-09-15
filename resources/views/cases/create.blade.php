@@ -9,6 +9,7 @@
         <form method="POST" action="{{ route('cases.store') }}" class="space-y-4">
             @csrf
             <input type="hidden" name="operation" value="{{ $draft->operation->ulid }}">
+            @if ($draft->laytimeCalculation)<input type="hidden" name="laytime_calculation" value="{{ $draft->laytimeCalculation->ulid }}">@endif
             @include('cases.partials.form', ['values' => $draft->data])
 
             @if ($draft->evidence !== [])

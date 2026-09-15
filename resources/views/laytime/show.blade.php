@@ -220,7 +220,13 @@
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $duration($calc->used_minutes) }}</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $calc->demurrage()?->format() ?? '—' }}</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $calc->despatch_minutes > 0 ? ($calc->despatch()?->format() ?? '—') : '—' }}</td>
-                                <td class="px-2 py-1 font-mono text-xs text-slate-500" title="{{ $calc->fingerprint }}">{{ substr($calc->fingerprint, 0, 12) }}… · {{ $calc->engine_version }}</td>
+                                <td class="px-2 py-1 font-mono text-xs text-slate-500" title="{{ $calc->fingerprint }}">{{ substr($calc->fingerprint, 0, 12) }}… · {{ $calc->engine_version }}
+                                    @if ($calc->demurrage_minutes > 0 || $calc->despatch_minutes > 0)
+                                        @can('create', [App\Models\CaseFile::class, $operation])
+                                            <br><a class="font-sans text-brand-700 underline" href="{{ route('cases.create', ['laytime' => $calc->ulid]) }}" data-open-claim>{{ __('laytime.open_claim') }}</a>
+                                        @endcan
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

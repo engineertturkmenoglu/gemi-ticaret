@@ -88,6 +88,7 @@ return [
         'anomaly_triaged' => 'Anomali değerlendirildi',
         'case_status_changed' => 'Vaka durumu değişti',
         'case_recovery_recorded' => 'Tahsilat kaydedildi',
+        'case_agreement_recorded' => 'Talep tutarında uzlaşıldı',
         'laytime_calculated' => 'Laytime hesabı kaydedildi',
         'laytime_override_added' => 'Laytime düzeltmesi eklendi',
         'laytime_override_revoked' => 'Laytime düzeltmesi geri alındı',

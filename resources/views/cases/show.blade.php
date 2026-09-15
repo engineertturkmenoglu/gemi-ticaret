@@ -5,7 +5,8 @@
     $time = app(App\Domain\Time\Services\DisplayTime::class);
     $today = app(App\Domain\Cases\Services\CaseCalendar::class)->today()->format('Y-m-d');
     $canManage = auth()->user()?->can('manage', $case);
-    $values = new App\Domain\Cases\DTOs\CaseData($case->type, $case->title, $case->currency, $case->description, $case->counterparty, $case->owner, $case->amount_detected, $case->amount_claimed, $case->quantity(), $case->time_bar_on);
+    $values = new App\Domain\Cases\DTOs\CaseData($case->type, $case->title, $case->currency, $case->description, $case->counterparty, $case->owner, $case->amount_detected, $case->amount_claimed, $case->quantity(), $case->time_bar_on, $case->direction);
+    $payable = $case->direction === App\Domain\Cases\Enums\ClaimDirection::Payable;
 @endphp
 <x-layouts.app :title="$case->reference">
     <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -14,23 +15,43 @@
             <h1 class="mt-1 text-lg font-semibold text-slate-900">{{ $case->reference }} · {{ $case->title }}</h1>
             <p class="text-sm text-slate-600">{{ $case->type->label() }} · <a class="text-brand-600 hover:underline" href="{{ route('operations.show', $case->operation) }}">{{ $case->operation->reference }}</a>@if ($case->counterparty) · {{ __('cases.against', ['name' => $case->counterparty->name]) }}@endif @if ($case->owner) · {{ __('cases.owned_by', ['name' => $case->owner->name]) }}@endif</p>
         </div>
-        <span class="self-start rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white" data-case-status="{{ $case->status->value }}">{{ $case->status->label() }}</span>
+        <div class="flex flex-wrap gap-2 self-start">
+            <span @class(['rounded-full px-3 py-1 text-xs font-semibold', 'bg-emerald-100 text-emerald-900' => ! $payable, 'bg-orange-100 text-orange-900' => $payable]) data-case-direction="{{ $case->direction->value }}">{{ $case->direction->label() }}</span>
+            <span class="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white" data-case-status="{{ $case->status->value }}">{{ $case->status->label() }}</span>
+        </div>
     </div>
 
     @foreach (['status', 'reason', 'amount', 'received_on', 'body', 'direction', 'occurred_on', 'evidence', 'title', 'currency'] as $key)
         @error($key)<div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
     @endforeach
 
-    <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <dl class="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.fields.amount_detected') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $case->detected()?->format() ?? '—' }}</dd>@if ($case->quantity())<dd class="text-xs text-slate-500">{{ app(App\Domain\Measurement\Services\QuantityFormatter::class)->format($case->quantity(), scale: 3) }}</dd>@endif</div>
         <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.fields.amount_claimed') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $case->claimed()?->format() ?? '—' }}</dd>@if ($case->submitted_at)<dd class="text-xs text-slate-500">{{ __('cases.submitted_at', ['time' => $time->format($case->submitted_at)]) }}</dd>@endif</div>
-        <div class="rounded-xl border border-emerald-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.fields.amount_recovered') }}</dt><dd class="mt-1 text-xl font-semibold text-emerald-700" data-recovered>{{ $case->recovered()->format() }}</dd></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.fields.amount_agreed') }}</dt><dd class="mt-1 text-xl font-semibold" data-agreed>{{ $case->agreed()?->format() ?? '—' }}</dd>@if ($case->agreed_on)<dd class="text-xs text-slate-500">{{ $case->agreed_on->format('d.m.Y') }}</dd>@endif</div>
+        <div class="rounded-xl border border-emerald-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ $payable ? __('cases.fields.amount_paid') : __('cases.fields.amount_recovered') }}</dt><dd class="mt-1 text-xl font-semibold text-emerald-700" data-recovered>{{ $case->recovered()->format() }}</dd></div>
         <div @class(['rounded-xl border bg-white p-3', 'border-red-300' => $case->time_bar_on && ! $case->status->isClosed() && $case->time_bar_on->lessThanOrEqualTo(now()->addDays(14)), 'border-slate-200' => ! ($case->time_bar_on && ! $case->status->isClosed() && $case->time_bar_on->lessThanOrEqualTo(now()->addDays(14)))])>
             <dt class="text-xs text-slate-500">{{ __('cases.fields.time_bar_on') }}</dt>
             <dd class="mt-1 text-xl font-semibold">{{ $case->time_bar_on?->format('d.m.Y') ?? '—' }}</dd>
             @if ($case->time_bar_on && ! $case->status->isClosed())<dd class="text-xs text-slate-500">{{ __('cases.days_left', ['days' => (int) CarbonImmutable::parse(app(App\Domain\Cases\Services\CaseCalendar::class)->today()->toDateString(), 'UTC')->diffInDays($case->time_bar_on, false)]) }}</dd>@endif
         </div>
     </dl>
+
+    @if ($checklist !== [])
+        <x-card :title="__('cases.checklist_title')" :description="$payable ? __('cases.checklist_help_payable') : __('cases.checklist_help')">
+            <ul class="grid gap-2 text-sm sm:grid-cols-2" data-checklist>
+                @foreach ($checklist as $item)
+                    <li class="flex items-center gap-2" data-checklist-item="{{ $item['key'] }}" data-present="{{ $item['present'] ? '1' : '0' }}">
+                        <span @class(['inline-flex h-5 w-5 items-center justify-center rounded-full text-xs', 'bg-emerald-100 text-emerald-800' => $item['present'], 'bg-red-100 text-red-800' => ! $item['present']])>{{ $item['present'] ? '✓' : '!' }}</span>
+                        {{ __('cases.checklist.'.$item['key']) }}
+                    </li>
+                @endforeach
+            </ul>
+            @if ($case->laytimeCalculation)
+                <p class="mt-2 text-xs"><a class="text-brand-700 underline" href="{{ route('operations.laytime.show', $case->operation) }}">{{ __('cases.laytime_link', ['fingerprint' => substr($case->laytimeCalculation->fingerprint, 0, 12)]) }}</a></p>
+            @endif
+        </x-card>
+    @endif
 
     @if ($case->description)
         <x-card><p class="whitespace-pre-line text-sm text-slate-700">{{ $case->description }}</p></x-card>
@@ -99,7 +120,9 @@
                         @if ($note->kind === CaseNoteKind::StatusChange)
                             <p>{{ __('cases.status_line', ['from' => $note->from_status?->label(), 'to' => $note->to_status?->label()]) }}</p>
                         @elseif ($note->kind === CaseNoteKind::Recovery)
-                            <p class="font-medium text-emerald-800">{{ __('cases.recovery_line', ['amount' => $note->money()?->format()]) }}</p>
+                            <p class="font-medium text-emerald-800">{{ __($payable ? 'cases.payment_line' : 'cases.recovery_line', ['amount' => $note->money()?->format()]) }}</p>
+                        @elseif ($note->kind === CaseNoteKind::Agreement)
+                            <p class="font-medium text-slate-900">{{ __('cases.agreement_line', ['amount' => $note->money()?->format()]) }}</p>
                         @endif
                         @if ($note->body)<p class="whitespace-pre-line text-slate-700">{{ $note->body }}</p>@endif
                     </li>
@@ -108,14 +131,26 @@
         </x-card>
     </div>
 
+    @if ($canManage && in_array($case->status, [CaseStatus::Submitted, CaseStatus::Negotiating], true))
+        <x-card :title="__('cases.agreement_title')" :description="__('cases.agreement_help', ['currency' => $case->currency])">
+            <form method="POST" action="{{ route('cases.agreements.store', $case) }}" class="grid gap-2 sm:grid-cols-4 sm:items-end">
+                @csrf
+                <x-input id="agreement-amount" name="amount" inputmode="decimal" :label="__('cases.fields.amount').' ('.$case->currency.')'" required />
+                <x-input id="agreement-on" name="agreed_on" type="date" :label="__('cases.fields.agreed_on')" :value="$today" required />
+                <x-input id="agreement-note" name="note" :label="__('cases.fields.body')" optional />
+                <x-button variant="secondary">{{ __('cases.record_agreement') }}</x-button>
+            </form>
+        </x-card>
+    @endif
+
     @if ($canManage && in_array($case->status, [CaseStatus::Submitted, CaseStatus::Negotiating, CaseStatus::Recovered], true))
-        <x-card :title="__('cases.recovery_title')" :description="__('cases.recovery_help', ['currency' => $case->currency])">
+        <x-card :title="$payable ? __('cases.payment_title') : __('cases.recovery_title')" :description="__('cases.recovery_help', ['currency' => $case->currency])">
             <form method="POST" action="{{ route('cases.recoveries.store', $case) }}" class="grid gap-2 sm:grid-cols-4 sm:items-end">
                 @csrf
                 <x-input name="amount" inputmode="decimal" :label="__('cases.fields.amount').' ('.$case->currency.')'" required />
                 <x-input name="received_on" type="date" :label="__('cases.fields.received_on')" :value="$today" required />
                 <x-input name="reference" :label="__('cases.fields.external_reference')" optional />
-                <x-button>{{ __('cases.record_recovery') }}</x-button>
+                <x-button>{{ $payable ? __('cases.record_payment') : __('cases.record_recovery') }}</x-button>
             </form>
         </x-card>
     @endif

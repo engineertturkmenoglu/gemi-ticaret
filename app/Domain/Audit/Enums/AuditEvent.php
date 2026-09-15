@@ -60,6 +60,7 @@ enum AuditEvent: string
 
     case CaseStatusChanged = 'case.status_changed';
     case CaseRecoveryRecorded = 'case.recovery_recorded';
+    case CaseAgreementRecorded = 'case.agreement_recorded';
 
     case LaytimeCalculated = 'laytime.calculated';
     case LaytimeOverrideAdded = 'laytime.override_added';

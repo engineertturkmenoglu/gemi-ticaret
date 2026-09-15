@@ -8,16 +8,21 @@ use App\Domain\Anomaly\Enums\AnomalyRule;
 use App\Domain\Cases\DTOs\CaseData;
 use App\Domain\Cases\DTOs\CaseDraft;
 use App\Domain\Cases\Enums\CaseType;
+use App\Domain\Cases\Enums\ClaimDirection;
+use App\Domain\Contract\Enums\ContractType;
+use App\Domain\Document\Enums\DocumentType;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Reconciliation\Services\ContractPriceResolver;
 use App\Models\Anomaly;
 use App\Models\Contract;
+use App\Models\LaytimeCalculation;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
 use App\Models\PhotoEvidence;
 use App\Models\ReconciliationRun;
 use App\Models\TransportLeg;
 use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -110,6 +115,45 @@ final readonly class CaseDraftFactory
             amountDetected: $exposure !== null && ! $exposure->isZero() ? $exposure->toStorage() : null,
             quantity: $shortage,
         ), $this->unique($evidence), 'reconciliation_run');
+    }
+
+    /**
+     * Demurrage (or despatch) from a saved laytime calculation. Direction follows who pays under the terms: under a
+     * charter party or purchase contract we pay demurrage (payable), under a sales contract the buyer does
+     * (receivable); despatch runs the other way. The time bar counts from completion in port local time.
+     */
+    public function fromLaytime(LaytimeCalculation $calculation): CaseDraft
+    {
+        $operation = $calculation->operation;
+        $contract = $calculation->contract;
+        $despatch = $calculation->demurrage_minutes === 0 && $calculation->despatch_minutes > 0;
+        $weReceiveDemurrage = $contract?->contract_type === ContractType::Sales;
+        $direction = ($weReceiveDemurrage xor $despatch) ? ClaimDirection::Receivable : ClaimDirection::Payable;
+        $amount = $despatch ? $calculation->despatch() : $calculation->demurrage();
+
+        $timeBar = null;
+        $completed = $calculation->inputs['completed_at'] ?? null;
+        if (is_string($completed) && $contract?->claim_time_bar_days !== null) {
+            $local = CarbonImmutable::parse($completed, 'UTC')->setTimezone($operation->portFor($calculation->port_side)->zone());
+            $timeBar = CarbonImmutable::parse($local->toDateString(), 'UTC')->addDays($contract->claim_time_bar_days);
+        }
+
+        $evidence = [$calculation];
+        foreach ($operation->documents()->whereIn('document_type', [DocumentType::StatementOfFacts, DocumentType::NoticeOfReadiness])->get() as $document) {
+            $evidence[] = $document;
+        }
+
+        return new CaseDraft($operation, new CaseData(
+            type: CaseType::Demurrage,
+            title: mb_substr(__($despatch ? 'cases.draft.despatch_title' : 'cases.draft.demurrage_title', ['operation' => $operation->reference, 'contract' => $contract !== null ? $contract->reference : '—']), 0, 200),
+            currency: $amount !== null ? $amount->currency : $this->tenant->requireCompany()->reporting_currency,
+            description: __('cases.draft.laytime_description', ['stage' => $calculation->stage->label(), 'fingerprint' => substr($calculation->fingerprint, 0, 12)]),
+            counterparty: $contract?->counterparty,
+            amountDetected: $amount?->toStorage(),
+            amountClaimed: $direction === ClaimDirection::Receivable ? $amount?->toStorage() : null,
+            timeBarOn: $timeBar,
+            direction: $direction,
+        ), $this->unique($evidence), 'laytime_calculation', $calculation, $contract);
     }
 
     /**

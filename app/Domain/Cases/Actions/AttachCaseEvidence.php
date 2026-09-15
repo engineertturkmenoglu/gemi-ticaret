@@ -9,9 +9,11 @@ use App\Models\Anomaly;
 use App\Models\CaseEvidence;
 use App\Models\CaseFile;
 use App\Models\Document;
+use App\Models\LaytimeCalculation;
 use App\Models\MeasurementEvent;
 use App\Models\PhotoEvidence;
 use App\Models\ReconciliationRun;
+use App\Models\SofEvent;
 use App\Models\TransportLeg;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class AttachCaseEvidence
 {
-    public const array TYPES = ['anomaly', 'transport_leg', 'measurement_event', 'photo_evidence', 'reconciliation_run', 'document'];
+    public const array TYPES = ['anomaly', 'transport_leg', 'measurement_event', 'photo_evidence', 'reconciliation_run', 'laytime_calculation', 'sof_event', 'document'];
 
     public function __invoke(User $actor, CaseFile $case, Model $subject, ?string $note = null): CaseEvidence
     {
@@ -52,7 +54,8 @@ final readonly class AttachCaseEvidence
     private function operationIdOf(Model $subject): ?int
     {
         return match (true) {
-            $subject instanceof Anomaly, $subject instanceof TransportLeg, $subject instanceof MeasurementEvent, $subject instanceof ReconciliationRun => $subject->operation_id,
+            $subject instanceof Anomaly, $subject instanceof TransportLeg, $subject instanceof MeasurementEvent, $subject instanceof ReconciliationRun,
+            $subject instanceof LaytimeCalculation, $subject instanceof SofEvent => $subject->operation_id,
             $subject instanceof PhotoEvidence => $subject->measurement->operation_id,
             $subject instanceof Document => $subject->documentable_type === 'operation' ? $subject->documentable_id : null,
             default => null,

@@ -6,6 +6,7 @@ return [
     'title' => 'Laytime ve demuraj',
     'open' => 'Laytime',
     'subtitle' => ':port tahliyesi. Çarter şartları ve olay tutanağından hesaplanır; tüm saatler :zone.',
+    'open_claim' => 'Talep aç',
     'save' => 'Bu hesabı kaydet',
     'missing_title' => 'Laytime henüz hesaplanamıyor',
     'allowed' => 'İzin verilen laytime',

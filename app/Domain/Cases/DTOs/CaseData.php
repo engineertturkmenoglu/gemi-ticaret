@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Cases\DTOs;
 
 use App\Domain\Cases\Enums\CaseType;
+use App\Domain\Cases\Enums\ClaimDirection;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Models\Counterparty;
 use App\Models\User;
@@ -23,5 +24,6 @@ final readonly class CaseData
         public ?string $amountClaimed = null,
         public ?Quantity $quantity = null,
         public ?CarbonImmutable $timeBarOn = null,
+        public ClaimDirection $direction = ClaimDirection::Receivable,
     ) {}
 }

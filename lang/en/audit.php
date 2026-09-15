@@ -88,6 +88,7 @@ return [
         'anomaly_triaged' => 'Anomaly triaged',
         'case_status_changed' => 'Case status changed',
         'case_recovery_recorded' => 'Recovery recorded',
+        'case_agreement_recorded' => 'Claim amount agreed',
         'laytime_calculated' => 'Laytime calculation saved',
         'laytime_override_added' => 'Laytime override added',
         'laytime_override_revoked' => 'Laytime override revoked',

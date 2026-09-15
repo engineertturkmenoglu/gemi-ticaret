@@ -89,6 +89,7 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('cases/{case}/transition', [CaseController::class, 'transition'])->name('cases.transition');
         Route::post('cases/{case}/notes', [CaseController::class, 'note'])->name('cases.notes.store');
         Route::post('cases/{case}/recoveries', [CaseController::class, 'recovery'])->name('cases.recoveries.store');
+        Route::post('cases/{case}/agreements', [CaseController::class, 'agreement'])->name('cases.agreements.store');
         Route::post('cases/{case}/evidence', [CaseController::class, 'evidence'])->name('cases.evidence.store');
         Route::get('anomalies', [AnomalyController::class, 'index'])->name('anomalies.index');
         Route::get('operations/{operation}/anomalies', [AnomalyController::class, 'forOperation'])->name('operations.anomalies.index');

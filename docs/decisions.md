@@ -648,3 +648,22 @@ reconciliation; a repeated import doubles quantities.
 - Permissions: `laytime.view` to see, `laytime.calculate` to save, `laytime.override` (commercial manager, owner,
   administrator) to override.
 - The operation panel shows laytime remaining or "on demurrage since" with the demurrage amount.
+
+## ADR-044 — Demurrage claims are cases with a direction and an agreed amount
+
+**Decision.**
+- No separate `DemurrageClaim` model: a demurrage or despatch claim is a `CaseFile` of type demurrage, so evidence,
+  correspondence, workflow, documents and KPIs are shared with other claims. Cases gain `direction` (receivable: we claim;
+  payable: a claim against us), `amount_agreed`/`agreed_on`, and links to the laytime calculation and contract.
+- A claim drafted from a saved laytime calculation takes its direction from the terms: under a charter party / COA or a
+  purchase contract we pay demurrage (payable), under a sales contract the buyer does (receivable); despatch is the
+  reverse. Counterparty, detected amount and currency come from the calculation and contract; the claimed amount is
+  prefilled only for receivables (owners' actual claim is entered when received).
+- Time bar = local completion date at the port + the contract's claim time-bar days. For receivables it is our deadline,
+  for payables the date after which the counterparty's claim can be rejected.
+- Claimed → agreed → settled are separate figures. The agreed amount is recorded with a date (later agreements replace the
+  figure, all stay in the timeline); settled is the sum of recovery/payment entries.
+- Submitting a *receivable* demurrage claim checks the document list (saved laytime calculation, SOF, NOR, charter party
+  for charters, demurrage invoice); missing documents block submission unless a reason is given, which is recorded in the
+  timeline and audit.
+- KPIs are grouped by direction and currency (detected, claimed, agreed, recovered/paid, written off).

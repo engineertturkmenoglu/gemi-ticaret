@@ -8,8 +8,10 @@ use App\Domain\Audit\Enums\AuditEvent;
 use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Cases\Enums\CaseNoteKind;
 use App\Domain\Cases\Enums\CaseStatus;
+use App\Domain\Cases\Enums\ClaimDirection;
 use App\Domain\Cases\Exceptions\InvalidCase;
 use App\Domain\Cases\Services\CaseCalendar;
+use App\Domain\Cases\Services\ClaimDocumentChecklist;
 use App\Models\CaseFile;
 use App\Models\CaseNote;
 use App\Models\User;
@@ -27,6 +29,7 @@ final readonly class TransitionCase
         private ConnectionInterface $db,
         private AuditLogger $audit,
         private CaseCalendar $calendar,
+        private ClaimDocumentChecklist $checklist,
     ) {}
 
     public function __invoke(User $actor, CaseFile $case, CaseStatus $target, ?string $reason = null): CaseFile
@@ -45,6 +48,13 @@ final readonly class TransitionCase
             }
             if ($target === CaseStatus::Submitted && ($locked->counterparty_id === null || $locked->amount_claimed === null || ! BigDecimal::of($locked->amount_claimed)->isPositive())) {
                 throw new InvalidCase('status', 'cases.errors.submit_requirements');
+            }
+            // A receivable claim goes out with its documents; submitting without them must be a conscious, recorded decision.
+            if ($target === CaseStatus::Submitted && $locked->direction === ClaimDirection::Receivable) {
+                $missing = $this->checklist->missing($locked);
+                if ($missing !== [] && mb_strlen((string) $reason) < 5) {
+                    throw new InvalidCase('reason', 'cases.errors.documents_missing');
+                }
             }
             if ($target === CaseStatus::Recovered && ! BigDecimal::of($locked->amount_recovered)->isPositive()) {
                 throw new InvalidCase('status', 'cases.errors.recovered_requires_money');

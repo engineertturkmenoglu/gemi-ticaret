@@ -10,6 +10,7 @@ enum CaseNoteKind: string
     case Correspondence = 'correspondence';
     case StatusChange = 'status_change';
     case Recovery = 'recovery';
+    case Agreement = 'agreement';
 
     public function label(): string
     {

@@ -15,6 +15,12 @@
     @case($subject instanceof App\Models\ReconciliationRun)
         {{ $subject->stage->label() }} · {{ $quantities->format($subject->variance(), scale: 3) }} · {{ substr($subject->fingerprint, 0, 12) }}…
         @break
+    @case($subject instanceof App\Models\LaytimeCalculation)
+        {{ $subject->stage->label() }} · {{ $subject->demurrage()?->format() ?? $subject->despatch()?->format() ?? '—' }} · {{ substr($subject->fingerprint, 0, 12) }}…
+        @break
+    @case($subject instanceof App\Models\SofEvent)
+        {{ $subject->loadMissing('type')->type->label() }}
+        @break
     @case($subject instanceof App\Models\Document)
         {{ $subject->title }}
         @break

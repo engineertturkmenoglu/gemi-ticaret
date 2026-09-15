@@ -14,11 +14,12 @@
     @if ($kpis !== [])
         <div class="space-y-3" data-kpis>
             @foreach ($kpis as $kpi)
-                <dl class="grid grid-cols-2 gap-3 lg:grid-cols-5">
-                    <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.cases', ['currency' => $kpi['currency']]) }}</dt><dd class="mt-1 text-xl font-semibold">{{ $kpi['cases'] }}</dd><dd class="text-xs text-slate-500">{{ __('cases.kpi.open', ['count' => $kpi['open']]) }}</dd></div>
+                <dl class="grid grid-cols-2 gap-3 lg:grid-cols-6" data-kpi-direction="{{ $kpi['direction']->value }}">
+                    <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.cases', ['currency' => $kpi['currency']]) }} · {{ $kpi['direction']->label() }}</dt><dd class="mt-1 text-xl font-semibold">{{ $kpi['cases'] }}</dd><dd class="text-xs text-slate-500">{{ __('cases.kpi.open', ['count' => $kpi['open']]) }}</dd></div>
                     <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.detected') }}</dt><dd class="mt-1 text-xl font-semibold" data-kpi-detected>{{ $kpi['detected']->format() }}</dd></div>
                     <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.claimed') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $kpi['claimed']->format() }}</dd></div>
-                    <div class="rounded-xl border border-emerald-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.recovered') }}</dt><dd class="mt-1 text-xl font-semibold text-emerald-700" data-kpi-recovered>{{ $kpi['recovered']->format() }}</dd>@if ($kpi['recovery_rate'] !== null)<dd class="text-xs text-slate-500">{{ __('cases.kpi.rate', ['rate' => App\Support\Numbers\LocaleDecimalFormatter::number($kpi['recovery_rate'], 1, app()->getLocale())]) }}</dd>@endif</div>
+                    <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.agreed') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $kpi['agreed']->format() }}</dd></div>
+                    <div class="rounded-xl border border-emerald-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ $kpi['direction']->value === 'payable' ? __('cases.kpi.paid') : __('cases.kpi.recovered') }}</dt><dd class="mt-1 text-xl font-semibold text-emerald-700" data-kpi-recovered>{{ $kpi['recovered']->format() }}</dd>@if ($kpi['recovery_rate'] !== null)<dd class="text-xs text-slate-500">{{ __('cases.kpi.rate', ['rate' => App\Support\Numbers\LocaleDecimalFormatter::number($kpi['recovery_rate'], 1, app()->getLocale())]) }}</dd>@endif</div>
                     <div class="rounded-xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">{{ __('cases.kpi.written_off') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $kpi['written_off']->format() }}</dd></div>
                 </dl>
             @endforeach
@@ -39,7 +40,7 @@
                 <li class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm" data-case="{{ $case->reference }}">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <a href="{{ route('cases.show', $case) }}" class="font-semibold text-brand-700 hover:underline">{{ $case->reference }} · {{ $case->title }}</a>
-                        <span class="rounded-full px-2 py-0.5 text-xs {{ $statusClass($case->status) }}">{{ $case->status->label() }}</span>
+                        <span class="flex gap-1"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{{ $case->direction->label() }}</span><span class="rounded-full px-2 py-0.5 text-xs {{ $statusClass($case->status) }}">{{ $case->status->label() }}</span></span>
                     </div>
                     <p class="mt-1 text-xs text-slate-500">{{ $case->type->label() }} · {{ $case->operation->reference }}@if ($case->counterparty) · {{ $case->counterparty->name }}@endif @if ($case->owner) · {{ $case->owner->name }}@endif</p>
                     <p class="mt-1 text-sm">{{ __('cases.amounts_line', ['detected' => $case->detected()?->format() ?? '—', 'claimed' => $case->claimed()?->format() ?? '—', 'recovered' => $case->recovered()->format()]) }}</p>

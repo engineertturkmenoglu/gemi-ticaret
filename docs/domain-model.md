@@ -191,7 +191,10 @@ allowed_hours | period_effect (SOF event) | extra_period; old → new values, re
 confidence, inputs incl. overrides, result JSON, user), `LaytimeWorkbench`; laytime on `OperationProgress`.
 
 ⏳ `LaytimeCalculation` (contract terms snapshot, SOF snapshot, engine version, allowed / used /
-remaining, deductions, manual overrides with reason/user/old/new), ⏳ `DemurrageClaim`
+remaining, deductions, manual overrides with reason/user/old/new), ✅ Demurrage/despatch claims (5.3) are `CaseFile`s of type demurrage with `ClaimDirection` receivable/payable, linked
+`LaytimeCalculation` and contract, `amount_agreed` + `agreed_on` (claimed → agreed → settled, settled = sum of recoveries or
+payments), time bar = completion (port local date) + contract claim time-bar days, `ClaimDocumentChecklist` (laytime
+calculation, SOF, NOR, charter party for charters, invoice for receivables). Superseded plan: ⏳ `DemurrageClaim`
 (`claimed`, `agreed`, `settled` Money; `completed_at`, `time_bar_days` from contract,
 `time_bar_at` = completion + days, required-documents checklist, status, alerts),
 ⏳ `Deadfreight` (contract min qty vs loaded qty × rate).

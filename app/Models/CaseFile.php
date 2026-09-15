@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Cases\Enums\CaseStatus;
 use App\Domain\Cases\Enums\CaseType;
+use App\Domain\Cases\Enums\ClaimDirection;
 use App\Domain\Document\Contracts\HasDocuments;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\ValueObjects\Quantity;
@@ -28,8 +29,11 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property string $ulid
  * @property int $company_id
  * @property int $operation_id
+ * @property int|null $laytime_calculation_id
+ * @property int|null $contract_id
  * @property string $reference
  * @property CaseType $type
+ * @property ClaimDirection $direction
  * @property CaseStatus $status
  * @property string $title
  * @property string|null $description
@@ -38,6 +42,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property string $currency
  * @property string|null $amount_detected
  * @property string|null $amount_claimed
+ * @property string|null $amount_agreed
+ * @property CarbonImmutable|null $agreed_on
  * @property string $amount_recovered
  * @property Dimension|null $dimension
  * @property string|null $quantity_base
@@ -48,6 +54,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property CarbonImmutable|null $created_at
  * @property-read Operation $operation
  * @property-read Counterparty|null $counterparty
+ * @property-read LaytimeCalculation|null $laytimeCalculation
+ * @property-read Contract|null $contract
  * @property-read User|null $owner
  * @property-read Collection<int, CaseEvidence> $evidence
  * @property-read Collection<int, CaseNote> $notes
@@ -66,6 +74,9 @@ class CaseFile extends Model implements HasDocuments
     {
         return [
             'type' => CaseType::class,
+            'direction' => ClaimDirection::class,
+            'amount_agreed' => 'decimal:4',
+            'agreed_on' => 'immutable_date',
             'status' => CaseStatus::class,
             'dimension' => Dimension::class,
             'amount_detected' => 'decimal:4',
@@ -88,6 +99,11 @@ class CaseFile extends Model implements HasDocuments
         return $this->amount_claimed !== null ? Money::of($this->amount_claimed, $this->currency) : null;
     }
 
+    public function agreed(): ?Money
+    {
+        return $this->amount_agreed !== null ? Money::of($this->amount_agreed, $this->currency) : null;
+    }
+
     public function recovered(): Money
     {
         return Money::of($this->amount_recovered, $this->currency);
@@ -104,6 +120,22 @@ class CaseFile extends Model implements HasDocuments
     public function operation(): BelongsTo
     {
         return $this->belongsTo(Operation::class);
+    }
+
+    /**
+     * @return BelongsTo<LaytimeCalculation, $this>
+     */
+    public function laytimeCalculation(): BelongsTo
+    {
+        return $this->belongsTo(LaytimeCalculation::class);
+    }
+
+    /**
+     * @return BelongsTo<Contract, $this>
+     */
+    public function contract(): BelongsTo
+    {
+        return $this->belongsTo(Contract::class);
     }
 
     /**

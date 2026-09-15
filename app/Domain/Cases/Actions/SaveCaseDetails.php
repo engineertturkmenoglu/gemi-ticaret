@@ -65,6 +65,7 @@ final readonly class SaveCaseDetails
     {
         return [
             'type' => $data->type,
+            'direction' => $data->direction,
             'title' => trim($data->title),
             'description' => $data->description !== null && trim($data->description) !== '' ? trim($data->description) : null,
             'counterparty_id' => $data->counterparty?->id,

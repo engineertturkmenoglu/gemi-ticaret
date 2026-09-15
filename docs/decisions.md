@@ -403,3 +403,21 @@ implementation; they map to Phase 3 `MeasurementEvent` points without schema cha
   values) and are wiped by anonymization; the anonymous driver record remains so trips and
   measurements keep their evidence chain. Rotating `APP_KEY` invalidates duplicate detection for
   existing fingerprints (acceptable; noted for key-rotation runbooks).
+
+## ADR-032 — Trips are generic legs; measurements are append-only evidence
+
+**Decision.**
+- A truck trip is a `TransportLeg` with mode `truck`; the same tables will carry rail, barge and
+  container legs. Measurements are `MeasurementEvent`s keyed by `MeasurementPoint` (weighbridge_port,
+  weighbridge_dest, later draft_survey, shore_tank…), so reconciliation strategies read one shape.
+- Field reality wins: an unregistered plate is recorded as captured (normalized) and flagged; it is
+  matched to the fleet register when known. Carrier is inferred from the matched asset if not given.
+- A weighbridge reading is gross + tare (net derived, and a stated net must agree) or a net only;
+  the ticket's value and unit are kept next to the base-unit figures.
+- Measurements are never edited: a correction writes a new measurement that supersedes the old one
+  (reason mandatory, audited); figures and summaries use current rows only. Cancelling a trip keeps
+  its measurements but excludes them from totals.
+- Offline-ready from the start: loads are idempotent on `client_uuid` (unique per company; reuse on
+  another operation is rejected) and a retried arrival on an already delivered leg is a no-op.
+- Trips can be recorded from arrival until the operation is closed; weighing times cannot be in
+  the future and arrivals must follow departures. Local times use the discharge port's time zone.

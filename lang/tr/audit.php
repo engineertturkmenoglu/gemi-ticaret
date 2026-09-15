@@ -36,6 +36,8 @@ return [
         'sof_event_type' => 'SOF olay tipi',
         'transport_asset' => 'Taşıma aracı',
         'driver' => 'Sürücü',
+        'transport_leg' => 'Sefer',
+        'measurement_event' => 'Ölçüm',
         'role' => 'Rol',
         'audit_log' => 'Denetim kaydı',
     ],
@@ -78,5 +80,7 @@ return [
         'contract_operation_unlinked' => 'Sözleşmenin operasyon bağlantısı kaldırıldı',
         'sof_event_revised' => 'SOF olayı düzeltildi',
         'sof_event_removed' => 'SOF olayı kaldırıldı',
+        'measurement_superseded' => 'Ölçüm düzeltildi',
+        'transport_leg_cancelled' => 'Sefer iptal edildi',
     ],
 ];

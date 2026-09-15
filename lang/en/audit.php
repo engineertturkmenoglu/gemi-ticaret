@@ -36,6 +36,8 @@ return [
         'sof_event_type' => 'SOF event type',
         'transport_asset' => 'Transport asset',
         'driver' => 'Driver',
+        'transport_leg' => 'Trip',
+        'measurement_event' => 'Measurement',
         'role' => 'Role',
         'audit_log' => 'Audit entry',
     ],
@@ -78,5 +80,7 @@ return [
         'contract_operation_unlinked' => 'Contract unlinked from operation',
         'sof_event_revised' => 'SOF event corrected',
         'sof_event_removed' => 'SOF event removed',
+        'measurement_superseded' => 'Measurement corrected',
+        'transport_leg_cancelled' => 'Trip cancelled',
     ],
 ];

@@ -18,6 +18,7 @@ use App\Models\Counterparty;
 use App\Models\CounterpartyContact;
 use App\Models\Document;
 use App\Models\Driver;
+use App\Models\MeasurementEvent;
 use App\Models\Operation;
 use App\Models\Port;
 use App\Models\Role;
@@ -25,6 +26,7 @@ use App\Models\SofEvent;
 use App\Models\SofEventType;
 use App\Models\ToleranceProfile;
 use App\Models\TransportAsset;
+use App\Models\TransportLeg;
 use App\Models\User;
 use App\Models\Vessel;
 use App\View\Composers\AppLayoutComposer;
@@ -73,6 +75,8 @@ class AppServiceProvider extends ServiceProvider
             'sof_event_type' => SofEventType::class,
             'transport_asset' => TransportAsset::class,
             'driver' => Driver::class,
+            'transport_leg' => TransportLeg::class,
+            'measurement_event' => MeasurementEvent::class,
             'audit_log' => AuditLog::class,
         ]);
 

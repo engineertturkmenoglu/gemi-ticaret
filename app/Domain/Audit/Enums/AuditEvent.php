@@ -49,6 +49,9 @@ enum AuditEvent: string
     case SofEventRevised = 'sof.event_revised';
     case SofEventRemoved = 'sof.event_removed';
 
+    case MeasurementSuperseded = 'measurement.superseded';
+    case TransportLegCancelled = 'transport_leg.cancelled';
+
     public function label(): string
     {
         // Translation keys cannot contain dots (they would be read as nesting).

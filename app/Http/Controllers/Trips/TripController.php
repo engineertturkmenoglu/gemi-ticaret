@@ -1,0 +1,164 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Trips;
+
+use App\Domain\Counterparty\Enums\CounterpartyType;
+use App\Domain\Logistics\Actions\CancelTransportLeg;
+use App\Domain\Logistics\Actions\RecordTruckArrival;
+use App\Domain\Logistics\Actions\RecordTruckLoad;
+use App\Domain\Logistics\Actions\SupersedeMeasurement;
+use App\Domain\Logistics\Enums\LegStatus;
+use App\Domain\Logistics\Exceptions\InvalidTrip;
+use App\Domain\Logistics\Services\IdentifierNormalizer;
+use App\Domain\Logistics\Services\TripSummary;
+use App\Domain\Logistics\ValueObjects\WeighbridgeReading;
+use App\Domain\Measurement\Enums\Dimension;
+use App\Domain\Measurement\Enums\UnitOfMeasure;
+use App\Domain\Reconciliation\Enums\DataConfidence;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Trips\TruckArrivalRequest;
+use App\Http\Requests\Trips\TruckLoadRequest;
+use App\Models\Counterparty;
+use App\Models\Driver;
+use App\Models\MeasurementEvent;
+use App\Models\Operation;
+use App\Models\TransportAsset;
+use App\Models\TransportLeg;
+use App\Models\User;
+use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+
+final class TripController extends Controller
+{
+    public function index(Request $request, Operation $operation, TripSummary $summary, IdentifierNormalizer $normalizer, TenantContext $tenant): View
+    {
+        Gate::authorize('viewAny', [TransportLeg::class, $operation]);
+
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:60'],
+            'status' => ['nullable', Rule::enum(LegStatus::class)],
+        ]);
+
+        $legs = $operation->transportLegs()
+            ->with(['measurements' => fn ($q) => $q->orderBy('id'), 'carrier:id,name', 'driver:id,full_name,anonymized_at'])
+            ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where(fn ($w) => $w
+                ->where('vehicle_identifier', 'like', '%'.$normalizer->normalize($term).'%')
+                ->orWhere('waybill_number', $term)
+                ->orWhereHas('measurements', fn ($m) => $m->where('ticket_number', $term))))
+            ->when($filters['status'] ?? null, fn ($q, string $status) => $q->where('status', $status))
+            ->orderByDesc('sequence')
+            ->paginate(50)->withQueryString();
+
+        return view('trips.index', [
+            'operation' => $operation->loadMissing(['dischargePort', 'vessel']),
+            'legs' => $legs,
+            'summary' => $summary->for($operation),
+            'filters' => $filters,
+            'zone' => $operation->dischargePort->zone(),
+            'unit' => $tenant->requireCompany()->mass_unit,
+        ]);
+    }
+
+    public function capture(Request $request, Operation $operation, IdentifierNormalizer $normalizer, TenantContext $tenant): View
+    {
+        Gate::authorize('capture', [TransportLeg::class, $operation]);
+
+        $zone = $operation->loadMissing('dischargePort')->dischargePort->zone();
+        $search = $request->string('vehicle')->toString();
+
+        return view('trips.capture', [
+            'operation' => $operation,
+            'nowLocal' => CarbonImmutable::now($zone)->format('Y-m-d\TH:i'),
+            'carriers' => Counterparty::query()->active()->ofType(CounterpartyType::Carrier)->orderBy('name')->limit(200)->pluck('name', 'ulid')->all(),
+            'drivers' => Driver::query()->active()->orderBy('full_name')->limit(500)->pluck('full_name', 'ulid')->all(),
+            'plates' => TransportAsset::query()->active()->where('kind', 'truck')->orderBy('identifier')->limit(500)->pluck('display_identifier')->all(),
+            'units' => UnitOfMeasure::options(Dimension::Mass),
+            'unit' => $tenant->requireCompany()->mass_unit->value,
+            'inTransit' => $operation->transportLegs()->where('status', LegStatus::InTransit)
+                ->when($search !== '', fn ($q) => $q->where('vehicle_identifier', 'like', '%'.$normalizer->normalize($search).'%'))
+                ->with(['measurements' => fn ($q) => $q->current()])
+                ->orderBy('departed_at')->limit(100)->get(),
+            'search' => $search,
+        ]);
+    }
+
+    public function storeLoad(TruckLoadRequest $request, Operation $operation, RecordTruckLoad $record): RedirectResponse
+    {
+        try {
+            $leg = $record($this->actor($request), $operation, $request->toData($operation->loadMissing('dischargePort')));
+        } catch (InvalidTrip $e) {
+            return back()->withInput()->withErrors([$e->field => __($e->translationKey)]);
+        }
+
+        return redirect()->route('operations.trips.capture', $operation)->with('status', __('trips.flash.loaded', ['vehicle' => $leg->vehicle_display, 'sequence' => $leg->sequence]));
+    }
+
+    public function storeArrival(TruckArrivalRequest $request, TransportLeg $leg, RecordTruckArrival $record): RedirectResponse
+    {
+        try {
+            $record($this->actor($request), $leg, $request->toData($leg));
+        } catch (InvalidTrip $e) {
+            return back()->withInput()->withErrors([$e->field => __($e->translationKey)]);
+        }
+
+        return redirect()->route('operations.trips.capture', $leg->operation)->with('status', __('trips.flash.arrived', ['vehicle' => $leg->vehicle_display, 'sequence' => $leg->sequence]));
+    }
+
+    public function supersede(Request $request, MeasurementEvent $measurement, SupersedeMeasurement $supersede): RedirectResponse
+    {
+        $leg = $measurement->loadMissing('leg')->leg;
+        abort_if($leg === null, 404);
+        Gate::authorize('manage', $leg);
+
+        $validated = $request->validate([
+            'gross' => ['nullable', 'decimal:0,3', 'gt:0'],
+            'tare' => ['nullable', 'decimal:0,3', 'gt:0'],
+            'net' => ['nullable', 'decimal:0,3', 'gt:0'],
+            'unit' => ['required', Rule::in(array_map(fn (UnitOfMeasure $u) => $u->value, UnitOfMeasure::forDimension(Dimension::Mass)))],
+            'ticket_number' => ['nullable', 'string', 'max:60'],
+            'reason' => ['required', 'string', 'min:5', 'max:2000'],
+        ]);
+
+        try {
+            $supersede(
+                $this->actor($request),
+                $measurement,
+                WeighbridgeReading::from($validated['gross'] ?? null, $validated['tare'] ?? null, $validated['net'] ?? null, UnitOfMeasure::from($validated['unit'])),
+                DataConfidence::Confirmed,
+                $validated['ticket_number'] ?? null,
+                $validated['reason'],
+            );
+        } catch (InvalidTrip $e) {
+            return back()->withErrors([$e->field => __($e->translationKey)]);
+        }
+
+        return redirect()->route('operations.trips.index', $leg->loadMissing('operation')->operation)->with('status', __('trips.flash.corrected'));
+    }
+
+    public function cancel(Request $request, TransportLeg $leg, CancelTransportLeg $cancel): RedirectResponse
+    {
+        Gate::authorize('manage', $leg);
+        $validated = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:2000']]);
+
+        try {
+            $cancel($this->actor($request), $leg, $validated['reason']);
+        } catch (InvalidTrip $e) {
+            return back()->withErrors([$e->field => __($e->translationKey)]);
+        }
+
+        return redirect()->route('operations.trips.index', $leg->loadMissing('operation')->operation)->with('status', __('trips.flash.cancelled'));
+    }
+
+    private function actor(Request $request): User
+    {
+        /** @var User */
+        return $request->user();
+    }
+}

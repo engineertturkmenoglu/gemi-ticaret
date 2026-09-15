@@ -26,6 +26,7 @@ use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Sof\SofEventController;
 use App\Http\Controllers\Sof\SofEventTypeController;
 use App\Http\Controllers\Tenancy\SwitchCompanyController;
+use App\Http\Controllers\Trips\TripController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -60,6 +61,12 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('operations/{operation}/sof', [SofEventController::class, 'store'])->name('operations.sof.store');
         Route::put('sof-events/{event}', [SofEventController::class, 'update'])->name('sof-events.update');
         Route::delete('sof-events/{event}', [SofEventController::class, 'destroy'])->name('sof-events.destroy');
+        Route::get('operations/{operation}/trips', [TripController::class, 'index'])->name('operations.trips.index');
+        Route::get('operations/{operation}/trips/capture', [TripController::class, 'capture'])->name('operations.trips.capture');
+        Route::post('operations/{operation}/trips', [TripController::class, 'storeLoad'])->middleware('throttle:240,1')->name('operations.trips.store');
+        Route::post('trips/{leg}/arrival', [TripController::class, 'storeArrival'])->middleware('throttle:240,1')->name('trips.arrival');
+        Route::post('trips/{leg}/cancel', [TripController::class, 'cancel'])->name('trips.cancel');
+        Route::post('measurements/{measurement}/supersede', [TripController::class, 'supersede'])->name('measurements.supersede');
         Route::post('operations/{operation}/transition', [OperationController::class, 'transition'])->name('operations.transition');
 
         Route::get('counterparties/search', [CounterpartyLookupController::class, 'search'])->middleware('throttle:120,1')->name('counterparties.search');

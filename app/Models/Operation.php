@@ -59,6 +59,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property-read Collection<int, OperationStatusChange> $statusChanges
  * @property-read Collection<int, Contract> $contracts
  * @property-read Collection<int, SofEvent> $sofEvents
+ * @property-read Collection<int, TransportLeg> $transportLegs
  * @property-read Collection<int, Document> $documents
  */
 class Operation extends Model implements HasDocuments, ReconciliationSubject
@@ -180,6 +181,22 @@ class Operation extends Model implements HasDocuments, ReconciliationSubject
     public function sofEvents(): HasMany
     {
         return $this->hasMany(SofEvent::class);
+    }
+
+    /**
+     * @return HasMany<TransportLeg, $this>
+     */
+    public function transportLegs(): HasMany
+    {
+        return $this->hasMany(TransportLeg::class);
+    }
+
+    /**
+     * @return HasMany<MeasurementEvent, $this>
+     */
+    public function measurements(): HasMany
+    {
+        return $this->hasMany(MeasurementEvent::class);
     }
 
     public function portFor(PortSide $side): Port

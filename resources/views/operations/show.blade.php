@@ -10,6 +10,9 @@
             <p class="text-sm text-slate-600">{{ $operation->loadPort->label() }} → {{ $operation->dischargePort->label() }}</p>
         </div>
         <div class="flex flex-col gap-2 sm:flex-row">
+            @can('viewAny', [App\Models\TransportLeg::class, $operation])
+                <x-button variant="secondary" :href="route('operations.trips.index', $operation)">{{ __('trips.open_trips') }}</x-button>
+            @endcan
             @can('viewAny', [App\Models\SofEvent::class, $operation])
                 <x-button variant="secondary" :href="route('operations.sof.index', $operation)">{{ __('sof.open') }}</x-button>
             @endcan

@@ -113,6 +113,15 @@ type carrier or own fleet; normalized `identifier` + display form; ISO 6346 chec
 and tare in kg), ✅ `Driver` (no login; carrier; name/phone/licence as personal data; national ID only as
 HMAC fingerprint + last 4; anonymizable).
 
+## 3c. Transport legs & measurements (Phase 3.2)
+
+✅ `TransportLeg` (operation, per-operation sequence, `TransportMode`, `LegStatus` in_transit/delivered/cancelled,
+carrier, matched asset/trailer/driver, vehicle identifier as captured, waybill, destination, seals, departed/arrived
+UTC, cancellation reason, `client_uuid` idempotency key), ✅ `MeasurementEvent` (point, method, dimension, net
+`quantity_base`, weighbridge gross/tare, original value + unit, moisture %, confidence, measured_at UTC, ticket
+number, source document, coordinates; corrections supersede with reason — old rows remain), `TripSummary`
+(SQL aggregates over current, non-cancelled figures).
+
 ## 4. Port operation (Phase 2)
 
 ✅ `SofEventType` (global system vocabulary with `SofCategory`, optional `SofMilestone` reserved to system

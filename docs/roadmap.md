@@ -1,0 +1,71 @@
+# CargoFlow Intelligence — Roadmap
+
+Every item is delivered as a vertical slice: migration → model → action/service → policy →
+request → UI (mobile-first) → tests (incl. tenant isolation) → seed data → verified workflow.
+No slice starts while tests / static analysis / migrations are red.
+
+## Phase 0 — Foundation
+
+| # | Slice | Status |
+|---|---|---|
+| 0.1 | Docker Compose (app, web, mysql, redis, queue, scheduler, mailpit), Laravel 13, quality toolchain (PHPUnit on MySQL, Larastan, Pint) | ⏳ |
+| 0.2 | Multi-tenancy: companies, memberships, `TenantContext`, fail-closed `CompanyScope`, `ResolveTenant` middleware, company switch, queue context propagation, isolation tests | ⏳ |
+| 0.3 | Tamper-evident audit: hash-chained `audit_logs`, `AuditLogger`, DB immutability triggers, `cargoflow:audit-verify`, audit viewer | ⏳ |
+| 0.4 | Auth (Fortify): register (creates company + owner), login/logout, forgot/reset, email verification, profile, password change, TOTP 2FA + recovery codes; EN/TR localization + locale resolution; mobile-first layout | ⏳ |
+| 0.5 | Roles & permissions: permission catalog, system roles, custom role CRUD with anti-escalation, per-company assignment, policies, tests | ⏳ |
+| 0.6 | Timezone / currency / unit foundations: `TimezoneResolver`, `DisplayTime`, currencies reference data, `Money`/`ExchangeRate`/`CurrencyConverter`, `Quantity`/`UnitOfMeasure`, company regional settings UI | ⏳ |
+
+## Phase 1 — Core operation
+Companies (settings, branding) · user invitations + membership management (last-owner
+protection) · counterparties (no forced logins) · ports (UN/LOCODE, IANA tz) · vessels
+(`VesselDataProviderInterface` + null provider) · **commodity-agnostic Cargo** (`CargoType`,
+`PrimaryMeasure`, `ToleranceProfile`) · operations (explicit status machine) · contracts
+(structured terms vs original document, time-bar days, price formula field) · documents (private
+disk, authorized download, SHA-256). Commit reconciliation interfaces/enums/`ReconciliationResult`,
+`MeasurementEvent`, `TransportLeg` schema. KVKK/GDPR data-subject groundwork for personal data.
+
+## Phase 2 — Port operation
+SOF event timeline (system + custom event types, visual timeline, port timezone), discharge
+states, `LiquidVolumeReconciliation` interface stub.
+
+## Phase 3 — Logistics
+Carriers, assets, drivers (no forced logins) · `TransportLeg` / TruckTrip · `MeasurementEvent`s ·
+**offline-first mobile capture** (PWA, later sync, idempotent) · **geotag + EXIF verification** of
+ticket photos · seal numbers · Excel/CSV import (mapping → validation → preview → error report →
+counts).
+
+## Phase 4 — Reconciliation (FIRST MAJOR MILESTONE)
+Strategy engine · `BulkWeightReconciliation` (three-way BL ≈ draft survey ≈ shore/weighbridge;
+moisture → DMT) · `UnitCountReconciliation` · draft survey + independent surveyor outturn ·
+tolerance profiles per commodity+route · trip anomaly detection with severity · operation
+progress · financial exposure · **Case/Claim with evidence pack and recovered amount** ·
+deadfreight detection. Answers: *where did the cargo go, does quantity reconcile?*
+
+## Phase 5 — Laytime / Demurrage
+Rules-based laytime engine (audit trail, visible manual overrides) · demurrage/despatch with
+calculation history · **claim lifecycle claimed → agreed → settled** · **time-bar countdown,
+missing-document checklist, alerts** · deadfreight.
+
+## Phase 6 — Financial
+Costs · carrier rates · invoices + logistics invoice reconciliation (overbilling, approve/reject)
+· **provisional vs final invoicing** · **price formula / index-linked price + manual final
+adjustment** · FX rates (explicit source/date) · **FX gain/loss line** · operation P&L.
+
+## Phase 7 — AI
+Provider abstraction · contract & SOF extraction (propose/confirm) · "Explain this operation" over
+deterministic facts · executive interpretation · AI-drafted claim letters (human-confirmed) ·
+natural-language analytics over deterministic figures.
+
+## Phase 8 — Integrations
+AIS · ERP · weighbridge · email/WhatsApp ingestion · weather · FX · OCR · **sanctions screening
+(vessel IMO + counterparties) / KYC** — real providers only with credentials and business need;
+core works without them.
+
+## Later (moat)
+Anonymized cross-tenant benchmarking (aggregate only) · tamper-evident audit anchoring
+(external timestamping).
+
+## Demo seed target (grows each phase)
+Atlas Commodities · MV Aurora, Italy → Iskenderun, ~18,500 MT · contract · BL · SOF · carriers &
+trucks · hundreds of trips · port & destination measurements · intentional anomalies · invoice
+mismatch · demurrage scenario · claim approaching time-bar.

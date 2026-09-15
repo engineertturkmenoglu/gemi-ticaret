@@ -1,0 +1,147 @@
+# Architecture Decision Records
+
+Format: context → decision → consequences. Status: Accepted unless noted. Newest at the bottom.
+
+---
+
+## ADR-001 — `docs/SPEC.md` is the build prompt; the detailed product spec it references is absent
+
+**Context.** `docs/SPEC.md` contains the "CargoFlow Intelligence — Claude Code build prompt". It
+refers to a separate, fuller product specification (initial roles & permissions, UX acceptance
+test details, exact screens) as `docs/SPEC.md` itself. That fuller document is not in the repo.
+
+**Decision.** Treat the present `docs/SPEC.md` as authoritative. Where it relies on detail that
+is missing (initial role list, permission matrix, screen-level UX), make explicit, documented
+assumptions (ADR-008, ADR-009) rather than stall. If the fuller spec is added later, reconcile it
+against these ADRs and record every change.
+
+## ADR-002 — Start implementation immediately (overrides SPEC §8 "propose before coding")
+
+**Context.** SPEC §8 asks to stop after inspection and propose the Phase 0 breakdown for approval.
+The repository owner explicitly instructed: inspect briefly, write the design docs, then implement
+Phase 0 directly.
+
+**Decision.** The owner's direct instruction wins. The Phase 0 slice breakdown is recorded in
+`docs/roadmap.md` instead of being submitted for approval first.
+
+## ADR-003 — Single database, row-level tenancy on `company_id`
+
+**Context.** Options: database-per-tenant, schema-per-tenant, shared schema with row scoping.
+
+**Decision.** Shared schema with `company_id` on every tenant-owned table, enforced by a
+fail-closed global scope (`CompanyScope`), creation stamping, and cross-tenant tests.
+
+**Consequences.** Simple ops/migrations, enables anonymized cross-tenant benchmarking later.
+Isolation relies on code discipline → mitigated by fail-closed scope (ADR-005), mandatory
+isolation tests per module, and composite indexes starting with `company_id`. A large tenant can
+later be moved to a dedicated DB connection because all access goes through the scope.
+
+## ADR-004 — Global user identity + company memberships; tenant chosen server-side
+
+**Decision.** `users` are global; `company_memberships` link users to companies. The active
+company is kept in the session and on `users.current_company_id`, **re-validated against an active
+membership on every request** by `ResolveTenant`. No `company_id` from request input is used for
+authorization or scoping. Switching company is an explicit POST that is validated and audited.
+
+## ADR-005 — Tenant scope fails closed
+
+**Decision.** Querying a tenant-scoped model with no tenant context throws
+`TenantContextMissing`. Platform code must call `TenantContext::runAsSystem()` explicitly.
+Creating a tenant record whose `company_id` differs from the context throws
+`CrossTenantWriteAttempt`. Foreign-tenant ids resolve to 404.
+
+**Consequences.** Bugs surface as exceptions in tests instead of silent data leaks. Seeders,
+console commands and platform jobs must opt out explicitly (greppable).
+
+## ADR-006 — Internal bigint `id` + external `ulid`
+
+**Decision.** Tables keep an auto-increment bigint primary key for joins and Spatie compatibility,
+plus a unique `ulid` column. Routes, API payloads, exports and URLs only ever expose the ULID
+(`getRouteKeyName() = 'ulid'`).
+
+## ADR-007 — Spatie teams for per-company roles; system roles global and immutable
+
+**Decision.** Spatie Laravel Permission v8 with `teams = true`, `team_foreign_key = company_id`,
+and a custom `TenantPermissionTeamResolver` that reads `TenantContext` (single source of truth).
+System roles: `company_id = NULL`, `is_system = true`, permissions defined in code and synced by
+`cargoflow:sync-permissions`; tenants cannot edit/delete them. Custom roles are tenant rows.
+A user can only create/edit a custom role with permissions they themselves hold. Custom role
+names may not collide with system role names. Code checks permissions, never role names.
+
+## ADR-008 — Initial system roles (assumption, see ADR-001)
+
+| Key | Intent |
+|---|---|
+| `owner` | Company owner. All permissions. |
+| `administrator` | Company settings, users, roles, audit; all operational modules. |
+| `operations_manager` | Runs operations end-to-end: operations, cargo, SOF, logistics, reconciliation, laytime, cases. |
+| `commercial_manager` | Trader/chartering: counterparties, contracts, claims, finance view, reports. |
+| `port_operator` | Port-side: SOF, discharge measurements, documents on their operations. |
+| `logistics_coordinator` | Carriers, assets, drivers, transport legs, trip import, measurements. |
+| `field_operator` | Mobile capture only: trips and weighbridge tickets. |
+| `finance_manager` | Costs, invoices, invoice approval, P&L, FX, claims settlement. |
+| `executive` | Read-only dashboards, reports, "Explain this operation". |
+| `auditor` | Read-only across modules + audit log. |
+
+Tenants create additional custom roles from the same permission catalog.
+
+## ADR-009 — Auth with Laravel Fortify; Blade + Tailwind v4 + Alpine; no SPA
+
+**Context.** Laravel 13 starter kits target Livewire/React/Vue. The product needs
+server-rendered, low-bandwidth, mobile-first screens and fully translated, testable auth flows.
+
+**Decision.** Laravel Fortify (headless) for login, logout, registration, password reset, email
+verification, profile update, password change and TOTP two-factor authentication with recovery
+codes. Views are our own Blade templates. Alpine.js for small interactions. Livewire may be added
+per-screen later if a screen needs it (new ADR). Passkeys (Fortify supports them) are deferred.
+
+## ADR-010 — Tamper-evident audit: per-company HMAC hash chain
+
+**Decision.** `audit_logs` rows are chained per company (platform chain for company-less events):
+`hash = HMAC-SHA256(AUDIT_HMAC_KEY, canonical_json(fields) . previous_hash)`, with gapless
+`sequence`. The chain head row is locked with `SELECT … FOR UPDATE` inside the business
+transaction. Eloquent refuses update/delete; MySQL triggers block `UPDATE`/`DELETE` on
+`audit_logs`. `cargoflow:audit-verify` re-verifies chains. Each row stores `key_id` for rotation.
+
+**Consequences.** Audit writes are serialized per company (acceptable at expected write rates;
+revisit with batching if needed). An attacker with DB write access but without the key cannot
+forge a consistent chain; anchoring chain heads externally is a later hardening step.
+
+## ADR-011 — Quantities in base units with exact decimal factors
+
+**Decision.** Mass stored in kilograms `DECIMAL(20,3)`, volume in litres `DECIMAL(20,3)`, counts
+in pieces `DECIMAL(20,0)`. Every stored quantity also keeps the originally captured value and unit
+for evidence. Conversions use exact decimal factors via `brick/math`. Wet↔dry (moisture) and
+volume↔mass (density/VCF) are domain calculations, not unit conversions.
+
+## ADR-012 — Money as `DECIMAL(20,4)` + ISO currency; `brick/money` in PHP
+
+**Decision.** Four decimal places at rest (covers unit prices and rates finer than minor units);
+presentation rounds to the currency's minor units with an explicit rounding mode (HALF_UP unless a
+contract says otherwise). Cross-currency operations require an explicit `ExchangeRate`
+(rate `DECIMAL(20,10)`, source, date). No implicit conversion anywhere.
+
+## ADR-013 — PHP 8.4 runtime in containers; tests run on MySQL
+
+**Decision.** Docker image uses PHP 8.4-FPM (Composer platform pinned to 8.4). The test suite runs
+against MySQL 8.4 (`cargoflow_testing` database) inside the Compose stack to keep decimal, JSON,
+collation and trigger behaviour identical to production. No SQLite test shortcut.
+
+## ADR-014 — UTC `datetime` columns
+
+**Decision.** `app.timezone = UTC`, MySQL session `time_zone = '+00:00'`, `datetime` (not
+`timestamp`) columns. Display conversion only via `TimezoneResolver` + `DisplayTime`
+(port tz for operational events → user override → company default).
+
+## ADR-015 — Registration is self-serve and creates a company
+
+**Decision.** Registering creates the user, a company (with locale, timezone, currency and unit
+defaults the user can change later), an active membership and the `owner` role, in one transaction
+with audit entries. Joining an existing company happens via invitation (Phase 1).
+
+## ADR-016 — Permission catalog covers all planned modules from day one
+
+**Decision.** The code-defined permission catalog includes permissions for later phases so the
+role matrix, system roles and custom-role UI are stable from Phase 0. Permissions for unbuilt
+modules gate nothing yet; they are not placeholders for fake features but the authorization
+contract later slices implement.

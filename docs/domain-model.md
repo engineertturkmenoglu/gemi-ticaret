@@ -1,0 +1,138 @@
+# CargoFlow Intelligence — Domain Model
+
+Status: living document. ✅ = implemented, 🧩 = interface/enum committed, ⏳ = planned (phase).
+
+Conventions: every business table has `id` (bigint, internal joins), `ulid` (external identifier,
+used in URLs/API), `company_id` (tenant) unless marked **global**, `created_at/updated_at` (UTC).
+Money = `DECIMAL(20,4)` + `CHAR(3)` currency. Quantities stored in base units (kg / L / piece).
+
+## 1. Foundation (Phase 0)
+
+| Entity | Scope | Notes |
+|---|---|---|
+| ⏳ `Company` | global (the tenant) | name, slug, country, default locale, timezone, reporting currency, mass/volume unit |
+| ⏳ `User` | global identity | name, email, password, locale/timezone overrides (nullable), `current_company_id`, 2FA columns |
+| ⏳ `CompanyMembership` | tenant | user ↔ company, status (active/suspended), joined_at |
+| ⏳ `Role` (Spatie) | global (system) or tenant (custom) | `is_system`, `key` (system), description |
+| ⏳ `Permission` (Spatie) | global | code catalog `module.action` |
+| ⏳ `AuditLog` | tenant or platform chain | hash-chained, append-only |
+| ⏳ `AuditChainHead` | per chain | last sequence + hash; locked on write |
+| ⏳ `Currency` | global reference | ISO 4217 |
+| ⏳ Value objects | — | `Money`, `ExchangeRate`, `Quantity`, `UnitOfMeasure`, `Dimension` |
+
+```
+User ──< CompanyMembership >── Company ──< (all tenant records)
+User ──< model_has_roles[company_id] >── Role ──< role_has_permissions >── Permission
+Company ──< AuditLog (hash chain) ── AuditChainHead
+```
+
+## 2. Core operation (Phase 1)
+
+| Entity | Notes |
+|---|---|
+| ⏳ `Counterparty` | supplier, buyer, shipowner, charterer, agent, surveyor, carrier…; no login required; KYC/sanctions status later |
+| ⏳ `Port` | global reference (UN/LOCODE) + tenant aliases; **IANA timezone** |
+| ⏳ `Vessel` | IMO, name, flag, DWT; enriched via `VesselDataProviderInterface` (null by default) |
+| ⏳ `Cargo` | commodity, `CargoType`, `primary_measure`, `secondary_measures[]`, `quality_tracked`, `moisture_governed`, `ToleranceProfile` |
+| ⏳ `Operation` | vessel call for a cargo: load port, discharge port, BL quantity, status machine |
+| ⏳ `Contract` | structured terms (laycan, rates, tolerance, price formula, time-bar days) separated from the stored original document |
+| ⏳ `Document` | private storage, typed (BL, SOF, survey report, invoice…), authorized download, hash |
+
+`Operation` status: `draft → planned → nominated → arrived → berthed → discharging → completed →
+reconciled → closed` (+ `cancelled`); transitions only through `TransitionOperation` action.
+
+## 3. Commodity-agnostic core (committed Phase 0/1, implemented by Phase 4)
+
+```
+enum CargoType: bulk_dry | bulk_liquid | bagged | breakbulk | containerized | project | roro
+enum PrimaryMeasure: weight | volume | piece | container
+
+Cargo
+  type: CargoType
+  primary_measure: PrimaryMeasure
+  secondary_measures: PrimaryMeasure[]
+  quality_tracked: bool
+  moisture_governed: bool
+  tolerance_profile_id → ToleranceProfile (commodity + route → expected loss %, band, basis)
+
+MeasurementEvent
+  operation_id, transport_leg_id?  (either operation-level or leg-level)
+  point:  origin | draft_survey | shore_tank | ship_figure | gate_in |
+          weighbridge_port | weighbridge_dest | tank_gauge_dest | piece_count | container_tally
+  method: draft_survey | weighbridge | flow_meter | tank_gauge | ullage | tally | assay
+  quantity_base (DECIMAL) + dimension, original_value + original_unit (as captured)
+  moisture_pct?, confidence: confirmed | surveyor | imported | estimated | ai_extracted
+  measured_at (UTC), location (lat/lng?), source_document_id, captured_by
+
+TransportLeg
+  mode: truck | rail | barge | pipeline | container_haul
+  carrier_id → Counterparty, asset (plate | wagon | barge | container no), driver_id?
+  manifest_type: quantity | piece_list | container_list
+  status, departed_at, arrived_at, seal_numbers[]
+  measurements → MeasurementEvent[] (load + discharge)
+  TruckTrip = TransportLeg where mode = truck (dedicated mobile UI)
+
+interface ReconciliationStrategyInterface
+  supports(Cargo): bool
+  reconcile(Operation): ReconciliationResult
+
+ReconciliationResult (value object, persisted as ReconciliationRun)
+  variance_abs: Quantity, variance_pct: decimal
+  within_tolerance: bool, financial_exposure: Money
+  evidence_sources: MeasurementEvent refs, confidence: DataConfidence
+  breakdown: lines[], engine_version, input_hash
+
+Strategies: BulkWeightReconciliation ✔P4 · UnitCountReconciliation ✔P4 ·
+            LiquidVolumeReconciliation (stub P2) · Container/Piece (enum + empty)
+```
+
+`DataConfidence` (all KPIs): confirmed · surveyor · imported · ai_extracted · calculated ·
+estimated · missing · disputed.
+
+## 4. Port operation (Phase 2)
+
+⏳ `SofEvent` (operation, event type [system + custom per tenant], occurred_at UTC shown in port
+tz, remarks, source document), ⏳ `SofEventType`, ⏳ discharge state derived from events.
+
+## 5. Reconciliation & cases (Phase 4)
+
+⏳ `ReconciliationRun` (persisted `ReconciliationResult`), ⏳ `Anomaly` (leg/operation, rule, severity,
+status), ⏳ `Case` (type: supplier_short_load | carrier_loss | surveyor_error | invoice_overbilling |
+demurrage; status: open → evidence_gathering → submitted → negotiating → recovered | written_off;
+`amount_detected`, `amount_claimed`, `amount_recovered` as Money; evidence pack = documents +
+measurements; correspondence log).
+
+## 6. Laytime & demurrage (Phase 5)
+
+⏳ `LaytimeCalculation` (contract terms snapshot, SOF snapshot, engine version, allowed / used /
+remaining, deductions, manual overrides with reason/user/old/new), ⏳ `DemurrageClaim`
+(`claimed`, `agreed`, `settled` Money; `completed_at`, `time_bar_days` from contract,
+`time_bar_at` = completion + days, required-documents checklist, status, alerts),
+⏳ `Deadfreight` (contract min qty vs loaded qty × rate).
+
+## 7. Financial (Phase 6)
+
+⏳ `Cost`, ⏳ `CarrierRate`, ⏳ `Invoice` (provisional | final, price formula, lines, original
+currency), ⏳ `InvoiceReconciliation` (expected vs billed, overbilling flag, approve/reject),
+⏳ `ExchangeRate` (persisted; source, date), ⏳ `OperationPnL` (lines in original currency +
+converted with explicit rates, FX gain/loss line).
+
+## 8. Intelligence (Phase 7)
+
+⏳ `AiProposal` (source document, field proposals, model, prompt version, status per field),
+⏳ `AiInterpretation` (operation, facts snapshot hash, output, model).
+
+## 9. The spec's bulk example on the general model
+
+MV Aurora, Italy → Iskenderun, 18,500 MT coal, delivered by truck:
+
+| Spec wording | General model |
+|---|---|
+| "coal cargo" | `Cargo{type: bulk_dry, primary_measure: weight, moisture_governed: true}` |
+| BL quantity 18,500 MT | `MeasurementEvent{point: origin, method: draft_survey, 18,500,000 kg, confidence: confirmed, doc: BL}` |
+| Discharge-port draft survey | `MeasurementEvent{point: draft_survey, method: draft_survey, confidence: surveyor}` |
+| Truck loaded at port scale | `TransportLeg{mode: truck, asset: plate}` + `MeasurementEvent{point: weighbridge_port, method: weighbridge}` |
+| Destination weight | `MeasurementEvent{point: weighbridge_dest, method: weighbridge}` on the same leg |
+| "port vs destination variance" | `BulkWeightReconciliation` → `ReconciliationResult` per leg and per operation |
+| "short-delivery exposure" | `financial_exposure` (variance beyond tolerance × contract unit price) |
+| Out-of-tolerance truck | `Anomaly` → optional `Case{type: carrier_loss}` with recovered amount |

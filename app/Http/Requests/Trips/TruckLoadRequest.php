@@ -13,7 +13,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 
-final class TruckLoadRequest extends FormRequest
+class TruckLoadRequest extends FormRequest
 {
     use WeighbridgeInput;
 

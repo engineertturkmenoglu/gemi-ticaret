@@ -89,6 +89,13 @@ final class TripController extends Controller
         ]);
     }
 
+    public function offline(Operation $operation): View
+    {
+        Gate::authorize('capture', [TransportLeg::class, $operation]);
+
+        return view('trips.offline', ['operation' => $operation->loadMissing('dischargePort')]);
+    }
+
     public function storeLoad(TruckLoadRequest $request, Operation $operation, RecordTruckLoad $record): RedirectResponse
     {
         try {

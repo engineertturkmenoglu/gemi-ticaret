@@ -12,7 +12,10 @@
             <p class="mt-1 text-sm text-slate-600">{{ __('trips.subtitle') }}</p>
         </div>
         @can('capture', [App\Models\TransportLeg::class, $operation])
-            <x-button :href="route('operations.trips.capture', $operation)">{{ __('trips.open_capture') }}</x-button>
+            <div class="flex flex-wrap gap-2">
+                <x-button variant="secondary" :href="route('operations.trips.offline', $operation)">{{ __('trips.offline.open') }}</x-button>
+                <x-button :href="route('operations.trips.capture', $operation)">{{ __('trips.open_capture') }}</x-button>
+            </div>
         @endcan
     </div>
 

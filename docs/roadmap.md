@@ -51,7 +51,7 @@ audit verification, headless Chrome checks of SOF timeline, event types and port
 |---|---|---|
 | 3.1 | Carrier fleet: transport assets (truck, trailer, rail wagon, barge, container with ISO 6346 check digit; normalized identifiers, capacity/tare in base units) and drivers (no logins; national ID kept only as keyed hash + last 4; anonymization) | ✅ |
 | 3.2 | Transport legs and measurement events: generic `TransportLeg` (mode, carrier, asset, driver, seals, status) with truck trip capture; weighbridge gross/tare/net at port and destination as `MeasurementEvent`s with confidence, ticket number and source document; operation trips list | ✅ |
-| 3.3 | Offline-first mobile capture: installable PWA screen, device-side queue, idempotent sync endpoint (client UUID), sync status | ⏳ |
+| 3.3 | Offline-first mobile capture: installable PWA screen, device-side queue, idempotent sync endpoint (client UUID), sync status | ✅ |
 | 3.4 | Ticket photo evidence: EXIF/GPS extraction, distance to port/destination, capture-time vs recorded time, editing-software flags, verification result shown with the measurement | ⏳ |
 | 3.5 | Spreadsheet import (CSV/XLSX): column mapping → validation → preview → error report → commit via queued job with row fingerprints (idempotent) → counts | ⏳ |
 

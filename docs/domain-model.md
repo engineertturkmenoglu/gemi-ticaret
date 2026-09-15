@@ -119,7 +119,7 @@ HMAC fingerprint + last 4; anonymizable).
 carrier, matched asset/trailer/driver, vehicle identifier as captured, waybill, destination, seals, departed/arrived
 UTC, cancellation reason, `client_uuid` idempotency key), ✅ `MeasurementEvent` (point, method, dimension, net
 `quantity_base`, weighbridge gross/tare, original value + unit, moisture %, confidence, measured_at UTC, ticket
-number, source document, coordinates; corrections supersede with reason — old rows remain), `TripSummary`
+number, source document, coordinates, `client_uuid` of the capturing device; corrections supersede with reason — old rows remain), `TripSummary`
 (SQL aggregates over current, non-cancelled figures).
 
 ## 4. Port operation (Phase 2)

@@ -16,7 +16,7 @@ use Carbon\CarbonImmutable;
 
 final class MeasurementWriter
 {
-    public function weighbridge(User $actor, TransportLeg $leg, MeasurementPoint $point, WeighbridgeReading $reading, CarbonImmutable $measuredAt, DataConfidence $confidence, ?string $ticket, ?string $lat, ?string $lng): MeasurementEvent
+    public function weighbridge(User $actor, TransportLeg $leg, MeasurementPoint $point, WeighbridgeReading $reading, CarbonImmutable $measuredAt, DataConfidence $confidence, ?string $ticket, ?string $lat, ?string $lng, ?string $clientUuid = null): MeasurementEvent
     {
         $event = new MeasurementEvent;
         $event->forceFill([
@@ -36,6 +36,7 @@ final class MeasurementWriter
             'latitude' => $lat,
             'longitude' => $lng,
             'recorded_by_user_id' => $actor->id,
+            'client_uuid' => $clientUuid,
         ])->save();
 
         return $event;

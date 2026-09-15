@@ -27,10 +27,16 @@ final readonly class RecordTruckArrival
         return $this->db->transaction(function () use ($actor, $leg, $data): TransportLeg {
             $locked = TransportLeg::query()->whereKey($leg->id)->lockForUpdate()->firstOrFail();
 
-            // A retried offline arrival for an already delivered leg is a no-op, not an error.
-            if ($locked->status === LegStatus::Delivered && $data->clientUuid !== null
-                && MeasurementEvent::query()->where('transport_leg_id', $locked->id)->where('point', MeasurementPoint::WeighbridgeDestination)->current()->exists()) {
-                return $locked;
+            // A retried offline arrival (same client UUID) is a no-op, not an error.
+            if ($data->clientUuid !== null) {
+                $previous = MeasurementEvent::query()->where('client_uuid', $data->clientUuid)->first();
+                if ($previous !== null) {
+                    if ($previous->transport_leg_id !== $locked->id) {
+                        throw new InvalidTrip('client_uuid', 'trips.errors.client_uuid_reused');
+                    }
+
+                    return $locked;
+                }
             }
 
             if ($locked->status !== LegStatus::InTransit) {
@@ -41,11 +47,12 @@ final readonly class RecordTruckArrival
                 throw new InvalidTrip('measured_at', 'trips.errors.future');
             }
 
-            if ($locked->departed_at !== null && $data->measuredAt->lessThanOrEqualTo($locked->departed_at)) {
+            // Tickets are entered to the minute, so the same minute as departure cannot be told apart.
+            if ($locked->departed_at !== null && $data->measuredAt->lessThan($locked->departed_at)) {
                 throw new InvalidTrip('measured_at', 'trips.errors.arrival_before_departure');
             }
 
-            $this->measurements->weighbridge($actor, $locked, MeasurementPoint::WeighbridgeDestination, $data->reading, $data->measuredAt, $data->confidence, $data->ticketNumber, $data->latitude, $data->longitude);
+            $this->measurements->weighbridge($actor, $locked, MeasurementPoint::WeighbridgeDestination, $data->reading, $data->measuredAt, $data->confidence, $data->ticketNumber, $data->latitude, $data->longitude, $data->clientUuid);
 
             TransportLeg::withoutGenericAudit(fn () => $locked->forceFill(['status' => LegStatus::Delivered, 'arrived_at' => $data->measuredAt])->save());
 

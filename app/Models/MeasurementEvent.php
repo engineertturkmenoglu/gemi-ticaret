@@ -41,6 +41,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $latitude
  * @property string|null $longitude
  * @property int|null $recorded_by_user_id
+ * @property string|null $client_uuid
  * @property int|null $superseded_by_id
  * @property CarbonImmutable|null $superseded_at
  * @property string|null $supersede_reason

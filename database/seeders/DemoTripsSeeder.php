@@ -57,6 +57,7 @@ class DemoTripsSeeder extends Seeder
                     break;
                 }
 
+                /** @var TransportAsset $truck */
                 $truck = $trucks[$i % $trucks->count()];
                 $tare = 13800 + mt_rand(0, 900);
                 $net = 30500 + mt_rand(0, 2200);

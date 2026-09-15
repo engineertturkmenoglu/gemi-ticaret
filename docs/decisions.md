@@ -420,4 +420,35 @@ implementation; they map to Phase 3 `MeasurementEvent` points without schema cha
 - Offline-ready from the start: loads are idempotent on `client_uuid` (unique per company; reuse on
   another operation is rejected) and a retried arrival on an already delivered leg is a no-op.
 - Trips can be recorded from arrival until the operation is closed; weighing times cannot be in
-  the future and arrivals must follow departures. Local times use the discharge port's time zone.
+  the future and arrivals cannot precede departures (the same minute is accepted: tickets are
+  entered to the minute). Local times use the discharge port's time zone.
+
+## ADR-033 — Offline capture: device queue + idempotent same-origin JSON API
+
+**Context.** Weighbridges and destination yards often have no signal; losing or double-counting a
+truck ticket directly distorts reconciliation.
+
+**Decision.**
+- The offline screen (`/operations/{op}/trips/offline`) is a normal authenticated Blade page with an
+  Alpine component. A service worker (`public/sw.js`) caches only built assets (cache-first,
+  content-hashed) and the offline page plus its bootstrap JSON (network-first). Non-GET requests
+  and every other page are never cached, so no tenant data leaks into a shared cache beyond the
+  screen the user already opened.
+- Captures are stored in IndexedDB on the device with a client-generated UUID, then sent
+  sequentially (loads before arrivals) on `online`, on an interval and manually. The API
+  (`/capture-api/operations/{op}/…`) uses the session and CSRF token — no separate API tokens — and
+  is tenant-scoped like the web routes (foreign operations are 404).
+- Idempotency: loads on `transport_legs.client_uuid`, arrivals on `measurement_events.client_uuid`
+  (unique per company). A replay returns 200 with the same leg; a UUID reused for another
+  operation or leg is a 422, never a silent replay.
+- An arrival of a truck loaded offline references the load's client UUID; if that load has not
+  reached the server yet the API answers `422 leg_unknown` and the device keeps the arrival queued.
+  If the load was rejected, the device marks the arrival rejected instead of retrying forever.
+- Business-rule failures come back as 422 JSON with a translation key as `code`; the device shows
+  them as rejected items the user can retry or remove. 401/419 keep the queue and ask the user to
+  sign in again.
+- Weighing times are entered as port-local wall-clock time; the device computes its default with
+  `Intl` in the port's zone, independent of the phone's own time zone.
+
+**Consequences.** Clearing browser data before sync loses unsent captures (shown as a count on the
+screen). Photos/attachments are not queued yet (Slice 3.4).

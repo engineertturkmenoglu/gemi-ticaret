@@ -14,4 +14,9 @@ enum TransportMode: string
     case Barge = 'barge';
     case Pipeline = 'pipeline';
     case ContainerHaul = 'container_haul';
+
+    public function label(): string
+    {
+        return __('logistics.modes.'.$this->value);
+    }
 }

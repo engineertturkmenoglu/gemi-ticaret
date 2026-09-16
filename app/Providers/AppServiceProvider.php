@@ -13,6 +13,7 @@ use App\Domain\Vessel\Providers\NullVesselDataProvider;
 use App\Listeners\RecordAuthenticationEvents;
 use App\Models\Anomaly;
 use App\Models\AuditLog;
+use App\Models\CarrierRate;
 use App\Models\CaseFile;
 use App\Models\CaseNote;
 use App\Models\Commodity;
@@ -20,6 +21,7 @@ use App\Models\Company;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyMembership;
 use App\Models\Contract;
+use App\Models\Cost;
 use App\Models\Counterparty;
 use App\Models\CounterpartyContact;
 use App\Models\CurrencyRate;
@@ -102,6 +104,8 @@ class AppServiceProvider extends ServiceProvider
             'reconciliation_run' => ReconciliationRun::class,
             'anomaly' => Anomaly::class,
             'exchange_rate' => CurrencyRate::class,
+            'carrier_rate' => CarrierRate::class,
+            'cost' => Cost::class,
             'case_file' => CaseFile::class,
             'case_note' => CaseNote::class,
             'laytime_calculation' => LaytimeCalculation::class,

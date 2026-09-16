@@ -8,6 +8,8 @@ use App\Http\Controllers\Cases\CaseController;
 use App\Http\Controllers\Contracts\ContractController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documents\DocumentController;
+use App\Http\Controllers\Finance\CarrierRateController;
+use App\Http\Controllers\Finance\CostController;
 use App\Http\Controllers\Finance\ExchangeRateController;
 use App\Http\Controllers\Imports\TripImportController;
 use App\Http\Controllers\Invitations\InvitationAcceptanceController;
@@ -99,6 +101,10 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('operations/{operation}/anomalies', [AnomalyController::class, 'forOperation'])->name('operations.anomalies.index');
         Route::post('operations/{operation}/anomalies/detect', [AnomalyController::class, 'detect'])->middleware('throttle:20,1')->name('operations.anomalies.detect');
         Route::post('anomalies/{anomaly}/triage', [AnomalyController::class, 'triage'])->name('anomalies.triage');
+        Route::get('operations/{operation}/costs', [CostController::class, 'index'])->name('operations.costs.index');
+        Route::post('operations/{operation}/costs', [CostController::class, 'store'])->name('operations.costs.store');
+        Route::post('operations/{operation}/costs/sync', [CostController::class, 'sync'])->middleware('throttle:30,1')->name('operations.costs.sync');
+        Route::delete('costs/{cost}', [CostController::class, 'destroy'])->name('costs.destroy');
         Route::get('operations/{operation}/laytime', [LaytimeController::class, 'show'])->name('operations.laytime.show');
         Route::post('operations/{operation}/laytime', [LaytimeController::class, 'calculate'])->middleware('throttle:30,1')->name('operations.laytime.calculate');
         Route::post('operations/{operation}/laytime/overrides', [LaytimeController::class, 'override'])->name('operations.laytime.overrides.store');
@@ -125,6 +131,9 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('counterparties/{counterparty}/contacts', [CounterpartyContactController::class, 'store'])->name('counterparties.contacts.store');
         Route::put('counterparties/{counterparty}/contacts/{contact}', [CounterpartyContactController::class, 'update'])->name('counterparties.contacts.update');
         Route::prefix('logistics')->name('logistics.')->group(function (): void {
+            Route::get('carrier-rates', [CarrierRateController::class, 'index'])->name('carrier-rates.index');
+            Route::post('carrier-rates', [CarrierRateController::class, 'store'])->name('carrier-rates.store');
+            Route::delete('carrier-rates/{rate}', [CarrierRateController::class, 'destroy'])->name('carrier-rates.destroy');
             Route::resource('assets', TransportAssetController::class)->except(['show', 'destroy']);
             Route::resource('drivers', DriverController::class)->except(['show', 'destroy']);
             Route::post('drivers/{driver}/anonymize', [DriverController::class, 'anonymize'])->name('drivers.anonymize');

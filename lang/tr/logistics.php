@@ -4,7 +4,15 @@ declare(strict_types=1);
 
 return [
     'title' => 'Lojistik',
+    'modes' => [
+        'truck' => 'Kamyon',
+        'rail' => 'Demiryolu',
+        'barge' => 'Mavna',
+        'pipeline' => 'Boru hattı',
+        'container_haul' => 'Konteyner taşıma',
+    ],
     'tabs' => [
+        'carrier_rates' => 'Nakliyeci tarifeleri',
         'assets' => 'Araçlar',
         'drivers' => 'Sürücüler',
     ],

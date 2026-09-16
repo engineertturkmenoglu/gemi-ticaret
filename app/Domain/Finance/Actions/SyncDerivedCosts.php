@@ -1,0 +1,218 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Finance\Actions;
+
+use App\Domain\Cases\Enums\CaseStatus;
+use App\Domain\Cases\Enums\CaseType;
+use App\Domain\Cases\Enums\ClaimDirection;
+use App\Domain\Finance\Enums\CostCategory;
+use App\Domain\Finance\Enums\CostSource;
+use App\Domain\Finance\Enums\CostStatus;
+use App\Domain\Finance\Enums\RateBasis;
+use App\Domain\Finance\Services\CarrierRateResolver;
+use App\Domain\Logistics\Enums\LegStatus;
+use App\Domain\Measurement\Enums\Dimension;
+use App\Domain\Measurement\Enums\UnitOfMeasure;
+use App\Domain\Measurement\ValueObjects\Quantity;
+use App\Domain\Money\ValueObjects\Money;
+use App\Domain\Reconciliation\Enums\MeasurementPoint;
+use App\Domain\Reconciliation\Enums\ReconciliationStage;
+use App\Models\CarrierRate;
+use App\Models\CaseFile;
+use App\Models\Cost;
+use App\Models\LaytimeCalculation;
+use App\Models\Operation;
+use App\Models\TransportLeg;
+use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\ConnectionInterface;
+
+/**
+ * Rebuilds the cost lines that follow from other records, so the P&L never needs re-typing:
+ *   laytime calculation → demurrage cost or despatch credit (unless a claim already covers it)
+ *   claim              → payable claims as a cost, recovered receivables as a credit
+ *   carrier tariff     → expected inland transport per carrier from the trips actually made
+ * Manual lines are never touched; derived lines that no longer apply are removed.
+ */
+final readonly class SyncDerivedCosts
+{
+    public function __construct(
+        private ConnectionInterface $db,
+        private CarrierRateResolver $rates,
+    ) {}
+
+    /**
+     * @return array{written: int, removed: int}
+     */
+    public function __invoke(User $actor, Operation $operation): array
+    {
+        $operation->loadMissing(['commodity', 'loadPort', 'dischargePort']);
+        $lines = [
+            ...$this->fromLaytime($operation),
+            ...$this->fromCases($operation),
+            ...$this->fromCarrierRates($operation),
+        ];
+
+        return $this->db->transaction(function () use ($actor, $operation, $lines): array {
+            Operation::query()->whereKey($operation->id)->lockForUpdate()->first();
+
+            $keep = [];
+            foreach ($lines as $line) {
+                $cost = Cost::query()->where('operation_id', $operation->id)
+                    ->where('source_type', $line['source_type'])->where('source_id', $line['source_id'])->where('category', $line['category'])->first() ?? new Cost;
+                $cost->forceFill([...$line, 'operation_id' => $operation->id, 'created_by_user_id' => $actor->id])->save();
+                $keep[] = $cost->id;
+            }
+
+            $removed = Cost::query()->where('operation_id', $operation->id)
+                ->whereNot('source', CostSource::Manual)
+                ->when($keep !== [], fn ($q) => $q->whereNotIn('id', $keep))
+                ->get()->each(fn (Cost $cost) => $cost->delete())->count();
+
+            return ['written' => count($lines), 'removed' => $removed];
+        });
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function fromLaytime(Operation $operation): array
+    {
+        $claimed = CaseFile::query()->where('operation_id', $operation->id)->whereNotNull('laytime_calculation_id')->pluck('laytime_calculation_id')->all();
+        $lines = [];
+
+        foreach (['load', 'discharge'] as $side) {
+            /** @var LaytimeCalculation|null $calculation */
+            $calculation = LaytimeCalculation::query()->where('operation_id', $operation->id)->where('port_side', $side)->with('contract')->latest('id')->first();
+            if ($calculation === null || in_array($calculation->id, $claimed, true)) {
+                continue; // a claim (with its agreed figure) supersedes the raw calculation
+            }
+
+            $status = $calculation->stage === ReconciliationStage::Final ? CostStatus::Confirmed : CostStatus::Estimated;
+            foreach ([[CostCategory::Demurrage, $calculation->demurrage(), $calculation->demurrage_minutes], [CostCategory::Despatch, $calculation->despatch(), $calculation->despatch_minutes]] as [$category, $money, $minutes]) {
+                if ($money === null || $minutes <= 0) {
+                    continue;
+                }
+                $lines[] = [
+                    'category' => $category, 'status' => $status, 'source' => CostSource::Laytime,
+                    'source_type' => 'laytime_calculation', 'source_id' => $calculation->id,
+                    'counterparty_id' => $calculation->contract?->counterparty_id, 'contract_id' => $calculation->contract_id, 'document_id' => null,
+                    'description' => __('finance.derived.laytime', ['side' => __('sof.port_sides.'.$side), 'hours' => BigDecimal::of($minutes)->dividedBy(60, 1, RoundingMode::HalfUp)->toString()]),
+                    'amount' => $money->toStorage(), 'currency' => $money->currency,
+                    'dimension' => null, 'quantity_base' => null, 'unit_rate' => null, 'unit' => null,
+                    'incurred_on' => $calculation->ended_at->toDateString(),
+                ];
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function fromCases(Operation $operation): array
+    {
+        $lines = [];
+
+        foreach (CaseFile::query()->where('operation_id', $operation->id)->with('contract')->get() as $case) {
+            $payable = $case->direction === ClaimDirection::Payable;
+            $amount = $payable
+                ? ($case->agreed() ?? $case->claimed())
+                : ($case->recovered()->amount->isPositive() ? $case->recovered() : null);
+            if ($amount === null || ! $amount->amount->isPositive() || $case->status === CaseStatus::WrittenOff && $payable) {
+                continue;
+            }
+
+            $category = match (true) {
+                ! $payable => CostCategory::ClaimRecovery,
+                $case->type === CaseType::Demurrage => CostCategory::Demurrage,
+                $case->type === CaseType::Deadfreight => CostCategory::Deadfreight,
+                default => CostCategory::CargoLoss,
+            };
+
+            $lines[] = [
+                'category' => $category,
+                'status' => match (true) {
+                    $case->status === CaseStatus::Recovered => CostStatus::Settled,
+                    $case->amount_agreed !== null => CostStatus::Confirmed,
+                    default => CostStatus::Estimated,
+                },
+                'source' => CostSource::Claim, 'source_type' => 'case_file', 'source_id' => $case->id,
+                'counterparty_id' => $case->counterparty_id, 'contract_id' => $case->contract_id, 'document_id' => null,
+                'description' => __('finance.derived.claim', ['reference' => $case->reference, 'title' => $case->title]),
+                'amount' => $amount->toStorage(), 'currency' => $amount->currency,
+                'dimension' => $case->dimension, 'quantity_base' => $case->quantity_base, 'unit_rate' => null, 'unit' => null,
+                'incurred_on' => ($case->agreed_on ?? $case->submitted_at ?? $case->created_at ?? CarbonImmutable::now('UTC'))->toDateString(),
+            ];
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Expected inland transport: each trip at the carrier's tariff of its departure date, per tonne (with any minimum
+     * charge) or per trip, summed per carrier.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function fromCarrierRates(Operation $operation): array
+    {
+        $totals = [];
+
+        $operation->transportLegs()->where('status', '!=', LegStatus::Cancelled)->whereNotNull('carrier_id')
+            ->with(['carrier.typeAssignments', 'measurements' => fn ($q) => $q->whereNull('superseded_at')->where('point', MeasurementPoint::WeighbridgePort)])
+            ->chunk(300, function ($legs) use ($operation, &$totals): void {
+                /** @var TransportLeg $leg */
+                foreach ($legs as $leg) {
+                    $carrier = $leg->carrier;
+                    $port = $leg->measurements->first();
+                    if ($carrier === null || $leg->departed_at === null) {
+                        continue;
+                    }
+                    $rate = $this->rates->resolve($carrier, $leg->mode, $leg->departed_at, $operation->commodity, $operation->loadPort, $operation->dischargePort, $leg->destination);
+                    if ($rate === null) {
+                        continue;
+                    }
+
+                    $value = $rate->basis === RateBasis::PerTrip || $port === null
+                        ? $rate->money()
+                        : Money::of($rate->money()->amount->multipliedBy($port->quantity()->in(UnitOfMeasure::MetricTonne, 6, RoundingMode::HalfUp)), $rate->currency, RoundingMode::HalfUp);
+                    $minimum = $rate->minimum();
+                    if ($minimum !== null && $value->compareTo($minimum) < 0) {
+                        $value = $minimum;
+                    }
+
+                    $key = $carrier->id.'|'.$rate->currency;
+                    $totals[$key] ??= ['carrier' => $carrier->id, 'currency' => $rate->currency, 'trips' => 0, 'amount' => Money::zero($rate->currency), 'quantity' => Quantity::zero(Dimension::Mass), 'rate' => $rate];
+                    $totals[$key]['trips']++;
+                    $totals[$key]['amount'] = $totals[$key]['amount']->plus($value);
+                    if ($port !== null) {
+                        $totals[$key]['quantity'] = $totals[$key]['quantity']->plus($port->quantity());
+                    }
+                }
+            });
+
+        $lines = [];
+        foreach ($totals as $total) {
+            /** @var CarrierRate $rate */
+            $rate = $total['rate'];
+            $lines[] = [
+                'category' => CostCategory::InlandTransport, 'status' => CostStatus::Estimated, 'source' => CostSource::CarrierRate,
+                'source_type' => 'counterparty', 'source_id' => $total['carrier'],
+                'counterparty_id' => $total['carrier'], 'contract_id' => null, 'document_id' => null,
+                'description' => __('finance.derived.carrier', ['trips' => $total['trips'], 'basis' => $rate->basis->label(), 'rate' => $rate->money()->format()]),
+                'amount' => $total['amount']->toStorage(), 'currency' => $total['currency'],
+                'dimension' => Dimension::Mass->value, 'quantity_base' => $total['quantity']->toStorage(),
+                'unit_rate' => $rate->amount, 'unit' => $rate->basis === RateBasis::PerTonne ? UnitOfMeasure::MetricTonne->value : null,
+                'incurred_on' => CarbonImmutable::now('UTC')->toDateString(),
+            ];
+        }
+
+        return $lines;
+    }
+}

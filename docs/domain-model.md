@@ -208,7 +208,13 @@ or −1 missed, time bar date); `ClaimTimeBarNotification` (mail + tenant-tagged
 
 ## 7. Financial (Phase 6)
 
-⏳ `Cost`, ⏳ `CarrierRate`, ⏳ `Invoice` (provisional | final, price formula, lines, original
+✅ `Cost` (6.2: operation, `CostCategory` (credits: despatch, claim recovery), `CostStatus` estimated/confirmed/settled,
+`CostSource` manual/laytime/claim/carrier_rate/invoice with polymorphic source, counterparty, contract, document, amount in its
+own currency, optional quantity and unit rate, incurred_on; one derived line per source+category) and ✅ `CarrierRate`
+(carrier, mode, optional commodity/route/destination, per tonne or per trip, minimum charge, validity) with
+`CarrierRateResolver` (most specific valid tariff), `SyncDerivedCosts` (laytime → demurrage/despatch unless a claim covers it,
+claims → payable costs and recovered credits, tariffs → expected inland transport per carrier; stale derived lines removed) and
+`OperationCostSummary` (per category, per currency, converted with the rate of each line's day, unconverted lines listed), ⏳ `Invoice` (provisional | final, price formula, lines, original
 currency), ⏳ `InvoiceReconciliation` (expected vs billed, overbilling flag, approve/reject),
 ✅ `CurrencyRate` (6.1: stored exchange rate, `exchange_rates` table; platform rates shared with every company, company rates
 override them for the same date and source; pair, rate DECIMAL(20,10), date, source, notes, audited; re-entering a pair/date/source

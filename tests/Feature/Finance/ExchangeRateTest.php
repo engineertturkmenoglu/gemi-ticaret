@@ -8,6 +8,7 @@ use App\Domain\Identity\Enums\SystemRole;
 use App\Domain\Money\Exceptions\MissingExchangeRate;
 use App\Domain\Money\Services\ExchangeRateRepository;
 use App\Domain\Money\Services\MoneyConverter;
+use App\Domain\Money\ValueObjects\ExchangeRate;
 use App\Domain\Money\ValueObjects\Money;
 use App\Models\Company;
 use App\Models\CurrencyRate;
@@ -51,7 +52,7 @@ final class ExchangeRateTest extends TestCase
         ], $overrides));
     }
 
-    private function rate(string $base, string $quote, string $on, ?string $source = null): ?\App\Domain\Money\ValueObjects\ExchangeRate
+    private function rate(string $base, string $quote, string $on, ?string $source = null): ?ExchangeRate
     {
         return $this->tenant()->runForCompany($this->atlas, fn () => app(ExchangeRateRepository::class)->find($base, $quote, CarbonImmutable::parse($on, 'UTC'), $source));
     }

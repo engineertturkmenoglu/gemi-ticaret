@@ -4,7 +4,15 @@ declare(strict_types=1);
 
 return [
     'title' => 'Logistics',
+    'modes' => [
+        'truck' => 'Truck',
+        'rail' => 'Rail',
+        'barge' => 'Barge',
+        'pipeline' => 'Pipeline',
+        'container_haul' => 'Container haulage',
+    ],
     'tabs' => [
+        'carrier_rates' => 'Carrier rates',
         'assets' => 'Assets',
         'drivers' => 'Drivers',
     ],

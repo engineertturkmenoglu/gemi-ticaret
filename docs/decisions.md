@@ -706,3 +706,18 @@ reconciliation; a repeated import doubles quantities.
   for display). Same-currency conversions need no rate.
 - Permissions: `finance.view` to see rates, new `finance.rates_manage` (finance manager, administrator, owner) to add or
   delete company rates; platform rates cannot be deleted by a tenant. Deploys must run `cargoflow:sync-permissions`.
+
+## ADR-048 — Costs: derived lines follow their source, manual lines are free
+
+**Decision.**
+- Every cost line keeps its original currency and its own date; conversion happens only for display and totals, with the
+  stored rate of that date (lines without a rate are listed, never silently dropped).
+- Credits (despatch earned, claim recoveries) are stored positive with a credit category and subtracted in totals, so no
+  line ever carries a negative amount.
+- `SyncDerivedCosts` rebuilds derived lines idempotently (one per source record and category) and deletes derived lines
+  whose source no longer applies; manual lines are untouched and cannot be created as derived. A claim linked to a laytime
+  calculation supersedes that calculation's raw figure, so an agreed amount is never double counted.
+- Expected inland transport comes from the carrier tariff valid at each trip's departure (per tonne on the port weight, or
+  per trip, with any minimum charge), summed per carrier and currency — the basis for checking carrier invoices in 6.4.
+- Tariff selection is deterministic: destination > commodity > discharge port > load port, then the newest validity.
+- Permissions: `finance.view` to see costs and tariffs, `costs.manage` to write them.

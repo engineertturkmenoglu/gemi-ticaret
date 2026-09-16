@@ -77,6 +77,7 @@ class AppServiceProvider extends ServiceProvider
         MeasurementEvent::saved(fn (MeasurementEvent $measurement) => AnomalyDetectionTrigger::operationChanged($measurement->operation_id));
         PhotoEvidence::created(fn (PhotoEvidence $evidence) => AnomalyDetectionTrigger::operationChanged($evidence->measurement()->value('operation_id')));
         CaseFile::saved(fn (CaseFile $case) => AnomalyDetectionTrigger::operationChanged($case->operation_id));
+        Invoice::saved(fn (Invoice $invoice) => AnomalyDetectionTrigger::operationChanged($invoice->operation_id));
         Operation::updated(fn (Operation $operation) => $operation->wasChanged('status') ? AnomalyDetectionTrigger::operationChanged($operation->id) : null);
 
         // Stable polymorphic names: audit rows (hashed) and role assignments must survive class renames.

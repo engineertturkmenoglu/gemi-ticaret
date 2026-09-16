@@ -68,7 +68,7 @@ enum SystemRole: string
             self::FieldOperator => [P::OperationsView, P::TripsView, P::TripsCapture, P::DocumentsUpload],
             self::FinanceManager => [
                 P::CounterpartiesView, P::OperationsView, P::ContractsView, P::DocumentsView, P::DocumentsUpload,
-                P::ReconciliationView, P::CasesView, P::LaytimeView, P::ClaimsView, P::ClaimsManage, P::ClaimsSettle,
+                P::ReconciliationView, P::CasesView, P::CasesManage, P::LaytimeView, P::ClaimsView, P::ClaimsManage, P::ClaimsSettle,
                 P::FinanceView, P::FinanceRatesManage, P::CostsManage, P::InvoicesManage, P::InvoicesApprove, P::ReportsView, P::ReportsExport, P::AiUse,
             ],
             self::Executive => [

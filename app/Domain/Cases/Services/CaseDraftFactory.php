@@ -12,12 +12,14 @@ use App\Domain\Cases\Enums\ClaimDirection;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Contract\Enums\PriceBasis;
 use App\Domain\Document\Enums\DocumentType;
+use App\Domain\Invoicing\Services\InvoiceReconciliation;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Money\ValueObjects\Money;
 use App\Domain\Reconciliation\Services\ContractPriceResolver;
 use App\Models\Anomaly;
 use App\Models\Contract;
+use App\Models\Invoice;
 use App\Models\LaytimeCalculation;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
@@ -178,6 +180,38 @@ final readonly class CaseDraftFactory
             timeBarOn: $timeBar,
             direction: $direction,
         ), $this->unique($evidence), 'laytime_calculation', $calculation, $contract);
+    }
+
+    /**
+     * An overbilled received invoice: we claim the difference back from the counterparty.
+     */
+    public function fromInvoice(Invoice $invoice, InvoiceReconciliation $check): CaseDraft
+    {
+        $operation = $invoice->loadMissing(['operation', 'counterparty'])->operation;
+        $overbilled = array_values(array_filter($check->for($invoice)['comparisons'], fn ($comparison) => $comparison->isOverbilled()));
+        $amount = null;
+        foreach ($overbilled as $comparison) {
+            $variance = $comparison->variance;
+            if ($variance === null) {
+                continue;
+            }
+            $amount = $amount === null ? $variance : $amount->plus($variance);
+        }
+
+        return new CaseDraft($operation, new CaseData(
+            type: CaseType::InvoiceOverbilling,
+            title: mb_substr(__('cases.draft.invoice_title', ['number' => $invoice->number, 'counterparty' => $invoice->counterparty->name]), 0, 200),
+            currency: $invoice->currency,
+            description: __('cases.draft.invoice_description', [
+                'number' => $invoice->number,
+                'billed' => $invoice->money()->format(),
+                'categories' => implode(', ', array_map(fn ($c) => $c->category->label(), $overbilled)) ?: '—',
+            ]),
+            counterparty: $invoice->counterparty,
+            amountDetected: $amount?->toStorage(),
+            amountClaimed: $amount?->toStorage(),
+            direction: ClaimDirection::Receivable,
+        ), [$invoice], 'invoice');
     }
 
     /**

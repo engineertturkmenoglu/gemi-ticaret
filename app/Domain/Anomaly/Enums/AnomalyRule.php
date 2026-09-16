@@ -19,6 +19,7 @@ enum AnomalyRule: string
     case ClaimTimeBarMissed = 'claim_time_bar_missed';
     case ClaimTimeBarUnknown = 'claim_time_bar_unknown';
     case ClaimAfterTimeBar = 'claim_after_time_bar';
+    case InvoiceOverbilling = 'invoice_overbilling';
 
     public function label(): string
     {

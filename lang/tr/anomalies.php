@@ -49,6 +49,10 @@ return [
             'title' => 'Zaman aşımı tarihi olmayan demuraj talebi',
             'detail' => ':reference (:title) talebinin zaman aşımı tarihi yok: sözleşmeden belirleyin.',
         ],
+        'invoice_overbilling' => [
+            'title' => 'Kayıtların desteklediğinden fazla fatura',
+            'detail' => ':counterparty firmasının :invoice faturası :category için :billed istiyor; beklenen :expected (%:variance_pct).',
+        ],
         'claim_after_time_bar' => [
             'title' => 'Zaman aşımından sonra gelen talep',
             'detail' => ':reference (:title) talebi :time_bar zaman aşımından sonra alındı ve reddedilebilir.',

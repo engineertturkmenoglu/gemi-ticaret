@@ -8,6 +8,7 @@ use App\Domain\Audit\Enums\AuditEvent;
 use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Invoicing\Enums\InvoiceStatus;
 use App\Domain\Invoicing\Exceptions\InvalidInvoice;
+use App\Domain\Invoicing\Services\InvoiceReconciliation;
 use App\Models\Invoice;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -22,6 +23,7 @@ final readonly class TransitionInvoice
     public function __construct(
         private ConnectionInterface $db,
         private AuditLogger $audit,
+        private InvoiceReconciliation $reconciliation,
     ) {}
 
     public function __invoke(User $actor, Invoice $invoice, InvoiceStatus $target, ?string $reason = null): Invoice
@@ -37,6 +39,10 @@ final readonly class TransitionInvoice
             }
             if ($target->requiresReason() && mb_strlen((string) $reason) < 5) {
                 throw new InvalidInvoice('reason', 'invoices.errors.reason_required');
+            }
+            // Approving an invoice that bills more than the records support must be a conscious, recorded decision.
+            if ($target === InvoiceStatus::Approved && $this->reconciliation->for($locked)['overbilled'] && mb_strlen((string) $reason) < 5) {
+                throw new InvalidInvoice('reason', 'invoices.errors.overbilled_reason');
             }
             if (in_array($target, [InvoiceStatus::Issued, InvoiceStatus::Received], true)
                 && (! BigDecimal::of($locked->total)->isPositive() || $locked->lines()->count() === 0)) {

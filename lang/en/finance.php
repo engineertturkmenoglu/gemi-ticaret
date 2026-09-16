@@ -66,6 +66,7 @@ return [
         'laytime' => 'Laytime :side (:hours h)',
         'claim' => 'Claim :reference — :title',
         'carrier' => ':trips trips at :rate (:basis)',
+        'invoice' => 'Invoice :number — :description',
     ],
     'flash' => [
         'cost_saved' => 'Cost saved.',

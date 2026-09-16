@@ -79,6 +79,55 @@
         @endif
     </x-card>
 
+    @if ($check['comparisons'] !== [])
+        <x-card :title="__('invoices.check.title')" :description="__('invoices.check.help', ['pct' => $check['tolerance_pct']])">
+            @if ($check['overbilled'])
+                <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900" data-overbilled>
+                    {{ __('invoices.check.overbilled') }}
+                    @can('create', [App\Models\CaseFile::class, $invoice->operation])
+                        <a href="{{ route('cases.create', ['invoice' => $invoice->ulid]) }}" class="font-semibold underline" data-open-case>{{ __('invoices.check.open_case') }}</a>
+                    @endcan
+                </p>
+            @endif
+            <div class="overflow-x-auto">
+                <table class="mt-3 w-full min-w-[34rem] text-sm">
+                    <thead class="text-left text-xs uppercase tracking-wide text-slate-500">
+                        <tr>
+                            <th class="py-2 pr-3">{{ __('invoices.fields.category') }}</th>
+                            <th class="py-2 pr-3 text-right">{{ __('invoices.check.billed') }}</th>
+                            <th class="py-2 pr-3 text-right">{{ __('invoices.check.expected') }}</th>
+                            <th class="py-2 pr-3 text-right">{{ __('invoices.check.variance') }}</th>
+                            <th class="py-2">{{ __('invoices.check.basis') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($check['comparisons'] as $comparison)
+                            <tr data-comparison="{{ $comparison->category->value }}">
+                                <td class="py-2 pr-3 font-medium text-slate-800">{{ $comparison->category->label() }}</td>
+                                <td class="py-2 pr-3 text-right tabular-nums">{{ $comparison->billed->format() }}</td>
+                                <td class="py-2 pr-3 text-right tabular-nums text-slate-600">{{ $comparison->expected?->format() ?? '—' }}</td>
+                                <td @class(['py-2 pr-3 text-right tabular-nums', 'font-semibold text-red-700' => $comparison->isOverbilled(), 'text-slate-500' => ! $comparison->isOverbilled()])>
+                                    @if ($comparison->variance === null)
+                                        —
+                                    @else
+                                        {{ $comparison->variance->format() }}
+                                        @if ($comparison->variancePct !== null)<span class="block text-xs font-normal">{{ __('invoices.check.pct', ['pct' => $comparison->variancePct->toString()]) }}</span>@endif
+                                    @endif
+                                </td>
+                                <td class="py-2 text-xs text-slate-500">
+                                    {{ __('invoices.check.bases.'.$comparison->basis) }}
+                                    @if ($comparison->withinTolerance !== null)
+                                        <span @class(['block font-medium', 'text-red-700' => $comparison->isOverbilled(), 'text-emerald-700' => $comparison->withinTolerance])>{{ $comparison->isOverbilled() ? __('invoices.check.over') : ($comparison->withinTolerance ? __('invoices.check.within') : __('invoices.check.under')) }}</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </x-card>
+    @endif
+
     @if (($canManage || $canApprove) && $invoice->status->targetsFor($invoice->direction) !== [])
         <x-card :title="__('invoices.workflow_title')">
             <div class="flex flex-wrap gap-2" x-data="{ target: null }">

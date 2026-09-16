@@ -16,6 +16,7 @@ use App\Domain\Invoicing\Enums\InvoiceDirection;
 use App\Domain\Invoicing\Enums\InvoiceStage;
 use App\Domain\Invoicing\Enums\InvoiceStatus;
 use App\Domain\Invoicing\Exceptions\InvalidInvoice;
+use App\Domain\Invoicing\Services\InvoiceReconciliation;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Http\Controllers\Controller;
@@ -64,7 +65,7 @@ final class InvoiceController extends Controller
         ]);
     }
 
-    public function show(Invoice $invoice, TenantContext $tenant): View
+    public function show(Invoice $invoice, TenantContext $tenant, InvoiceReconciliation $reconciliation): View
     {
         Gate::authorize('view', $invoice);
 
@@ -74,6 +75,7 @@ final class InvoiceController extends Controller
             'units' => UnitOfMeasure::options($invoice->operation->commodity->primary_measure->dimension()),
             'documents' => $invoice->operation->documents()->latest('id')->limit(100)->pluck('title', 'ulid')->all(),
             'currency' => $tenant->requireCompany()->reporting_currency,
+            'check' => $reconciliation->for($invoice),
         ]);
     }
 

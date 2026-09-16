@@ -19,6 +19,7 @@ use App\Domain\Cases\Services\CaseCalendar;
 use App\Domain\Cases\Services\CaseDraftFactory;
 use App\Domain\Cases\Services\CaseRecoveryKpis;
 use App\Domain\Cases\Services\ClaimDocumentChecklist;
+use App\Domain\Invoicing\Services\InvoiceReconciliation;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cases\CaseRequest;
@@ -26,6 +27,7 @@ use App\Models\Anomaly;
 use App\Models\CaseFile;
 use App\Models\CompanyMembership;
 use App\Models\Counterparty;
+use App\Models\Invoice;
 use App\Models\LaytimeCalculation;
 use App\Models\Operation;
 use App\Models\ReconciliationRun;
@@ -67,11 +69,12 @@ final class CaseController extends Controller
         return view('cases.index', ['cases' => $cases, 'filters' => $filters, 'kpis' => $kpis->summary(), 'timeBars' => $timeBars, 'today' => $calendar->today()]);
     }
 
-    public function create(Request $request, CaseDraftFactory $drafts): View
+    public function create(Request $request, CaseDraftFactory $drafts, InvoiceReconciliation $reconciliation): View
     {
         $draft = match (true) {
             $request->filled('anomaly') => $drafts->fromAnomaly(Anomaly::query()->where('ulid', $request->string('anomaly')->toString())->with(['operation', 'subject'])->firstOrFail()),
             $request->filled('laytime') => $drafts->fromLaytime(LaytimeCalculation::query()->where('ulid', $request->string('laytime')->toString())->with(['operation', 'contract.counterparty'])->firstOrFail()),
+            $request->filled('invoice') => $drafts->fromInvoice(Invoice::query()->where('ulid', $request->string('invoice')->toString())->with(['operation', 'counterparty', 'lines'])->firstOrFail(), $reconciliation),
             $request->filled('run') => $drafts->fromRun(ReconciliationRun::query()->where('ulid', $request->string('run')->toString())->with('operation')->firstOrFail()),
             default => $drafts->blank(Operation::query()->where('ulid', $request->string('operation')->toString())->firstOrFail()),
         };

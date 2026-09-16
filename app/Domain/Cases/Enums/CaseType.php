@@ -29,6 +29,7 @@ enum CaseType: string
     {
         return match ($rule) {
             AnomalyRule::LegShortage, AnomalyRule::OverdueInTransit, AnomalyRule::PhotoEvidenceReview, AnomalyRule::DuplicateTicket => self::CarrierLoss,
+            AnomalyRule::InvoiceOverbilling => self::InvoiceOverbilling,
             AnomalyRule::Deadfreight, AnomalyRule::ReconciliationOutsideTolerance => self::SupplierShortLoad,
             default => self::Other,
         };

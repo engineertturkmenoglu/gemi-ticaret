@@ -12,6 +12,8 @@ use App\Domain\Finance\Enums\CostSource;
 use App\Domain\Finance\Enums\CostStatus;
 use App\Domain\Finance\Enums\RateBasis;
 use App\Domain\Finance\Services\CarrierRateResolver;
+use App\Domain\Invoicing\Enums\InvoiceDirection;
+use App\Domain\Invoicing\Enums\InvoiceStatus;
 use App\Domain\Logistics\Enums\LegStatus;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
@@ -22,6 +24,7 @@ use App\Domain\Reconciliation\Enums\ReconciliationStage;
 use App\Models\CarrierRate;
 use App\Models\CaseFile;
 use App\Models\Cost;
+use App\Models\Invoice;
 use App\Models\LaytimeCalculation;
 use App\Models\Operation;
 use App\Models\TransportLeg;
@@ -55,6 +58,7 @@ final readonly class SyncDerivedCosts
             ...$this->fromLaytime($operation),
             ...$this->fromCases($operation),
             ...$this->fromCarrierRates($operation),
+            ...$this->fromInvoices($operation),
         ];
 
         return $this->db->transaction(function () use ($actor, $operation, $lines): array {
@@ -162,16 +166,19 @@ final readonly class SyncDerivedCosts
      */
     private function fromCarrierRates(Operation $operation): array
     {
+        // An approved invoice from a carrier is the real figure; drop the tariff expectation for that carrier.
+        $invoiced = Invoice::query()->where('operation_id', $operation->id)->where('direction', InvoiceDirection::Payable)
+            ->whereIn('status', [InvoiceStatus::Approved, InvoiceStatus::Paid])->pluck('counterparty_id')->all();
         $totals = [];
 
         $operation->transportLegs()->where('status', '!=', LegStatus::Cancelled)->whereNotNull('carrier_id')
             ->with(['carrier.typeAssignments', 'measurements' => fn ($q) => $q->whereNull('superseded_at')->where('point', MeasurementPoint::WeighbridgePort)])
-            ->chunk(300, function ($legs) use ($operation, &$totals): void {
+            ->chunk(300, function ($legs) use ($operation, $invoiced, &$totals): void {
                 /** @var TransportLeg $leg */
                 foreach ($legs as $leg) {
                     $carrier = $leg->carrier;
                     $port = $leg->measurements->first();
-                    if ($carrier === null || $leg->departed_at === null) {
+                    if ($carrier === null || $leg->departed_at === null || in_array($carrier->id, $invoiced, true)) {
                         continue;
                     }
                     $rate = $this->rates->resolve($carrier, $leg->mode, $leg->departed_at, $operation->commodity, $operation->loadPort, $operation->dischargePort, $leg->destination);
@@ -211,6 +218,35 @@ final readonly class SyncDerivedCosts
                 'unit_rate' => $rate->amount, 'unit' => $rate->basis === RateBasis::PerTonne ? UnitOfMeasure::MetricTonne->value : null,
                 'incurred_on' => CarbonImmutable::now('UTC')->toDateString(),
             ];
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Approved (or paid) payable invoices are actual costs, one line per invoice line.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function fromInvoices(Operation $operation): array
+    {
+        $lines = [];
+
+        foreach (Invoice::query()->where('operation_id', $operation->id)->where('direction', InvoiceDirection::Payable)
+            ->whereIn('status', [InvoiceStatus::Approved, InvoiceStatus::Paid])->with('lines')->get() as $invoice) {
+            foreach ($invoice->lines as $line) {
+                $lines[] = [
+                    'category' => $line->category,
+                    'status' => $invoice->status === InvoiceStatus::Paid ? CostStatus::Settled : CostStatus::Confirmed,
+                    'source' => CostSource::Invoice, 'source_type' => 'invoice_line', 'source_id' => $line->id,
+                    'counterparty_id' => $invoice->counterparty_id, 'contract_id' => $invoice->contract_id, 'document_id' => $invoice->document_id,
+                    'description' => __('finance.derived.invoice', ['number' => $invoice->number, 'description' => $line->description]),
+                    'amount' => $line->amount, 'currency' => $invoice->currency,
+                    'dimension' => $line->dimension?->value, 'quantity_base' => $line->quantity_base,
+                    'unit_rate' => $line->unit_price, 'unit' => $line->unit,
+                    'incurred_on' => $invoice->issue_date->toDateString(),
+                ];
+            }
         }
 
         return $lines;

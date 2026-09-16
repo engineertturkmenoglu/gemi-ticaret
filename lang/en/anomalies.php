@@ -49,6 +49,10 @@ return [
             'title' => 'Demurrage claim without time bar',
             'detail' => 'Claim :reference (:title) has no time bar date: set it from the contract.',
         ],
+        'invoice_overbilling' => [
+            'title' => 'Invoice above what the records support',
+            'detail' => 'Invoice :invoice from :counterparty bills :billed for :category against an expected :expected (:variance_pct %).',
+        ],
         'claim_after_time_bar' => [
             'title' => 'Claim received after its time bar',
             'detail' => 'Claim :reference (:title) was received after the time bar of :time_bar and can be rejected.',

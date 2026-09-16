@@ -116,6 +116,6 @@ class Invoice extends Model
      */
     public function lines(): HasMany
     {
-        return $this->hasMany(InvoiceLine::class)->orderBy('sort_order')->orderBy('id');
+        return $this->hasMany(InvoiceLine::class)->orderBy('sort_order')->orderBy('id')->chaperone();
     }
 }

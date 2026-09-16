@@ -18,6 +18,9 @@ use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Evidence\Enums\PhotoFlag;
 use App\Domain\Evidence\Enums\PhotoVerificationStatus;
+use App\Domain\Invoicing\Enums\InvoiceDirection;
+use App\Domain\Invoicing\Enums\InvoiceStatus;
+use App\Domain\Invoicing\Services\InvoiceReconciliation;
 use App\Domain\Logistics\Enums\LegStatus;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\ValueObjects\Quantity;
@@ -30,6 +33,7 @@ use App\Domain\Reconciliation\Services\ReconciliationEngine;
 use App\Domain\Reconciliation\Services\VesselFigureSelector;
 use App\Models\CaseFile;
 use App\Models\Contract;
+use App\Models\Invoice;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
 use App\Models\PhotoEvidence;
@@ -55,6 +59,7 @@ final readonly class AnomalyDetector
         private ReconciliationEngine $engine,
         private VesselFigureSelector $figures,
         private CaseCalendar $calendar,
+        private InvoiceReconciliation $invoiceCheck,
     ) {}
 
     /**
@@ -80,6 +85,7 @@ final readonly class AnomalyDetector
             ...$this->deadfreight($operation),
             ...$this->reconciliation($operation),
             ...$this->timeBars($operation),
+            ...$this->invoices($operation),
         ];
     }
 
@@ -375,6 +381,42 @@ final readonly class AnomalyDetector
             if ($case->direction === ClaimDirection::Payable && $case->time_bar_on !== null && $case->submitted_at !== null
                 && $case->submitted_at->setTimezone($operation->dischargePort->zone())->toDateString() > $case->time_bar_on->toDateString()) {
                 $found[] = new DetectedAnomaly(Rule::ClaimAfterTimeBar, 'case_file', $case->id, Severity::High, $context + ['time_bar' => $case->time_bar_on->format('Y-m-d')]);
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * Received or approved payable invoices that bill more than the tariffs, laytime or charter terms support.
+     *
+     * @return list<DetectedAnomaly>
+     */
+    private function invoices(Operation $operation): array
+    {
+        $found = [];
+
+        foreach (Invoice::query()->where('operation_id', $operation->id)->where('direction', InvoiceDirection::Payable)
+            ->whereIn('status', [InvoiceStatus::Received, InvoiceStatus::Approved])->with(['lines', 'counterparty'])->get() as $invoice) {
+            $check = $this->invoiceCheck->for($invoice);
+            foreach ($check['comparisons'] as $comparison) {
+                if (! $comparison->isOverbilled()) {
+                    continue;
+                }
+                $pct = $comparison->variancePct?->abs();
+                $found[] = new DetectedAnomaly(Rule::InvoiceOverbilling, 'invoice', $invoice->id, match (true) {
+                    $pct === null => Severity::Medium,
+                    $pct->isGreaterThanOrEqualTo(10) => Severity::Critical,
+                    $pct->isGreaterThanOrEqualTo(3) => Severity::High,
+                    default => Severity::Medium,
+                }, [
+                    'invoice' => $invoice->number,
+                    'counterparty' => $invoice->counterparty->name,
+                    'category' => $comparison->category->label(),
+                    'billed' => $comparison->billed->format(),
+                    'expected' => $comparison->expected?->format() ?? '—',
+                    'variance_pct' => $pct?->toString() ?? '0',
+                ]);
             }
         }
 

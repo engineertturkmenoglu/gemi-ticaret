@@ -52,6 +52,8 @@ return [
      */
     'finance' => [
         'rate_fallback_days' => (int) env('FX_RATE_FALLBACK_DAYS', 7),
+        // A received invoice may differ from the expected figure by this much before it counts as overbilling.
+        'invoice_tolerance_pct' => env('INVOICE_TOLERANCE_PCT', '1'),
     ],
 
     'company_defaults' => [

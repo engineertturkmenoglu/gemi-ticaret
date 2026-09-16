@@ -220,7 +220,12 @@ provisional/final, `InvoiceStatus` draft → issued → paid (receivable) / draf
 its lines, document, status reason) and `InvoiceLine` (cost category, description, quantity, unit, unit price, amount, `basis`
 of a generated figure); `InvoiceQuantityResolver` (provisional = BL, final = discharge draft survey → tally → weighbridge
 total), `GenerateSalesInvoice` (fixed price only; formula contracts get no cargo line and the settlement is added as a
-priced line), `InvoiceTotals`, ⏳ `InvoiceReconciliation` (expected vs billed, overbilling flag, approve/reject),
+priced line), `InvoiceTotals`, ✅ `InvoiceReconciliation` (6.4: per cost category, expected from the carrier tariff / agreed claim or
+laytime calculation / fixed contract freight, tolerance band `finance.invoice_tolerance_pct`, a foreign-currency expectation
+dropped rather than converted; `InvoiceComparison` VO carries billed, expected, variance, variance % and basis) feeding the
+`invoice_overbilling` anomaly rule (severity by variance), the approval guard in `TransitionInvoice` (a reason is required to
+approve an overbilled invoice), `SyncDerivedCosts` (approved/paid payable invoice lines become costs and suppress that
+carrier's tariff expectation) and `CaseDraftFactory::fromInvoice` (receivable `invoice_overbilling` case claiming the variance),
 ✅ `CurrencyRate` (6.1: stored exchange rate, `exchange_rates` table; platform rates shared with every company, company rates
 override them for the same date and source; pair, rate DECIMAL(20,10), date, source, notes, audited; re-entering a pair/date/source
 replaces it). `ExchangeRateRepository` (exact date → newest within `finance.rate_fallback_days`, inverse derived, company before

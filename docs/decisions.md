@@ -737,3 +737,24 @@ reconciliation; a repeated import doubles quantities.
   cancelling needs a reason; closed invoices are read-only. Every status change is audited.
 - Preparing invoices needs `invoices.manage`; approving or rejecting a received invoice needs `invoices.approve` — a
   different authority from entering it.
+
+## ADR-050 — Invoice reconciliation: the records decide what an invoice should say
+
+**Decision.**
+- Only payable invoices are checked, per cost category, against what our own records imply: inland transport from the
+  carrier's tariff for the trips it actually carried, demurrage from the agreed claim (else the saved laytime
+  calculation), freight from a fixed contract price on the bill of lading quantity. Anything else is shown with no
+  expectation rather than an invented one — a missing figure is never treated as agreement.
+- An expectation in another currency is dropped instead of converted: an FX rate would decide whether an invoice is
+  overbilled, and that is not a decision a display rate should make.
+- The tolerance band is `|expected| × cargoflow.finance.invoice_tolerance_pct` (1 % by default). Above it and billed
+  higher, the invoice is overbilled; above it and billed lower is shown as such but raises nothing.
+- Consequences of being overbilled: an `invoice_overbilling` exception per category (severity by variance — 3 % high,
+  10 % critical), and approval that fails unless a reason of at least five characters is recorded with the status change.
+  Rejecting still needs a reason, as before; approving one now needs one too.
+- Once a payable invoice is approved or paid, its lines are the cost we carry (`CostSource::Invoice`, settled when paid),
+  and the tariff-derived expectation for that carrier disappears — actuals replace estimates rather than adding to them.
+- A case can be opened straight from the invoice: type `invoice_overbilling`, receivable, claimed amount = the summed
+  variance above expectation, with the invoice attached as evidence. `finance_manager` therefore gains `cases.manage`:
+  the person who finds the overbilling is the person who claims it back.
+

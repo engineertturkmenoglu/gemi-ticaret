@@ -66,6 +66,7 @@ return [
         'laytime' => 'Laytime :side (:hours sa)',
         'claim' => 'Talep :reference — :title',
         'carrier' => ':trips sefer, :rate (:basis)',
+        'invoice' => ':number faturası — :description',
     ],
     'flash' => [
         'cost_saved' => 'Maliyet kaydedildi.',

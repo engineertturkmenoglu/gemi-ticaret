@@ -67,6 +67,7 @@ enum Permission: string
 
     // Finance
     case FinanceView = 'finance.view';
+    case FinanceRatesManage = 'finance.rates_manage';
     case CostsManage = 'costs.manage';
     case InvoicesManage = 'invoices.manage';
     case InvoicesApprove = 'invoices.approve';

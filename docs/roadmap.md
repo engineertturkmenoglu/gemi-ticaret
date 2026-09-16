@@ -101,6 +101,14 @@ Costs · carrier rates · invoices + logistics invoice reconciliation (overbilli
 · **provisional vs final invoicing** · **price formula / index-linked price + manual final
 adjustment** · FX rates (explicit source/date) · **FX gain/loss line** · operation P&L.
 
+| # | Slice | Status |
+|---|---|---|
+| 6.1 | FX rates: stored rates with source and date (platform + company), lookup with exact date / inverse / fallback window, `MoneyConverter` that refuses to convert without a rate, settings screen | ✅ |
+| 6.2 | Costs and carrier rates: cost categories and entries (manual and derived from laytime, claims, trips), carrier tariffs per carrier/route/mode, expected inland cost per trip | ⏳ |
+| 6.3 | Invoices: payable and receivable, provisional vs final, lines, generated from contract price and reconciled quantities, price-formula manual adjustment | ⏳ |
+| 6.4 | Logistics invoice reconciliation: expected vs billed per line, overbilling exception, approve/reject with reason, approved invoices become costs | ⏳ |
+| 6.5 | Operation P&L: revenue, costs, demurrage/despatch, claims and variances in original currency and converted with explicit rates, FX gain/loss line, demo data | ⏳ |
+
 ## Phase 7 — AI
 Provider abstraction · contract & SOF extraction (propose/confirm) · "Explain this operation" over
 deterministic facts · executive interpretation · AI-drafted claim letters (human-confirmed) ·

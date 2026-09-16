@@ -69,7 +69,7 @@ enum SystemRole: string
             self::FinanceManager => [
                 P::CounterpartiesView, P::OperationsView, P::ContractsView, P::DocumentsView, P::DocumentsUpload,
                 P::ReconciliationView, P::CasesView, P::LaytimeView, P::ClaimsView, P::ClaimsManage, P::ClaimsSettle,
-                P::FinanceView, P::CostsManage, P::InvoicesManage, P::InvoicesApprove, P::ReportsView, P::ReportsExport, P::AiUse,
+                P::FinanceView, P::FinanceRatesManage, P::CostsManage, P::InvoicesManage, P::InvoicesApprove, P::ReportsView, P::ReportsExport, P::AiUse,
             ],
             self::Executive => [
                 P::OperationsView, P::ReconciliationView, P::CasesView, P::LaytimeView, P::ClaimsView, P::FinanceView,

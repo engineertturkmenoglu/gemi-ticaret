@@ -47,6 +47,13 @@ return [
         'default_transit_hours' => (int) env('ANOMALY_DEFAULT_TRANSIT_HOURS', 24),
     ],
 
+    /*
+     * Finance (Phase 6). A conversion may use a stored rate up to this many days older than the value date.
+     */
+    'finance' => [
+        'rate_fallback_days' => (int) env('FX_RATE_FALLBACK_DAYS', 7),
+    ],
+
     'company_defaults' => [
         'timezone' => 'UTC',
         'reporting_currency' => 'USD',

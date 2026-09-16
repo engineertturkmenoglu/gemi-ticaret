@@ -76,6 +76,7 @@ return [
         'claims_manage' => 'Prepare and submit claims',
         'claims_settle' => 'Record agreed and settled amounts',
         'finance_view' => 'View financial figures',
+        'finance_rates_manage' => 'Manage exchange rates',
         'costs_manage' => 'Manage costs and carrier rates',
         'invoices_manage' => 'Manage invoices',
         'invoices_approve' => 'Approve or reject invoices',

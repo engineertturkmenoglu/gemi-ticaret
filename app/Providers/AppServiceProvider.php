@@ -22,6 +22,7 @@ use App\Models\CompanyMembership;
 use App\Models\Contract;
 use App\Models\Counterparty;
 use App\Models\CounterpartyContact;
+use App\Models\CurrencyRate;
 use App\Models\Document;
 use App\Models\Driver;
 use App\Models\ImportBatch;
@@ -100,6 +101,7 @@ class AppServiceProvider extends ServiceProvider
             'import_batch' => ImportBatch::class,
             'reconciliation_run' => ReconciliationRun::class,
             'anomaly' => Anomaly::class,
+            'exchange_rate' => CurrencyRate::class,
             'case_file' => CaseFile::class,
             'case_note' => CaseNote::class,
             'laytime_calculation' => LaytimeCalculation::class,

@@ -692,3 +692,17 @@ reconciliation; a repeated import doubles quantities.
 - Demo data completes the laytime story: MV Aurora's provisional charter laytime (on demurrage), and MV Ege Trader —
   completed 80 local days before seeding under a sales contract with laytime terms, a saved final calculation and a
   demurrage receivable in evidence gathering with SOF/NOR/invoice missing and its time bar ten days away.
+
+## ADR-047 — Stored FX rates: explicit, dated, sourced, and never guessed
+
+**Decision.**
+- Rates live in `exchange_rates` with pair, value (10 decimals), date, source and optional note. Platform rows
+  (`company_id` NULL) are shared; a company's own row for the same pair, date and source takes precedence, and saving the
+  same pair/date/source again replaces that rate (audited) instead of creating a second truth.
+- Lookup: the pair on the value date, else the newest rate within `cargoflow.finance.rate_fallback_days` (default 7); the
+  inverse pair is derived when only one direction is stored; the result always carries the date and source actually used,
+  which is shown next to converted figures. A source can be pinned per conversion.
+- `MoneyConverter` converts only with a stored rate and throws `MissingExchangeRate` otherwise (`tryConvert` returns null
+  for display). Same-currency conversions need no rate.
+- Permissions: `finance.view` to see rates, new `finance.rates_manage` (finance manager, administrator, owner) to add or
+  delete company rates; platform rates cannot be deleted by a tenant. Deploys must run `cargoflow:sync-permissions`.

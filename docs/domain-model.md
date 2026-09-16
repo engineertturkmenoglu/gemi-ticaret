@@ -210,7 +210,10 @@ or −1 missed, time bar date); `ClaimTimeBarNotification` (mail + tenant-tagged
 
 ⏳ `Cost`, ⏳ `CarrierRate`, ⏳ `Invoice` (provisional | final, price formula, lines, original
 currency), ⏳ `InvoiceReconciliation` (expected vs billed, overbilling flag, approve/reject),
-⏳ `ExchangeRate` (persisted; source, date), ⏳ `OperationPnL` (lines in original currency +
+✅ `CurrencyRate` (6.1: stored exchange rate, `exchange_rates` table; platform rates shared with every company, company rates
+override them for the same date and source; pair, rate DECIMAL(20,10), date, source, notes, audited; re-entering a pair/date/source
+replaces it). `ExchangeRateRepository` (exact date → newest within `finance.rate_fallback_days`, inverse derived, company before
+platform, optional source filter) and `MoneyConverter` (throws `MissingExchangeRate` rather than guessing), ⏳ `OperationPnL` (lines in original currency +
 converted with explicit rates, FX gain/loss line).
 
 ## 8. Intelligence (Phase 7)

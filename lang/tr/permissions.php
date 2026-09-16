@@ -76,6 +76,7 @@ return [
         'claims_manage' => 'Talep hazırla ve gönder',
         'claims_settle' => 'Uzlaşılan ve ödenen tutarları kaydet',
         'finance_view' => 'Finansal verileri görüntüle',
+        'finance_rates_manage' => 'Kurları yönet',
         'costs_manage' => 'Maliyetleri ve taşıyıcı ücretlerini yönet',
         'invoices_manage' => 'Faturaları yönet',
         'invoices_approve' => 'Faturaları onayla veya reddet',

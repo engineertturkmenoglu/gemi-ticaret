@@ -8,6 +8,7 @@ use App\Http\Controllers\Cases\CaseController;
 use App\Http\Controllers\Contracts\ContractController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documents\DocumentController;
+use App\Http\Controllers\Finance\ExchangeRateController;
 use App\Http\Controllers\Imports\TripImportController;
 use App\Http\Controllers\Invitations\InvitationAcceptanceController;
 use App\Http\Controllers\Laytime\LaytimeController;
@@ -140,6 +141,9 @@ Route::middleware(['auth'])->group(function (): void {
             Route::get('company', [CompanySettingsController::class, 'edit'])->name('company.edit');
             Route::put('company', [CompanySettingsController::class, 'update'])->name('company.update');
             Route::resource('roles', RoleController::class);
+            Route::get('exchange-rates', [ExchangeRateController::class, 'index'])->name('exchange-rates.index');
+            Route::post('exchange-rates', [ExchangeRateController::class, 'store'])->name('exchange-rates.store');
+            Route::delete('exchange-rates/{rate}', [ExchangeRateController::class, 'destroy'])->name('exchange-rates.destroy');
             Route::get('sof-event-types', [SofEventTypeController::class, 'index'])->name('sof-event-types.index');
             Route::post('sof-event-types', [SofEventTypeController::class, 'store'])->name('sof-event-types.store');
             Route::put('sof-event-types/{type}', [SofEventTypeController::class, 'update'])->name('sof-event-types.update');

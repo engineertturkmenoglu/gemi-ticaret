@@ -721,3 +721,19 @@ reconciliation; a repeated import doubles quantities.
   per trip, with any minimum charge), summed per carrier and currency — the basis for checking carrier invoices in 6.4.
 - Tariff selection is deterministic: destination > commodity > discharge port > load port, then the newest validity.
 - Permissions: `finance.view` to see costs and tariffs, `costs.manage` to write them.
+
+## ADR-049 — Invoices: generated from evidence, never from a guessed price
+
+**Decision.**
+- One model for both directions: receivable invoices we issue (numbered `INV-YYYY-NNNN` from a gapless per-company
+  sequence) and payable invoices we receive (the counterparty's number, unique per counterparty).
+- A generated sales invoice takes its quantity from the stage — provisional from the bill of lading figure, final from the
+  outturn (discharge draft survey, else discharge tally, else port weighbridge total) — and records that basis on the line,
+  so the invoice says what it was billed on. Value comes only from a fixed contract price in the quantity's dimension;
+  formula-priced contracts produce an invoice without a cargo line and the settled amount is added as a priced line with
+  its own description (index, period, adjustment). Regenerating the same stage returns the existing draft.
+- Totals are always the sum of the lines plus tax; a line may be negative (penalty, credit) but never zero.
+- Status flow is direction-specific and guarded: issuing or receiving needs lines with a positive total; rejecting or
+  cancelling needs a reason; closed invoices are read-only. Every status change is audited.
+- Preparing invoices needs `invoices.manage`; approving or rejecting a received invoice needs `invoices.approve` — a
+  different authority from entering it.

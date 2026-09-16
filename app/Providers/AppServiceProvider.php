@@ -28,6 +28,8 @@ use App\Models\CurrencyRate;
 use App\Models\Document;
 use App\Models\Driver;
 use App\Models\ImportBatch;
+use App\Models\Invoice;
+use App\Models\InvoiceLine;
 use App\Models\LaytimeCalculation;
 use App\Models\LaytimeOverride;
 use App\Models\MeasurementEvent;
@@ -106,6 +108,8 @@ class AppServiceProvider extends ServiceProvider
             'exchange_rate' => CurrencyRate::class,
             'carrier_rate' => CarrierRate::class,
             'cost' => Cost::class,
+            'invoice' => Invoice::class,
+            'invoice_line' => InvoiceLine::class,
             'case_file' => CaseFile::class,
             'case_note' => CaseNote::class,
             'laytime_calculation' => LaytimeCalculation::class,

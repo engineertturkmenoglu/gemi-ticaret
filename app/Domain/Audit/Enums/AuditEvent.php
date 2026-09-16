@@ -66,6 +66,8 @@ enum AuditEvent: string
     case LaytimeOverrideAdded = 'laytime.override_added';
     case LaytimeOverrideRevoked = 'laytime.override_revoked';
 
+    case InvoiceStatusChanged = 'invoice.status_changed';
+
     public function label(): string
     {
         // Translation keys cannot contain dots (they would be read as nesting).

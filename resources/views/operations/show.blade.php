@@ -14,6 +14,9 @@
                 @php($openExceptions = App\Models\Anomaly::query()->where('operation_id', $operation->id)->active()->count())
                 <x-button variant="secondary" :href="route('operations.anomalies.index', $operation)">{{ __('anomalies.open') }}@if ($openExceptions > 0) <span class="rounded-full bg-amber-100 px-2 text-xs text-amber-900" data-open-exceptions>{{ $openExceptions }}</span>@endif</x-button>
             @endcan
+            @can('viewAny', App\Models\Invoice::class)
+                <x-button variant="secondary" :href="route('invoices.index', ['operation' => $operation->ulid])">{{ __('invoices.open') }}</x-button>
+            @endcan
             @can('view', [App\Models\Cost::class, $operation])
                 <x-button variant="secondary" :href="route('operations.costs.index', $operation)">{{ __('finance.costs_open') }}</x-button>
             @endcan

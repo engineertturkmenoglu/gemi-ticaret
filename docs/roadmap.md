@@ -105,7 +105,7 @@ adjustment** · FX rates (explicit source/date) · **FX gain/loss line** · oper
 |---|---|---|
 | 6.1 | FX rates: stored rates with source and date (platform + company), lookup with exact date / inverse / fallback window, `MoneyConverter` that refuses to convert without a rate, settings screen | ✅ |
 | 6.2 | Costs and carrier rates: cost categories and entries (manual and derived from laytime, claims, trips), carrier tariffs per carrier/route/mode, expected inland cost per trip | ✅ |
-| 6.3 | Invoices: payable and receivable, provisional vs final, lines, generated from contract price and reconciled quantities, price-formula manual adjustment | ⏳ |
+| 6.3 | Invoices: payable and receivable, provisional vs final, lines, generated from contract price and reconciled quantities, price-formula manual adjustment | ✅ |
 | 6.4 | Logistics invoice reconciliation: expected vs billed per line, overbilling exception, approve/reject with reason, approved invoices become costs | ⏳ |
 | 6.5 | Operation P&L: revenue, costs, demurrage/despatch, claims and variances in original currency and converted with explicit rates, FX gain/loss line, demo data | ⏳ |
 

@@ -214,8 +214,13 @@ own currency, optional quantity and unit rate, incurred_on; one derived line per
 (carrier, mode, optional commodity/route/destination, per tonne or per trip, minimum charge, validity) with
 `CarrierRateResolver` (most specific valid tariff), `SyncDerivedCosts` (laytime → demurrage/despatch unless a claim covers it,
 claims → payable costs and recovered credits, tariffs → expected inland transport per carrier; stale derived lines removed) and
-`OperationCostSummary` (per category, per currency, converted with the rate of each line's day, unconverted lines listed), ⏳ `Invoice` (provisional | final, price formula, lines, original
-currency), ⏳ `InvoiceReconciliation` (expected vs billed, overbilling flag, approve/reject),
+`OperationCostSummary` (per category, per currency, converted with the rate of each line's day, unconverted lines listed), ✅ `Invoice` (6.3: operation, contract, counterparty, `InvoiceDirection` receivable/payable, `InvoiceStage`
+provisional/final, `InvoiceStatus` draft → issued → paid (receivable) / draft → received → approved | rejected → paid
+(payable), own number `INV-YYYY-NNNN` for receivables or the counterparty's number, dates, currency, subtotal/tax/total from
+its lines, document, status reason) and `InvoiceLine` (cost category, description, quantity, unit, unit price, amount, `basis`
+of a generated figure); `InvoiceQuantityResolver` (provisional = BL, final = discharge draft survey → tally → weighbridge
+total), `GenerateSalesInvoice` (fixed price only; formula contracts get no cargo line and the settlement is added as a
+priced line), `InvoiceTotals`, ⏳ `InvoiceReconciliation` (expected vs billed, overbilling flag, approve/reject),
 ✅ `CurrencyRate` (6.1: stored exchange rate, `exchange_rates` table; platform rates shared with every company, company rates
 override them for the same date and source; pair, rate DECIMAL(20,10), date, source, notes, audited; re-entering a pair/date/source
 replaces it). `ExchangeRateRepository` (exact date → newest within `finance.rate_fallback_days`, inverse derived, company before

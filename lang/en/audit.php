@@ -92,5 +92,6 @@ return [
         'laytime_calculated' => 'Laytime calculation saved',
         'laytime_override_added' => 'Laytime override added',
         'laytime_override_revoked' => 'Laytime override revoked',
+        'invoice_status_changed' => 'Invoice status changed',
     ],
 ];

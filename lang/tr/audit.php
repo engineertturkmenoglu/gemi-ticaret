@@ -92,5 +92,6 @@ return [
         'laytime_calculated' => 'Laytime hesabı kaydedildi',
         'laytime_override_added' => 'Laytime düzeltmesi eklendi',
         'laytime_override_revoked' => 'Laytime düzeltmesi geri alındı',
+        'invoice_status_changed' => 'Fatura durumu değişti',
     ],
 ];

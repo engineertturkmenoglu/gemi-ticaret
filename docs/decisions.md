@@ -822,3 +822,26 @@ reconciliation; a repeated import doubles quantities.
 - The screen shows the facts whether or not AI is on. With AI off it is still the fastest summary of an
   operation, which is what keeps "fully functional without AI" true rather than aspirational.
 
+## ADR-054 — Extraction proposes fields with quotes; confirming is a separate right
+
+**Decision.**
+- A model may only propose values for a **closed list** of contract terms (`ContractTermSchema`, 21 paths), and
+  each proposed value must parse as the type that column really is. A confident "about twelve hours" is dropped
+  before anyone sees it, and a path outside the list is dropped even if the model insists on it.
+- Every proposed value must carry a **verbatim quote** from the document. A term with no quote is a claim with no
+  evidence, so it never reaches the review screen. The prompt forbids inferring a market-standard value, carrying
+  a value over from another clause, or converting units and currencies.
+- The document goes to the provider as an attachment (PDF, image or plain text) only after its stored SHA-256 is
+  verified, so nothing is extracted from a file that has been tampered with. Unsupported types are refused with
+  the type named.
+- A proposal touches nothing. Each field is accepted as read, accepted **as edited**, or rejected with a reason,
+  and the decision records who took responsibility. Editing before confirming is the normal case, so
+  `accepted_value` is stored separately from `proposed_value` and it is the accepted one that gets written.
+- Applying is refused while any field is still undecided: a proposal is applied when someone has looked at all of
+  it. The write goes through `SaveContract`, so a model-sourced change passes exactly the validation and lands in
+  exactly the audit chain a hand-typed change does, with `ai_extracted` and the source document on the entry.
+- Because the write goes through `SaveContract`, the contract's own rules apply to a confirmed set exactly as they
+  do to typing: accepting a demurrage rate while rejecting the claim time bar is refused with that rule's message
+  and the proposal stays open, rather than landing a contract that breaks its own invariants.
+- Proposing needs `ai.use` + `contracts.manage`; **confirming needs `ai.confirm`** + `contracts.manage`. Reading
+  an AI reading and letting AI-sourced values into a contract are deliberately different rights.

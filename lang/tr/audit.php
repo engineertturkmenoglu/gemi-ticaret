@@ -93,5 +93,10 @@ return [
         'laytime_override_added' => 'Laytime düzeltmesi eklendi',
         'laytime_override_revoked' => 'Laytime düzeltmesi geri alındı',
         'invoice_status_changed' => 'Fatura durumu değişti',
+        'ai_proposal_created' => 'Yapay zekâ önerisi oluşturuldu',
+        'ai_field_accepted' => 'Yapay zekâ önerisi kabul edildi',
+        'ai_field_rejected' => 'Yapay zekâ önerisi reddedildi',
+        'ai_proposal_applied' => 'Yapay zekâ önerisi uygulandı',
+        'ai_proposal_discarded' => 'Yapay zekâ önerisi iptal edildi',
     ],
 ];

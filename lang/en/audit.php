@@ -93,5 +93,10 @@ return [
         'laytime_override_added' => 'Laytime override added',
         'laytime_override_revoked' => 'Laytime override revoked',
         'invoice_status_changed' => 'Invoice status changed',
+        'ai_proposal_created' => 'AI proposal created',
+        'ai_field_accepted' => 'AI proposed value accepted',
+        'ai_field_rejected' => 'AI proposed value rejected',
+        'ai_proposal_applied' => 'AI proposal applied',
+        'ai_proposal_discarded' => 'AI proposal discarded',
     ],
 ];

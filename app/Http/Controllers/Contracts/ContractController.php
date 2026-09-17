@@ -12,13 +12,18 @@ use App\Domain\Contract\Enums\Incoterm;
 use App\Domain\Contract\Enums\LaytimeBasis;
 use App\Domain\Contract\Enums\PriceBasis;
 use App\Domain\Contract\Exceptions\InvalidContractTerms;
+use App\Domain\Intelligence\DTOs\AiAttachment;
+use App\Domain\Intelligence\Enums\ProposalStatus;
+use App\Domain\Intelligence\Services\AiGateway;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Contracts\ContractRequest;
+use App\Models\AiProposal;
 use App\Models\Commodity;
 use App\Models\Contract;
 use App\Models\Counterparty;
+use App\Models\Document;
 use App\Models\Operation;
 use App\Models\Port;
 use App\Models\User;
@@ -94,6 +99,12 @@ final class ContractController extends Controller
                 ->whereNotIn('id', $contract->operations->modelKeys())
                 ->orderByDesc('id')->limit(100)->get(['id', 'ulid', 'reference', 'title'])
                 ->mapWithKeys(fn (Operation $o) => [$o->ulid => $o->reference.($o->title ? ' · '.$o->title : '')])->all(),
+            'aiEnabled' => app(AiGateway::class)->isEnabled(),
+            'openProposal' => AiProposal::query()->where('subject_type', $contract->getMorphClass())->where('subject_id', $contract->id)
+                ->where('status', ProposalStatus::Pending)->with('fields')->latest('id')->first(),
+            'readableDocuments' => $contract->documents
+                ->filter(fn (Document $document) => AiAttachment::supports($document->mime_type))
+                ->mapWithKeys(fn (Document $document) => [$document->ulid => $document->title])->all(),
         ]);
     }
 

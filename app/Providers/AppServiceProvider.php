@@ -14,6 +14,10 @@ use App\Domain\Reconciliation\Strategies\UnitCount\UnitCountReconciliation;
 use App\Domain\Vessel\Contracts\VesselDataProviderInterface;
 use App\Domain\Vessel\Providers\NullVesselDataProvider;
 use App\Listeners\RecordAuthenticationEvents;
+use App\Models\AiInteraction;
+use App\Models\AiInterpretation;
+use App\Models\AiProposal;
+use App\Models\AiProposalField;
 use App\Models\Anomaly;
 use App\Models\AuditLog;
 use App\Models\CarrierRate;
@@ -134,6 +138,10 @@ class AppServiceProvider extends ServiceProvider
             'case_note' => CaseNote::class,
             'laytime_calculation' => LaytimeCalculation::class,
             'laytime_override' => LaytimeOverride::class,
+            'ai_interaction' => AiInteraction::class,
+            'ai_interpretation' => AiInterpretation::class,
+            'ai_proposal' => AiProposal::class,
+            'ai_proposal_field' => AiProposalField::class,
             'audit_log' => AuditLog::class,
         ]);
 

@@ -19,6 +19,7 @@ final readonly class AiPrompt
         public string $system,
         public string $user,
         public int $maxTokens = 1024,
+        public ?AiAttachment $attachment = null,
         public ?Model $subject = null,
         public ?string $locale = null,
     ) {}

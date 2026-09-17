@@ -68,6 +68,12 @@ enum AuditEvent: string
 
     case InvoiceStatusChanged = 'invoice.status_changed';
 
+    case AiProposalCreated = 'ai.proposal_created';
+    case AiFieldAccepted = 'ai.field_accepted';
+    case AiFieldRejected = 'ai.field_rejected';
+    case AiProposalApplied = 'ai.proposal_applied';
+    case AiProposalDiscarded = 'ai.proposal_discarded';
+
     public function label(): string
     {
         // Translation keys cannot contain dots (they would be read as nesting).

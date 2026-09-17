@@ -78,6 +78,29 @@
         @endcan
     </x-card>
 
+    @can('propose', $contract)
+        <x-card :title="__('ai.proposal.extract_title')" :description="__('ai.proposal.extract_help')">
+            @error('ai')<div role="alert" class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" data-ai-error>{{ $message }}</div>@enderror
+
+            @if ($openProposal)
+                <p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" data-open-proposal>
+                    {{ __('ai.proposal.open', ['document' => $openProposal->source_name ?? '—', 'count' => $openProposal->pendingCount()]) }}
+                    <a href="{{ route('ai-proposals.show', $openProposal) }}" class="font-semibold underline">{{ __('ai.proposal.review') }}</a>
+                </p>
+            @elseif (! $aiEnabled)
+                <p class="text-sm text-slate-600" data-ai-off>{{ __('ai.explain.disabled') }}</p>
+            @elseif ($readableDocuments === [])
+                <p class="text-sm text-slate-600" data-no-documents>{{ __('ai.proposal.no_documents') }}</p>
+            @else
+                <form method="POST" action="{{ route('contracts.term-proposals.store', $contract) }}" class="flex flex-col gap-2 sm:flex-row sm:items-end">
+                    @csrf
+                    <div class="flex-1"><x-select name="document" :label="__('documents.fields.title')" :options="$readableDocuments" /></div>
+                    <x-button variant="secondary" data-extract>{{ __('ai.proposal.extract') }}</x-button>
+                </form>
+            @endif
+        </x-card>
+    @endcan
+
     @can(App\Domain\Identity\Enums\Permission::DocumentsView->value)
         @include('documents.panel', ['parent' => $contract, 'documents' => $contract->documents])
     @endcan

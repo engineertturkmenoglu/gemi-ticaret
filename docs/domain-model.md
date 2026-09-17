@@ -260,7 +260,19 @@ prompt version, the facts as given, the answer, the cited ids, the interaction i
 company+operation+purpose+fingerprint+locale, so the same figures reuse the answer and changed figures make it
 stale by construction). `OperationPolicy::explain` needs `ai.use` on top of seeing the operation.
 
-⏳ `AiProposal` (source document, field proposals, model, prompt version, status per field).
+✅ `AiProposal` / `AiProposalField` (7.3: a proposal about a morph subject, read from a `Document`, with the
+prompt version and the interaction that produced it, `ProposalStatus` pending → applied | discarded; each field
+carries its `path`, the normalised `proposed_value`, the verbatim `quote` it was read from, the `current_value` at
+the time, and — once a person decides — `accepted_value` (which may be an edit), a rejection reason, who decided
+and when) written by ✅ `ExtractContractTerms` (prompt `contract-terms@1`: JSON only, a quote per field, no
+inference, no unit or currency conversion; the document goes to the provider as an `AiAttachment` — PDF, image or
+plain text — after its SHA-256 is verified) against ✅ `ContractTermSchema`, the closed list of 21 proposable terms
+with the type each must be (date, int, decimal, currency, unit, enum) and the reader/writer for each. Decisions run
+through ✅ `DecideProposalField` (accept, accept-with-edit, reject with a reason; audited per field) and
+✅ `ApplyContractProposal`, which refuses while any field is undecided and otherwise writes the accepted values
+through `SaveContract` — the same validation and audit trail as a hand-typed change — recording confidence
+`ai_extracted` and the document on the audit entry. `ContractPolicy::propose` needs `ai.use` + `contracts.manage`;
+`AiProposalPolicy::confirm` needs `ai.confirm` + `contracts.manage`, a separate authority from using AI at all.
 
 ## 9. The spec's bulk example on the general model
 

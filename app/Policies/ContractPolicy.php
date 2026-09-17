@@ -34,4 +34,12 @@ final class ContractPolicy
     {
         return $user->can(Permission::ContractsManage->value) && $user->can(Permission::OperationsView->value);
     }
+
+    /**
+     * Asking a model to read a document and propose terms — proposing changes nothing by itself.
+     */
+    public function propose(User $user, Contract $contract): bool
+    {
+        return $user->can(Permission::AiUse->value) && $user->can(Permission::ContractsManage->value);
+    }
 }

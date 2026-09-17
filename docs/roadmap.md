@@ -129,9 +129,10 @@ stays fully functional with AI switched off.
 |---|---|---|
 | 7.1 | Provider abstraction: `AiProvider` with a null, a fake and a Claude provider (keys from config, never code), prompt versions, its own queue, a per-tenant interaction log with tokens/cost/latency including failures, a monthly budget that refuses rather than overspends, settings screen with a connection test and spend to date | ✅ |
 | 7.2 | "Explain this operation": a deterministic fact pack (identity, progress, quantities, reconciliation, laytime, exceptions, claims, result) with confidence labels and stated gaps, always on screen; an answer that must cite fact ids or is refused, stored per fact fingerprint so the same figures cost nothing and a changed figure makes the reading stale | ✅ |
-| 7.3 | Contract & SOF extraction: proposals per field from an uploaded document, review screen with accept/edit/reject per field, confirmation writing through the existing Actions with confidence `ai_extracted` and a link back to the proposal | ⏳ |
-| 7.4 | Executive dashboard: deterministic portfolio KPIs (exposure, open claims, time bars, margins) with an AI reading of them | ⏳ |
-| 7.5 | AI-drafted claim letters from the case evidence pack, edited and sent by a person, stored as correspondence | ⏳ |
+| 7.3 | Contract terms extraction: a proposal per field from an uploaded charter party or contract (PDF, image or text sent as an attachment, integrity checked first), each proposed value typed against a closed list of 21 terms and carrying the quote it came from, a review screen with accept/edit/reject per field, applying refused while anything is undecided and otherwise written through `SaveContract` with confidence `ai_extracted`; `ai.confirm` is a separate right from `ai.use` | ✅ |
+| 7.4 | Statement of facts extraction: proposed SOF events (type, time, port side) from a document, reviewed and confirmed one by one into the SOF timeline, laytime recalculated only after confirmation | ⏳ |
+| 7.5 | Executive dashboard: deterministic portfolio KPIs (exposure, open claims, time bars, margins) with an AI reading of them | ⏳ |
+| 7.6 | AI-drafted claim letters from the case evidence pack, edited and sent by a person, stored as correspondence | ⏳ |
 
 ## Phase 8 — Integrations
 AIS · ERP · weighbridge · email/WhatsApp ingestion · weather · FX · OCR · **sanctions screening

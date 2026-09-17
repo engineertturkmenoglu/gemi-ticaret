@@ -42,7 +42,7 @@ final readonly class ClaudeProvider implements AiProvider
                     'model' => $this->model,
                     'max_tokens' => $prompt->maxTokens,
                     'system' => $prompt->system,
-                    'messages' => [['role' => 'user', 'content' => $prompt->user]],
+                    'messages' => [['role' => 'user', 'content' => $this->content($prompt)]],
                 ]);
         } catch (Throwable $e) {
             throw AiUnavailable::transport($e->getMessage());
@@ -70,6 +70,29 @@ final readonly class ClaudeProvider implements AiProvider
             outputTokens: (int) $response->json('usage.output_tokens', 0),
             stopReason: $response->json('stop_reason') !== null ? (string) $response->json('stop_reason') : null,
         );
+    }
+
+    /**
+     * The user turn: the attached document first (so the instructions that follow refer to it), then the text.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function content(AiPrompt $prompt): array
+    {
+        $blocks = [];
+        $attachment = $prompt->attachment;
+
+        if ($attachment !== null) {
+            $blocks[] = match (true) {
+                $attachment->isText() => ['type' => 'text', 'text' => 'Document '.$attachment->name.":\n".$attachment->contents],
+                $attachment->isImage() => ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $attachment->mediaType, 'data' => $attachment->base64()]],
+                default => ['type' => 'document', 'source' => ['type' => 'base64', 'media_type' => $attachment->mediaType, 'data' => $attachment->base64()]],
+            };
+        }
+
+        $blocks[] = ['type' => 'text', 'text' => $prompt->user];
+
+        return $blocks;
     }
 
     public function name(): string

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Intelligence;
 
+use App\Domain\Intelligence\DTOs\AiAttachment;
 use App\Domain\Intelligence\DTOs\AiPrompt;
 use App\Domain\Intelligence\Enums\AiPurpose;
 use App\Domain\Intelligence\Exceptions\AiUnavailable;
@@ -56,8 +57,36 @@ final class ClaudeProviderTest extends TestCase
                 && $body['model'] === 'claude-sonnet-5'
                 && $body['max_tokens'] === 256
                 && $body['system'] === 'You explain figures.'
-                && $body['messages'] === [['role' => 'user', 'content' => 'Explain OP-1.']];
+                && $body['messages'] === [['role' => 'user', 'content' => [['type' => 'text', 'text' => 'Explain OP-1.']]]];
         });
+    }
+
+    #[Test]
+    public function an_attached_document_is_sent_as_its_own_block_before_the_instructions(): void
+    {
+        $http = new Http;
+        $http->fake(['*' => $http->response([
+            'model' => 'claude-sonnet-5', 'content' => [['type' => 'text', 'text' => '{"fields":[]}']],
+            'usage' => ['input_tokens' => 9000, 'output_tokens' => 20],
+        ])]);
+
+        $pdf = new AiAttachment('%PDF-1.4 charter party', 'application/pdf', 'cp.pdf');
+        $this->provider($http)->complete(new AiPrompt(AiPurpose::ExtractContract, 'contract-terms@1', 'You extract.', 'Read it.', attachment: $pdf));
+
+        $http->assertSent(function (Request $request) use ($pdf): bool {
+            $content = $request->data()['messages'][0]['content'];
+
+            return $content[0] === ['type' => 'document', 'source' => ['type' => 'base64', 'media_type' => 'application/pdf', 'data' => $pdf->base64()]]
+                && $content[1] === ['type' => 'text', 'text' => 'Read it.'];
+        });
+
+        // Plain text goes as text rather than as base64 nobody can read in a log.
+        $text = new Http;
+        $text->fake(['*' => $text->response(['content' => [['type' => 'text', 'text' => 'ok']], 'usage' => ['input_tokens' => 1, 'output_tokens' => 1]])]);
+        $this->provider($text)->complete(new AiPrompt(AiPurpose::ExtractContract, 'contract-terms@1', 'You extract.', 'Read it.',
+            attachment: new AiAttachment('Laytime: 72 hours.', 'text/plain', 'cp.txt')));
+        $text->assertSent(fn (Request $request): bool => $request->data()['messages'][0]['content'][0]
+            === ['type' => 'text', 'text' => "Document cp.txt:\nLaytime: 72 hours."]);
     }
 
     #[Test]

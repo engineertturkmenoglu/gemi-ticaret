@@ -38,6 +38,7 @@ return [
         'roles' => 'Roles & permissions',
         'exchange_rates' => 'Exchange rates',
         'sof_event_types' => 'SOF event types',
+        'ai' => 'AI',
         'audit' => 'Audit log',
         'profile' => 'Profile & security',
         'sign_out' => 'Sign out',

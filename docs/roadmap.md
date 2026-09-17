@@ -120,6 +120,19 @@ Provider abstraction · contract & SOF extraction (propose/confirm) · "Explain 
 deterministic facts · executive interpretation · AI-drafted claim letters (human-confirmed) ·
 natural-language analytics over deterministic figures.
 
+AI proposes, humans confirm. AI never performs authoritative arithmetic and never writes to a
+contract, quantity, laytime, invoice or cost line without a person confirming each field. Every
+answer cites the deterministic facts it was given; missing data is stated as missing. The product
+stays fully functional with AI switched off.
+
+| # | Slice | Status |
+|---|---|---|
+| 7.1 | Provider abstraction: `AiProvider` with a null, a fake and a Claude provider (keys from config, never code), prompt versions, its own queue, a per-tenant interaction log with tokens/cost/latency including failures, a monthly budget that refuses rather than overspends, settings screen with a connection test and spend to date | ✅ |
+| 7.2 | "Explain this operation": a deterministic fact pack (progress, quantities, reconciliation, laytime, exceptions, costs, result) with confidence labels, an answer that cites fact ids, cached per fact-pack hash, stated gaps | ⏳ |
+| 7.3 | Contract & SOF extraction: proposals per field from an uploaded document, review screen with accept/edit/reject per field, confirmation writing through the existing Actions with confidence `ai_extracted` and a link back to the proposal | ⏳ |
+| 7.4 | Executive dashboard: deterministic portfolio KPIs (exposure, open claims, time bars, margins) with an AI reading of them | ⏳ |
+| 7.5 | AI-drafted claim letters from the case evidence pack, edited and sent by a person, stored as correspondence | ⏳ |
+
 ## Phase 8 — Integrations
 AIS · ERP · weighbridge · email/WhatsApp ingestion · weather · FX · OCR · **sanctions screening
 (vessel IMO + counterparties) / KYC** — real providers only with credentials and business need;

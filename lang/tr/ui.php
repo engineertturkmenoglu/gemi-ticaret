@@ -38,6 +38,7 @@ return [
         'roles' => 'Roller ve yetkiler',
         'exchange_rates' => 'Kurlar',
         'sof_event_types' => 'SOF olay tipleri',
+        'ai' => 'Yapay zekâ',
         'audit' => 'Denetim kaydı',
         'profile' => 'Profil ve güvenlik',
         'sign_out' => 'Çıkış yap',

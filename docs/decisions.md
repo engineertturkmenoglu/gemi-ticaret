@@ -780,3 +780,24 @@ reconciliation; a repeated import doubles quantities.
 - The report date is a company-local calendar day and defaults to today; it can be moved to revalue at any past date.
 - Seeing the result needs `finance.view` (the same right as costs), never a role name.
 
+## ADR-052 — AI is a provider behind an interface, and the log is the product
+
+**Decision.**
+- `AiProvider` is an interface with three implementations: `NullAiProvider` (the binding whenever
+  `ai.enabled` is false, the provider is not Claude, or the key is blank), `ClaudeProvider` and `FakeAiProvider`.
+  No key, no call: the container never hands out a provider that would reach the network by accident.
+- `AiGateway` is the only way in. It refuses before spending when AI is off, unconfigured, or the month's
+  `ai.monthly_budget_usd` is used up, and it records every attempt — succeeded, failed **and** refused — as an
+  `AiInteraction` with purpose, model, prompt version, tokens, price, latency and the failure reason. A feature
+  going quiet is therefore always explainable from the settings screen.
+- The log deliberately stores **no prompt and no answer text**. It is metering and a record of use, not a
+  transcript: operational data stays in the records it came from, and a leak of the log leaks no cargo terms.
+- Cost is `DECIMAL(20,6)` because a single call can cost a fraction of a cent. It is metering, not a ledger
+  amount, which is why it does not use the `Money` value object — and it is still never a float.
+- Authorisation belongs to the caller, never to the gateway: the gateway records *who* asked. `ai.use` reads the
+  log; `company_settings.manage` may spend on the connection test, which sends a fixed greeting with no tenant
+  data in it so "switched off" can be told apart from "misconfigured".
+- AI work runs on its own `ai` queue, so a slow provider never delays imports or anomaly detection.
+- Prices, model, key, timeout and retries all come from the environment. Nothing about a model is hard-coded, and
+  the product is fully functional with AI switched off — the promise the whole phase is built to keep.
+

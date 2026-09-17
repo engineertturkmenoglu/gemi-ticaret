@@ -239,6 +239,16 @@ per-currency exposure and the lines with no rate at all).
 
 ## 8. Intelligence (Phase 7)
 
+✅ `AiProvider` (7.1: interface with `NullAiProvider` — the default whenever the switch is off or no key is set —
+`ClaudeProvider` (Anthropic messages API, key/model/base URL/timeout/retries from config) and `FakeAiProvider` for
+tests and local work; `AiPrompt` carries purpose, prompt version, system/user text, token ceiling and an optional
+subject, `AiCompletion` the text plus the provider's own token counts) behind ✅ `AiGateway`, the only door to a
+provider: it refuses when AI is off, unconfigured or past `ai.monthly_budget_usd`, times the call, prices it from
+`ai.prices` per million tokens and records ✅ `AiInteraction` (company, user, purpose, status succeeded/failed/refused,
+provider, model, prompt version, locale, morph subject, tokens, `cost_usd` DECIMAL(20,6) — metering, not a ledger
+amount — latency, error key and detail; no prompt or answer text is stored). Authorisation stays with the caller;
+`AiInteractionPolicy` lets anyone with `ai.use` read the log and only `company_settings.manage` spend on a test.
+
 ⏳ `AiProposal` (source document, field proposals, model, prompt version, status per field),
 ⏳ `AiInterpretation` (operation, facts snapshot hash, output, model).
 

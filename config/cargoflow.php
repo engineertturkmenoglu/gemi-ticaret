@@ -56,6 +56,27 @@ return [
         'invoice_tolerance_pct' => env('INVOICE_TOLERANCE_PCT', '1'),
     ],
 
+    /*
+     * AI (Phase 7). Disabled by default: every feature must work without it. Keys come from the
+     * environment, never from code. Prices are USD per million tokens and only meter usage.
+     */
+    'ai' => [
+        'enabled' => (bool) env('AI_ENABLED', false),
+        'provider' => env('AI_PROVIDER', 'claude'),
+        'model' => env('AI_MODEL', 'claude-sonnet-5'),
+        'api_key' => env('ANTHROPIC_API_KEY'),
+        'base_url' => env('ANTHROPIC_BASE_URL', 'https://api.anthropic.com'),
+        'api_version' => env('ANTHROPIC_API_VERSION', '2023-06-01'),
+        'timeout' => (int) env('AI_TIMEOUT_SECONDS', 60),
+        'attempts' => (int) env('AI_ATTEMPTS', 2),
+        'queue' => env('AI_QUEUE', 'ai'),
+        'monthly_budget_usd' => env('AI_MONTHLY_BUDGET_USD', '50'),
+        'prices' => [
+            'input_per_mtok' => env('AI_PRICE_INPUT_PER_MTOK', '3'),
+            'output_per_mtok' => env('AI_PRICE_OUTPUT_PER_MTOK', '15'),
+        ],
+    ],
+
     'company_defaults' => [
         'timezone' => 'UTC',
         'reporting_currency' => 'USD',

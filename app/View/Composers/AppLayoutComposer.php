@@ -52,6 +52,7 @@ final readonly class AppLayoutComposer
                 ['route' => 'settings.roles.index', 'label' => __('ui.nav.roles'), 'active' => $this->request->routeIs('settings.roles.*'), 'visible' => $user->can(Permission::RolesView->value)],
                 ['route' => 'settings.exchange-rates.index', 'label' => __('ui.nav.exchange_rates'), 'active' => $this->request->routeIs('settings.exchange-rates.*'), 'visible' => $user->can(Permission::FinanceView->value)],
                 ['route' => 'settings.sof-event-types.index', 'label' => __('ui.nav.sof_event_types'), 'active' => $this->request->routeIs('settings.sof-event-types.*'), 'visible' => $user->can(Permission::SofView->value)],
+                ['route' => 'settings.ai.index', 'label' => __('ui.nav.ai'), 'active' => $this->request->routeIs('settings.ai.*'), 'visible' => $user->can(Permission::AiUse->value) || $user->can(Permission::CompanySettingsManage->value)],
                 ['route' => 'settings.audit.index', 'label' => __('ui.nav.audit'), 'active' => $this->request->routeIs('settings.audit.*'), 'visible' => $user->can(Permission::AuditView->value)],
             ] : [],
         ]);

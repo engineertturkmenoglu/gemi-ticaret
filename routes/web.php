@@ -13,6 +13,7 @@ use App\Http\Controllers\Finance\CostController;
 use App\Http\Controllers\Finance\ExchangeRateController;
 use App\Http\Controllers\Finance\PnlController;
 use App\Http\Controllers\Imports\TripImportController;
+use App\Http\Controllers\Intelligence\AiSettingsController;
 use App\Http\Controllers\Invitations\InvitationAcceptanceController;
 use App\Http\Controllers\Invoicing\InvoiceController;
 use App\Http\Controllers\Laytime\LaytimeController;
@@ -163,6 +164,8 @@ Route::middleware(['auth'])->group(function (): void {
             Route::get('exchange-rates', [ExchangeRateController::class, 'index'])->name('exchange-rates.index');
             Route::post('exchange-rates', [ExchangeRateController::class, 'store'])->name('exchange-rates.store');
             Route::delete('exchange-rates/{rate}', [ExchangeRateController::class, 'destroy'])->name('exchange-rates.destroy');
+            Route::get('ai', [AiSettingsController::class, 'index'])->name('ai.index');
+            Route::post('ai/test', [AiSettingsController::class, 'test'])->middleware('throttle:10,1')->name('ai.test');
             Route::get('sof-event-types', [SofEventTypeController::class, 'index'])->name('sof-event-types.index');
             Route::post('sof-event-types', [SofEventTypeController::class, 'store'])->name('sof-event-types.store');
             Route::put('sof-event-types/{type}', [SofEventTypeController::class, 'update'])->name('sof-event-types.update');

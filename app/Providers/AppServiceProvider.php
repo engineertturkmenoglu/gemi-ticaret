@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Anomaly\Services\AnomalyDetectionTrigger;
+use App\Domain\Intelligence\Contracts\AiProvider;
+use App\Domain\Intelligence\Providers\ClaudeProvider;
+use App\Domain\Intelligence\Providers\NullAiProvider;
 use App\Domain\Reconciliation\Services\ReconciliationEngine;
 use App\Domain\Reconciliation\Strategies\BulkWeight\BulkWeightReconciliation;
 use App\Domain\Reconciliation\Strategies\UnitCount\UnitCountReconciliation;
@@ -49,6 +52,7 @@ use App\View\Composers\AppLayoutComposer;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Client\Factory as Http;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -66,6 +70,21 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ReconciliationEngine::class, fn ($app) => new ReconciliationEngine($app->tagged('reconciliation.strategies')));
 
         $this->app->bind(VesselDataProviderInterface::class, fn ($app) => $app->make((string) config('cargoflow.integrations.vessel_data', NullVesselDataProvider::class)));
+
+        // AI is a provider behind an interface: no key (or the switch off) means the null provider,
+        // and every feature has to cope with that.
+        $this->app->singleton(AiProvider::class, function ($app): AiProvider {
+            $key = (string) config('cargoflow.ai.api_key', '');
+            if (! (bool) config('cargoflow.ai.enabled', false) || config('cargoflow.ai.provider') !== 'claude' || trim($key) === '') {
+                return new NullAiProvider;
+            }
+
+            return new ClaudeProvider(
+                $app->make(Http::class), $key, (string) config('cargoflow.ai.model', ''),
+                (string) config('cargoflow.ai.base_url'), (string) config('cargoflow.ai.api_version'),
+                (int) config('cargoflow.ai.timeout', 60), (int) config('cargoflow.ai.attempts', 2),
+            );
+        });
     }
 
     public function boot(): void

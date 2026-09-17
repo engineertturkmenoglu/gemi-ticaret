@@ -17,6 +17,9 @@
             @can('viewAny', App\Models\Invoice::class)
                 <x-button variant="secondary" :href="route('invoices.index', ['operation' => $operation->ulid])">{{ __('invoices.open') }}</x-button>
             @endcan
+            @can('explain', $operation)
+                <x-button variant="secondary" :href="route('operations.explanation', $operation)">{{ __('ai.explain.open') }}</x-button>
+            @endcan
             @can('view', [App\Models\Cost::class, $operation])
                 <x-button variant="secondary" :href="route('operations.costs.index', $operation)">{{ __('finance.costs_open') }}</x-button>
                 <x-button variant="secondary" :href="route('operations.pnl', $operation)">{{ __('finance.pnl.open') }}</x-button>

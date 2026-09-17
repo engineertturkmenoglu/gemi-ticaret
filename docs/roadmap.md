@@ -128,7 +128,7 @@ stays fully functional with AI switched off.
 | # | Slice | Status |
 |---|---|---|
 | 7.1 | Provider abstraction: `AiProvider` with a null, a fake and a Claude provider (keys from config, never code), prompt versions, its own queue, a per-tenant interaction log with tokens/cost/latency including failures, a monthly budget that refuses rather than overspends, settings screen with a connection test and spend to date | ✅ |
-| 7.2 | "Explain this operation": a deterministic fact pack (progress, quantities, reconciliation, laytime, exceptions, costs, result) with confidence labels, an answer that cites fact ids, cached per fact-pack hash, stated gaps | ⏳ |
+| 7.2 | "Explain this operation": a deterministic fact pack (identity, progress, quantities, reconciliation, laytime, exceptions, claims, result) with confidence labels and stated gaps, always on screen; an answer that must cite fact ids or is refused, stored per fact fingerprint so the same figures cost nothing and a changed figure makes the reading stale | ✅ |
 | 7.3 | Contract & SOF extraction: proposals per field from an uploaded document, review screen with accept/edit/reject per field, confirmation writing through the existing Actions with confidence `ai_extracted` and a link back to the proposal | ⏳ |
 | 7.4 | Executive dashboard: deterministic portfolio KPIs (exposure, open claims, time bars, margins) with an AI reading of them | ⏳ |
 | 7.5 | AI-drafted claim letters from the case evidence pack, edited and sent by a person, stored as correspondence | ⏳ |

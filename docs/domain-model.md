@@ -249,8 +249,18 @@ provider, model, prompt version, locale, morph subject, tokens, `cost_usd` DECIM
 amount — latency, error key and detail; no prompt or answer text is stored). Authorisation stays with the caller;
 `AiInteractionPolicy` lets anyone with `ai.use` read the log and only `company_settings.manage` spend on a test.
 
-⏳ `AiProposal` (source document, field proposals, model, prompt version, status per field),
-⏳ `AiInterpretation` (operation, facts snapshot hash, output, model).
+✅ `Fact` / `FactPack` (7.2: a citable id `F1…Fn`, a domain key, label, formatted value or an explicit gap, the
+record's `DataConfidence` and a note; the pack fingerprints its facts, renders them for a prompt and can say which
+ids an answer cited) built by ✅ `OperationFactPack` from the services the screens already use
+(`OperationProgressReport`, the reconciliation result and its headline, the laytime result, open anomalies and their
+worst, open claims and the nearest time bar, `OperationPnl`) and read by ✅ `ExplainOperation` (prompt `explain@1`:
+use only these facts, never recalculate, cite every claim, treat a missing figure as missing and never as zero;
+an answer citing nothing is refused) into ✅ `AiInterpretation` (operation, purpose, fact fingerprint, locale,
+prompt version, the facts as given, the answer, the cited ids, the interaction it came from — unique per
+company+operation+purpose+fingerprint+locale, so the same figures reuse the answer and changed figures make it
+stale by construction). `OperationPolicy::explain` needs `ai.use` on top of seeing the operation.
+
+⏳ `AiProposal` (source document, field proposals, model, prompt version, status per field).
 
 ## 9. The spec's bulk example on the general model
 

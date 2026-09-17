@@ -34,4 +34,12 @@ final class OperationPolicy
     {
         return $user->can(Permission::OperationsTransition->value);
     }
+
+    /**
+     * Reading the deterministic picture of an operation — and asking a model to interpret it.
+     */
+    public function explain(User $user, Operation $operation): bool
+    {
+        return $user->can(Permission::AiUse->value) && $this->view($user, $operation);
+    }
 }

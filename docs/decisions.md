@@ -801,3 +801,24 @@ reconciliation; a repeated import doubles quantities.
 - Prices, model, key, timeout and retries all come from the environment. Nothing about a model is hard-coded, and
   the product is fully functional with AI switched off — the promise the whole phase is built to keep.
 
+## ADR-053 — Explanation is a reading of citable facts, not a second opinion on the arithmetic
+
+**Decision.**
+- The model receives a **fact pack** and nothing else: identity, progress, quantity variance, laytime,
+  exceptions, claims and the result, each already formatted by the services the screens use, each carrying the
+  record's confidence label, each with an id. An explanation therefore cannot disagree with a screen, because
+  both read the same figures.
+- Figures that do not exist are included as explicit gaps ("(not recorded)") and the prompt forbids treating a
+  gap as zero. Saying what is missing is part of the answer, not an omission from it.
+- Every claim must cite a fact id. **An answer that cites nothing is refused and never stored** — an uncited
+  figure cannot be traced back to a record, which is the whole point. The refused call is still metered,
+  because it still cost money.
+- The prompt also forbids recalculating, re-deriving or combining the figures: inconsistencies are to be named,
+  not resolved. Authoritative arithmetic stays in `app/Domain/*/Services`.
+- An interpretation is stored against the **fingerprint of the facts it was written from**, with those facts
+  kept next to it. So asking twice for unchanged figures costs nothing, a changed figure makes the reading
+  stale by construction rather than by a timer, and anyone can check the reading against what was actually
+  given. The cited ids are highlighted in the fact list.
+- The screen shows the facts whether or not AI is on. With AI off it is still the fastest summary of an
+  operation, which is what keeps "fully functional without AI" true rather than aspirational.
+

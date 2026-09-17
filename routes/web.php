@@ -11,6 +11,7 @@ use App\Http\Controllers\Documents\DocumentController;
 use App\Http\Controllers\Finance\CarrierRateController;
 use App\Http\Controllers\Finance\CostController;
 use App\Http\Controllers\Finance\ExchangeRateController;
+use App\Http\Controllers\Finance\PnlController;
 use App\Http\Controllers\Imports\TripImportController;
 use App\Http\Controllers\Invitations\InvitationAcceptanceController;
 use App\Http\Controllers\Invoicing\InvoiceController;
@@ -113,6 +114,7 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('operations/{operation}/costs', [CostController::class, 'store'])->name('operations.costs.store');
         Route::post('operations/{operation}/costs/sync', [CostController::class, 'sync'])->middleware('throttle:30,1')->name('operations.costs.sync');
         Route::delete('costs/{cost}', [CostController::class, 'destroy'])->name('costs.destroy');
+        Route::get('operations/{operation}/pnl', [PnlController::class, 'show'])->name('operations.pnl');
         Route::get('operations/{operation}/laytime', [LaytimeController::class, 'show'])->name('operations.laytime.show');
         Route::post('operations/{operation}/laytime', [LaytimeController::class, 'calculate'])->middleware('throttle:30,1')->name('operations.laytime.calculate');
         Route::post('operations/{operation}/laytime/overrides', [LaytimeController::class, 'override'])->name('operations.laytime.overrides.store');

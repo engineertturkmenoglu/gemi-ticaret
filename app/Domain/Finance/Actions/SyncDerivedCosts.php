@@ -7,13 +7,18 @@ namespace App\Domain\Finance\Actions;
 use App\Domain\Cases\Enums\CaseStatus;
 use App\Domain\Cases\Enums\CaseType;
 use App\Domain\Cases\Enums\ClaimDirection;
+use App\Domain\Contract\Enums\ContractStatus;
+use App\Domain\Contract\Enums\ContractType;
+use App\Domain\Contract\Enums\PriceBasis;
 use App\Domain\Finance\Enums\CostCategory;
 use App\Domain\Finance\Enums\CostSource;
 use App\Domain\Finance\Enums\CostStatus;
 use App\Domain\Finance\Enums\RateBasis;
 use App\Domain\Finance\Services\CarrierRateResolver;
 use App\Domain\Invoicing\Enums\InvoiceDirection;
+use App\Domain\Invoicing\Enums\InvoiceStage;
 use App\Domain\Invoicing\Enums\InvoiceStatus;
+use App\Domain\Invoicing\Services\InvoiceQuantityResolver;
 use App\Domain\Logistics\Enums\LegStatus;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
@@ -23,6 +28,7 @@ use App\Domain\Reconciliation\Enums\MeasurementPoint;
 use App\Domain\Reconciliation\Enums\ReconciliationStage;
 use App\Models\CarrierRate;
 use App\Models\CaseFile;
+use App\Models\Contract;
 use App\Models\Cost;
 use App\Models\Invoice;
 use App\Models\LaytimeCalculation;
@@ -39,6 +45,8 @@ use Illuminate\Database\ConnectionInterface;
  *   laytime calculation → demurrage cost or despatch credit (unless a claim already covers it)
  *   claim              → payable claims as a cost, recovered receivables as a credit
  *   carrier tariff     → expected inland transport per carrier from the trips actually made
+ *   purchase contract  → cost of the cargo itself, fixed price × invoiced quantity
+ *   approved invoice   → the actual figure, which replaces the expectation it was measured against
  * Manual lines are never touched; derived lines that no longer apply are removed.
  */
 final readonly class SyncDerivedCosts
@@ -46,6 +54,7 @@ final readonly class SyncDerivedCosts
     public function __construct(
         private ConnectionInterface $db,
         private CarrierRateResolver $rates,
+        private InvoiceQuantityResolver $quantities,
     ) {}
 
     /**
@@ -58,6 +67,7 @@ final readonly class SyncDerivedCosts
             ...$this->fromLaytime($operation),
             ...$this->fromCases($operation),
             ...$this->fromCarrierRates($operation),
+            ...$this->fromContract($operation),
             ...$this->fromInvoices($operation),
         ];
 
@@ -167,8 +177,7 @@ final readonly class SyncDerivedCosts
     private function fromCarrierRates(Operation $operation): array
     {
         // An approved invoice from a carrier is the real figure; drop the tariff expectation for that carrier.
-        $invoiced = Invoice::query()->where('operation_id', $operation->id)->where('direction', InvoiceDirection::Payable)
-            ->whereIn('status', [InvoiceStatus::Approved, InvoiceStatus::Paid])->pluck('counterparty_id')->all();
+        $invoiced = $this->invoicedBy($operation, CostCategory::InlandTransport);
         $totals = [];
 
         $operation->transportLegs()->where('status', '!=', LegStatus::Cancelled)->whereNotNull('carrier_id')
@@ -250,5 +259,58 @@ final readonly class SyncDerivedCosts
         }
 
         return $lines;
+    }
+
+    /**
+     * The cargo itself: the purchase contract's fixed price on the quantity we would invoice (outturn if we have it,
+     * else the bill of lading). A formula price is left out — a guessed index is not a cost.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function fromContract(Operation $operation): array
+    {
+        /** @var Contract|null $purchase */
+        $purchase = $operation->contracts()->where('contract_type', ContractType::Purchase)
+            ->where('status', '!=', ContractStatus::Terminated)->with('counterparty')->orderBy('id')->first();
+        $price = $purchase?->unitPrice();
+        $unit = UnitOfMeasure::tryFrom((string) $purchase?->price_unit);
+        if ($purchase === null || $purchase->price_basis !== PriceBasis::Fixed || $price === null || $unit === null) {
+            return [];
+        }
+
+        // The final stage falls back to the bill of lading when there is no outturn yet; only a real outturn confirms.
+        $basis = $this->quantities->for($operation, InvoiceStage::Final);
+        if ($basis === null || $basis['quantity']->dimension !== $unit->dimension()
+            || in_array($purchase->counterparty_id, $this->invoicedBy($operation, CostCategory::Cargo), true)) {
+            return [];
+        }
+
+        $quantity = $basis['quantity'];
+        $amount = Money::of($price->amount->multipliedBy($quantity->in($unit, 6, RoundingMode::HalfUp)), $price->currency, RoundingMode::HalfUp);
+
+        return [[
+            'category' => CostCategory::Cargo,
+            'status' => in_array($basis['basis'], ['discharge_draft_survey', 'discharge_tally', 'weighbridge_total'], true) ? CostStatus::Confirmed : CostStatus::Estimated,
+            'source' => CostSource::Contract, 'source_type' => 'contract', 'source_id' => $purchase->id,
+            'counterparty_id' => $purchase->counterparty_id, 'contract_id' => $purchase->id, 'document_id' => null,
+            'description' => __('finance.derived.cargo', ['reference' => $purchase->reference, 'basis' => __('invoices.bases.'.$basis['basis'])]),
+            'amount' => $amount->toStorage(), 'currency' => $amount->currency,
+            'dimension' => $quantity->dimension->value, 'quantity_base' => $quantity->toStorage(),
+            'unit_rate' => $price->toStorage(), 'unit' => $unit->value,
+            'incurred_on' => ($operation->bl_date ?? $operation->created_at ?? CarbonImmutable::now('UTC'))->toDateString(),
+        ]];
+    }
+
+    /**
+     * Counterparties whose approved or paid invoice already bills this category, so the expectation can step aside.
+     *
+     * @return array<int, int>
+     */
+    private function invoicedBy(Operation $operation, CostCategory $category): array
+    {
+        return Invoice::query()->where('operation_id', $operation->id)->where('direction', InvoiceDirection::Payable)
+            ->whereIn('status', [InvoiceStatus::Approved, InvoiceStatus::Paid])
+            ->whereHas('lines', fn ($q) => $q->where('category', $category))
+            ->pluck('counterparty_id')->map(fn ($id) => (int) $id)->values()->toArray();
     }
 }

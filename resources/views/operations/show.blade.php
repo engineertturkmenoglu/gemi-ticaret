@@ -19,6 +19,7 @@
             @endcan
             @can('view', [App\Models\Cost::class, $operation])
                 <x-button variant="secondary" :href="route('operations.costs.index', $operation)">{{ __('finance.costs_open') }}</x-button>
+                <x-button variant="secondary" :href="route('operations.pnl', $operation)">{{ __('finance.pnl.open') }}</x-button>
             @endcan
             @can('view', [App\Models\LaytimeCalculation::class, $operation])
                 <x-button variant="secondary" :href="route('operations.laytime.show', $operation)">{{ __('laytime.open') }}</x-button>

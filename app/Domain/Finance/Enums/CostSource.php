@@ -10,6 +10,7 @@ enum CostSource: string
     case Laytime = 'laytime';
     case Claim = 'claim';
     case CarrierRate = 'carrier_rate';
+    case Contract = 'contract';
     case Invoice = 'invoice';
 
     public function isDerived(): bool

@@ -229,8 +229,13 @@ carrier's tariff expectation) and `CaseDraftFactory::fromInvoice` (receivable `i
 ✅ `CurrencyRate` (6.1: stored exchange rate, `exchange_rates` table; platform rates shared with every company, company rates
 override them for the same date and source; pair, rate DECIMAL(20,10), date, source, notes, audited; re-entering a pair/date/source
 replaces it). `ExchangeRateRepository` (exact date → newest within `finance.rate_fallback_days`, inverse derived, company before
-platform, optional source filter) and `MoneyConverter` (throws `MissingExchangeRate` rather than guessing), ⏳ `OperationPnL` (lines in original currency +
-converted with explicit rates, FX gain/loss line).
+platform, optional source filter) and `MoneyConverter` (throws `MissingExchangeRate` rather than guessing), ✅ `OperationPnl` (6.5: revenue from issued/paid
+receivable invoices net of tax, costs and credits from the operation's cost lines — `SyncDerivedCosts` now also derives
+`CostCategory::Cargo` from the purchase contract's fixed price on the invoiceable quantity, confirmed only on a real
+outturn, and steps aside for an approved cargo invoice; `PnlLine` holds each line converted twice, with the stored rate
+of its own date and of the report date, `PnlSection` revenue/cost/credit carries the sign, `OperationPnlResult` sums
+revenue/cost/credit, the result, the FX gain/loss between the two valuations, the result at closing rates, margin %,
+per-currency exposure and the lines with no rate at all).
 
 ## 8. Intelligence (Phase 7)
 

@@ -9,12 +9,15 @@
             <a href="{{ route('operations.show', $operation) }}" class="text-sm text-brand-600 hover:underline">← {{ $operation->reference }} · {{ $operation->vessel?->name ?? __('operations.no_vessel') }}</a>
             <p class="mt-1 text-sm text-slate-600">{{ __('finance.costs_subtitle', ['currency' => $currency]) }}</p>
         </div>
-        @if ($canManage)
-            <form method="POST" action="{{ route('operations.costs.sync', $operation) }}">
-                @csrf
-                <x-button variant="secondary" data-sync-costs>{{ __('finance.sync_costs') }}</x-button>
-            </form>
-        @endif
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('operations.pnl', $operation) }}" class="flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50" data-open-pnl>{{ __('finance.pnl.open') }}</a>
+            @if ($canManage)
+                <form method="POST" action="{{ route('operations.costs.sync', $operation) }}">
+                    @csrf
+                    <x-button variant="secondary" data-sync-costs>{{ __('finance.sync_costs') }}</x-button>
+                </form>
+            @endif
+        </div>
     </div>
 
     @foreach (['amount', 'description', 'cost', 'incurred_on', 'document'] as $key)

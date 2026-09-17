@@ -107,7 +107,13 @@ adjustment** · FX rates (explicit source/date) · **FX gain/loss line** · oper
 | 6.2 | Costs and carrier rates: cost categories and entries (manual and derived from laytime, claims, trips), carrier tariffs per carrier/route/mode, expected inland cost per trip | ✅ |
 | 6.3 | Invoices: payable and receivable, provisional vs final, lines, generated from contract price and reconciled quantities, price-formula manual adjustment | ✅ |
 | 6.4 | Logistics invoice reconciliation: expected vs billed per category, overbilling exception, approval needs a written reason, approved invoices become costs and replace the tariff expectation, overbilling case from the invoice | ✅ |
-| 6.5 | Operation P&L: revenue, costs, demurrage/despatch, claims and variances in original currency and converted with explicit rates, FX gain/loss line, demo data | ⏳ |
+| 6.5 | Operation P&L: cargo cost from the purchase contract, revenue from issued sales invoices net of tax, every line in its own currency and converted with the stored rate of its date, an explicit FX gain/loss line against a chosen report date, currency exposure, demo finance data | ✅ |
+
+**Phase 6 complete.** Verified: 394 tests on MySQL (money and FX figures cross-checked with bc), Larastan level 8,
+Pint, `migrate:fresh --seed`, per-slice rollback, `cargoflow:audit-verify`, and the finance screens checked in a
+headless browser at 375/768/1440 px. Demo story: MV Aurora sold at 132.50 USD/t against coal invoiced at 96.00,
+charter freight and port costs in USD and TRY, a haulage invoice 6.4 % above its tariff waiting for a decision,
+and a result of ≈ 106 k USD that loses ≈ 0.8 k to the lira drifting since the port dues were booked.
 
 ## Phase 7 — AI
 Provider abstraction · contract & SOF extraction (propose/confirm) · "Explain this operation" over

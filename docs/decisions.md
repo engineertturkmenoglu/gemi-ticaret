@@ -758,3 +758,25 @@ reconciliation; a repeated import doubles quantities.
   variance above expectation, with the invoice attached as evidence. `finance_manager` therefore gains `cases.manage`:
   the person who finds the overbilling is the person who claims it back.
 
+## ADR-051 — Operation P&L: two valuations, and the difference is a line of its own
+
+**Decision.**
+- The result of an operation is built only from what is recorded: revenue is the receivable invoices we have issued or
+  been paid, **net of tax**; costs and credits are the operation's cost lines. A received invoice nobody has approved is
+  not a cost — the tariff or contract expectation stands in for it until someone decides.
+- The cargo itself becomes a derived cost from the purchase contract's fixed price on the quantity we would invoice, and
+  is only `confirmed` when that quantity is a real outturn (draft survey, tally or weighbridge total) — the final stage
+  falls back to the bill of lading, and a fallback is an estimate. A formula-priced purchase derives nothing; its
+  settlement arrives as an invoice, and an approved cargo invoice replaces the derived line.
+- Every line is converted **twice** with stored rates: with the rate of its own date, which is what the result is built
+  on, and with the rate of the report date. The difference is reported as a single **FX gain/loss** line rather than
+  spread across the categories, so a swing caused by the currency is never read as a trading result. Both the historical
+  result and the result at closing rates are shown, and each line keeps the rate (value, pair, source) it was valued
+  with — an inverse-derived rate is displayed as the pair it actually is (`1 TRY = 0.0240153698 USD`), not silently
+  flipped.
+- A line whose currency has no stored rate is listed apart with a link to add the rate, and is left out of every total:
+  a missing rate is a gap to close, not a zero.
+- Net position per currency is reported next to the FX line, so the exposure behind the number is visible.
+- The report date is a company-local calendar day and defaults to today; it can be moved to revalue at any past date.
+- Seeing the result needs `finance.view` (the same right as costs), never a role name.
+

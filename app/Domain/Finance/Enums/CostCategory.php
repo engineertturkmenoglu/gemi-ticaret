@@ -9,6 +9,7 @@ namespace App\Domain\Finance\Enums;
  */
 enum CostCategory: string
 {
+    case Cargo = 'cargo';
     case Freight = 'freight';
     case Demurrage = 'demurrage';
     case Despatch = 'despatch';

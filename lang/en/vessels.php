@@ -3,6 +3,28 @@
 declare(strict_types=1);
 
 return [
+    'record' => [
+        'title' => 'Her record with us',
+        'help' => 'Her voyages, how fast she discharged and what her laytime cost — each figure read from the operation it belongs to.',
+        'none' => 'She has not carried anything for us yet.',
+        'voyages' => 'Voyages',
+        'active' => ':count still running',
+        'carried' => 'Cargo carried',
+        'per_day' => ':rate per day on average',
+        'no_rate' => 'not enough weighings for a rate',
+        'exceptions' => 'Open exceptions',
+        'clean' => ':pct % of voyages with none open',
+        'laytime_net' => 'Laytime, net',
+        'laytime_split' => ':demurrage demurrage · :despatch despatch',
+        'claims' => 'Open claims',
+        'claimed' => ':amount claimed',
+        'result' => 'Result of her voyages',
+        'result_help' => 'Only voyages with figures recorded; the rest are left out rather than counted as nothing.',
+        'voyage' => 'Voyage',
+        'quantity' => 'Bill of lading',
+        'rate' => 'Per day',
+        'laytime' => 'Demurrage / despatch',
+    ],
     'title' => 'Vessels',
     'subtitle' => 'Vessels your company charters, nominates or receives cargo from.',
     'new' => 'New vessel',

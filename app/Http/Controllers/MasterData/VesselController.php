@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\MasterData;
 
+use App\Domain\Identity\Enums\Permission;
 use App\Domain\Integrations\Contracts\SanctionsList;
 use App\Domain\Integrations\Contracts\VesselPositionProvider;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
+use App\Domain\Reporting\Services\VesselRecordReport;
 use App\Domain\Vessel\Actions\EnrichVesselParticulars;
 use App\Domain\Vessel\Actions\SaveVessel;
 use App\Domain\Vessel\Contracts\VesselDataProviderInterface;
@@ -63,7 +65,7 @@ final class VesselController extends Controller
         return redirect()->route('vessels.show', $vessel)->with('status', __('vessels.flash.saved'));
     }
 
-    public function show(Vessel $vessel, VesselDataProviderInterface $provider, SanctionsList $list, VesselPositionProvider $positions): View
+    public function show(Request $request, Vessel $vessel, VesselDataProviderInterface $provider, SanctionsList $list, VesselPositionProvider $positions, VesselRecordReport $record): View
     {
         Gate::authorize('view', $vessel);
 
@@ -85,6 +87,10 @@ final class VesselController extends Controller
                     'reported' => $point->reported_at->toIso8601String(),
                 ])->all(),
             'providerConfigured' => $positions->isConfigured(),
+            // The sailing record needs operations rights; what it earned needs finance rights as well.
+            'record' => $request->user()?->can(Permission::OperationsView->value) === true
+                ? $record->for($vessel, $request->user()->can(Permission::FinanceView->value))
+                : null,
         ]);
     }
 

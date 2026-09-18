@@ -3,6 +3,28 @@
 declare(strict_types=1);
 
 return [
+    'record' => [
+        'title' => 'Gemi karnesi',
+        'help' => 'Seferleri, tahliye hızı ve staryasının bize maliyeti — her rakam ait olduğu operasyondan okunur.',
+        'none' => 'Bizim için henüz yük taşımadı.',
+        'voyages' => 'Sefer',
+        'active' => ':count tanesi sürüyor',
+        'carried' => 'Taşınan yük',
+        'per_day' => 'günde ortalama :rate',
+        'no_rate' => 'hız için yeterli tartım yok',
+        'exceptions' => 'Açık istisna',
+        'clean' => 'seferlerin %:pct’inde hiç açık yok',
+        'laytime_net' => 'Starya, net',
+        'laytime_split' => ':demurrage demuraj · :despatch despatch',
+        'claims' => 'Açık talep',
+        'claimed' => ':amount talep edildi',
+        'result' => 'Seferlerinin sonucu',
+        'result_help' => 'Yalnızca rakamı kayıtlı seferler; gerisi sıfır sayılmak yerine dışarıda bırakılır.',
+        'voyage' => 'Sefer',
+        'quantity' => 'Konşimento',
+        'rate' => 'Günlük',
+        'laytime' => 'Demuraj / despatch',
+    ],
     'title' => 'Gemiler',
     'subtitle' => 'Şirketinizin kiraladığı, nomine ettiği veya yük teslim aldığı gemiler.',
     'new' => 'Yeni gemi',

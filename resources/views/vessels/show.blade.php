@@ -39,6 +39,10 @@
         @endif
     </x-card>
 
+    @if ($record)
+        @include('vessels.record', ['record' => $record])
+    @endif
+
     @include('integrations.position', ['vessel' => $vessel])
 
     @include('integrations.screening', ['subject' => $vessel, 'screenRoute' => route('vessels.screen', $vessel)])

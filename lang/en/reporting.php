@@ -26,6 +26,7 @@ return [
     ],
     'gaps' => [
         'no_bl_quantity' => 'No bill of lading quantity is recorded for the operations under way, so cargo in progress cannot be totalled.',
+        'voyage_limit' => 'Only her :count most recent voyages are counted here.',
         'unconverted' => ':count amount(s) have no stored exchange rate and are left out of the totals.',
     ],
 ];

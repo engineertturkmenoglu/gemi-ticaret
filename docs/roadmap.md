@@ -156,6 +156,8 @@ what it did. Nothing a customer depends on may break because a third party is un
 
 | 8.6 | Vessel position on a map: a sighting is asked for as soon as an IMO or MMSI is recorded (on the queue, never in the request), and the vessel page draws the last known position and the recent track on an OpenStreetMap map, still labelled with its age and still feeding no figure | ✅ |
 
+| 8.7 | Vessel record: her voyages with what she carried, how fast she discharged, open exceptions, what her laytime cost and what the voyages made — read through the services that own each figure, with money gathered only for a reader who may see money | ✅ |
+
 **Phase 8 complete.** Verified: 451 tests on MySQL, Larastan level 8, Pint, `migrate:fresh --seed`, per-slice
 rollback, `cargoflow:audit-verify`, and every integration screen checked in a headless browser at 375/768/1440 px
 **with nothing configured** — the state every customer starts in, and the one that proves the core does not depend

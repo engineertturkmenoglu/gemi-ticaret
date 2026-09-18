@@ -307,6 +307,14 @@ raises `NothingToExport` rather than sending an empty batch. ✅ `DeliverErpExpo
 exports nothing again, and a failure is recorded on the batch with its reason. Seeing batches needs `finance.view`;
 preparing and sending need `integrations.manage`.
 
+✅ `VesselRecordReport` → `VesselRecord` (8.7: one vessel's last 25 voyages with the bill of lading figure, what
+was discharged, the average per day, open exceptions, and — when the reader may see money — demurrage, despatch,
+open claims with what is claimed, and the result of the voyages that have figures). Read through
+`OperationProgressReport`, the saved `LaytimeCalculation` and `OperationPnl`, so the vessel page cannot tell a
+different story from the operation behind it; `cleanShare()` is the share of her voyages with no open exception.
+The sailing record needs `operations.view`, the money `finance.view` as well — and what a reader may not see is
+**not gathered**, not hidden in the template.
+
 ## 8. Intelligence (Phase 7)
 
 ✅ `AiProvider` (7.1: interface with `NullAiProvider` — the default whenever the switch is off or no key is set —

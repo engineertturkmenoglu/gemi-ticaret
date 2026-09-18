@@ -169,6 +169,8 @@ on any third party.
 |---|---|---|
 | 9.1 | Per-vessel logistics: an operation carries several vessels, each with her own bill of lading and her own trucks; a trip names the ship it was loaded from (compulsory once there are two, in the form, offline and in a spreadsheet import), ship → truck → destination and both differences are followed per vessel and still add up to the operation, and the operation's own figure becomes every ship's papers added up | ✅ |
 
+| 9.2 | The operation as the hub: a lifecycle strip at the top (which step, when each was reached, what is ahead), one bar carrying every part of the operation with what is waiting in each — offered only where the person may go — on the operation and on every screen underneath it, and each vessel's last known position with a map of them, inside the operation | ✅ |
+
 ## Later (moat)
 Anonymized cross-tenant benchmarking (aggregate only) · tamper-evident audit anchoring
 (external timestamping).

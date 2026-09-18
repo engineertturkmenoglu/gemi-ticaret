@@ -13,7 +13,7 @@
 <x-layouts.app :title="__('reconciliation.title').' · '.$operation->reference">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            <a href="{{ route('operations.show', $operation) }}" class="text-sm text-brand-600 hover:underline">← {{ $operation->reference }} · {{ $operation->vessel?->name ?? __('operations.no_vessel') }}</a>
+            <x-operation-nav :operation="$operation" current="reconciliation" />
             <p class="mt-1 text-sm text-slate-600">{{ __('reconciliation.subtitle', ['commodity' => $operation->commodity->name]) }}</p>
         </div>
         <div class="flex flex-wrap gap-2">

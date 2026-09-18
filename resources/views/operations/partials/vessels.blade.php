@@ -21,6 +21,11 @@
                         <p class="text-xs text-slate-500">
                             {{ __('operations.vessels.trips', ['count' => $link->legs]) }}
                             @if ($link->inTransit > 0) · {{ __('trips.summary.in_transit') }}: {{ $link->inTransit }}@endif
+                            @php($position = $link->vesselUlid ? ($positions[$link->vesselUlid] ?? null) : null)
+                            @if ($position)
+                                · <span data-vessel-position="{{ $link->vesselUlid }}">{{ $position->coordinates() }}</span>
+                                <span @class(['ml-1 rounded-full px-1.5', 'bg-amber-100 text-amber-900' => $position->isStale(), 'bg-slate-100 text-slate-600' => ! $position->isStale()])>{{ __('integrations.position.age', ['age' => $position->ageMinutes()]) }}</span>
+                            @endif
                         </p>
                     </div>
 
@@ -72,6 +77,18 @@
                 </li>
             @endforeach
         </ul>
+
+        @if (($fleet ?? []) !== [])
+            {{-- Where her ships are now. Reported by a provider, never a figure anything is based on. --}}
+            <div
+                class="mt-4 h-64 w-full overflow-hidden rounded-lg border border-slate-200"
+                data-vessel-map
+                data-fleet="{{ json_encode($fleet) }}"
+                role="img"
+                aria-label="{{ __('operations.vessels.map_alt') }}"
+            ></div>
+            <p class="mt-2 text-xs text-slate-500">{{ __('integrations.position.not_evidence') }}</p>
+        @endif
 
         @if ($chain->hasSeveralVessels())
             <dl class="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-sm lg:grid-cols-4">

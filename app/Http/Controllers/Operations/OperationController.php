@@ -18,14 +18,17 @@ use App\Domain\Operation\Services\OperationVesselRegistry;
 use App\Domain\Sof\Enums\PortSide;
 use App\Domain\Sof\Services\PortCallProgress;
 use App\Domain\Sof\Services\StatusSuggestion;
+use App\Domain\Time\Services\DisplayTime;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Operations\OperationRequest;
 use App\Models\Commodity;
 use App\Models\Counterparty;
 use App\Models\Operation;
+use App\Models\OperationStatusChange;
 use App\Models\Port;
 use App\Models\User;
 use App\Models\Vessel;
+use App\Models\VesselPositionReport;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -81,12 +84,13 @@ final class OperationController extends Controller
         return redirect()->route('operations.show', $operation)->with('status', __('operations.flash.created', ['reference' => $operation->reference]));
     }
 
-    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention, PortCallProgress $progress, StatusSuggestion $suggestion, OperationProgressReport $report, CargoChainReport $chain, OperationVesselRegistry $vessels): View
+    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention, PortCallProgress $progress, StatusSuggestion $suggestion, OperationProgressReport $report, CargoChainReport $chain, OperationVesselRegistry $vessels, DisplayTime $time): View
     {
         Gate::authorize('view', $operation);
 
         $operation->load([
             'commodity', 'vessel', 'loadPort', 'dischargePort', 'supplier', 'buyer', 'agent',
+            'operationVessels.vessel:id,ulid,name',
             'statusChanges' => fn ($q) => $q->with('changedBy:id,name')->orderByDesc('changed_at'),
             'documents' => fn ($q) => $q->with('uploadedBy:id,name')->latest('id'),
             'contracts' => fn ($q) => $q->with('counterparty:id,name'),
@@ -108,7 +112,9 @@ final class OperationController extends Controller
             'suggestion' => $suggestion->next($operation, $discharge),
             'suggestionEvidence' => $suggestion->evidence($discharge),
             'progress' => $report->for($operation),
+            ...$this->lifecycle($operation, $time),
             'chain' => $chain->for($operation),
+            ...$this->positions($operation),
             // Ships not already on the operation; a vessel appears on it once.
             'vesselOptions' => Vessel::query()->whereNull('archived_at')
                 ->whereNotIn('id', $vessels->all($operation)->pluck('vessel_id')->all())
@@ -152,6 +158,77 @@ final class OperationController extends Controller
         }
 
         return redirect()->route('operations.show', $operation)->with('status', __('operations.flash.transitioned', ['status' => $to->label()]));
+    }
+
+    /**
+     * Where each of her ships was last seen. Third-party data, shown with its age and feeding no
+     * figure — but shown here, because looking it up somewhere else is one screen too many.
+     *
+     * @return array{positions: array<string, VesselPositionReport>, fleet: list<array{name: string, lat: float, lon: float, reported: string}>}
+     */
+    private function positions(Operation $operation): array
+    {
+        $vessels = $operation->operationVessels->loadMissing('vessel');
+        $ids = $vessels->pluck('vessel_id')->all();
+
+        $latest = $ids === [] ? collect() : VesselPositionReport::query()->whereIn('vessel_id', $ids)
+            ->orderByDesc('reported_at')->orderByDesc('id')->get()
+            ->unique('vessel_id')->keyBy('vessel_id');
+
+        $positions = [];
+        $fleet = [];
+        foreach ($vessels as $parcel) {
+            $position = $latest->get($parcel->vessel_id);
+            if (! $position instanceof VesselPositionReport) {
+                continue;
+            }
+            $positions[$parcel->vessel->ulid] = $position;
+            $fleet[] = [
+                'name' => $parcel->vessel->name,
+                'lat' => (float) $position->latitude,
+                'lon' => (float) $position->longitude,
+                'reported' => $position->reported_at->toIso8601String(),
+            ];
+        }
+
+        return ['positions' => $positions, 'fleet' => $fleet];
+    }
+
+    /**
+     * The operation's own lifecycle as a strip: what is done (and when), where it stands, what is ahead.
+     *
+     * @return array{steps: list<array{status: OperationStatus, state: string, date: string|null}>, stepNumber: int, stepperPct: int, nextStep: OperationStatus|null}
+     */
+    private function lifecycle(Operation $operation, DisplayTime $time): array
+    {
+        $flow = array_filter(OperationStatus::cases(), fn (OperationStatus $status) => $status !== OperationStatus::Cancelled);
+        // The first time each status was reached; the history is loaded newest first, so the earliest wins.
+        $reached = $operation->statusChanges->keyBy(fn (OperationStatusChange $change): string => $change->to_status->value);
+        $current = $operation->status;
+        $position = $current === OperationStatus::Cancelled ? count($flow) - 1 : $current->order();
+
+        $steps = [];
+        foreach ($flow as $index => $status) {
+            $change = $reached->get($status->value);
+            $steps[] = [
+                'status' => $status,
+                'state' => match (true) {
+                    $index < $position => 'done',
+                    $index === $position => 'current',
+                    default => 'ahead',
+                },
+                'date' => $change instanceof OperationStatusChange ? $time->local($change->changed_at)->isoFormat('D MMM') : null,
+            ];
+        }
+
+        $next = $flow[$position + 1] ?? null;
+
+        return [
+            'steps' => $steps,
+            'stepNumber' => $position + 1,
+            'stepperPct' => (int) round($position / (count($flow) - 1) * 100),
+            'nextStep' => $current->isTerminal() ? null : $next,
+        ];
     }
 
     /**

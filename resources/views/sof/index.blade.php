@@ -6,7 +6,7 @@
 <x-layouts.app :title="__('sof.title').' · '.$operation->reference">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            <a href="{{ route('operations.show', $operation) }}" class="text-sm text-brand-600 hover:underline">← {{ $operation->reference }} · {{ $operation->vessel?->name ?? __('operations.no_vessel') }}</a>
+            <x-operation-nav :operation="$operation" current="sof" />
             <p class="mt-1 text-sm text-slate-600">{{ __('sof.subtitle', ['port' => $port->name, 'zone' => $port->timezone]) }}</p>
         </div>
         <nav class="flex rounded-lg border border-slate-200 bg-white p-1 text-sm" aria-label="{{ __('sof.fields.port_side') }}">

@@ -222,7 +222,10 @@ final class AnomalyDetectionTest extends TestCase
             ->assertSee('data-anomaly="leg_shortage"', false)->assertSee(__('anomalies.rules.deadfreight.title'))->assertSee('data-detect', false);
         $this->actingAs($this->manager)->get('/anomalies?severity=critical')->assertOk()
             ->assertSee('data-anomaly="leg_shortage"', false)->assertDontSee('data-anomaly="leg_gain"', false)->assertSee('OP-ANOM');
-        $this->actingAs($this->manager)->get("/operations/{$this->operation->ulid}")->assertOk()->assertSee('data-open-exceptions', false);
+        // The operation's own bar carries the count, so what is waiting is visible before clicking.
+        $this->actingAs($this->manager)->get("/operations/{$this->operation->ulid}")->assertOk()
+            ->assertSee('data-nav-section="exceptions"', false)
+            ->assertSee('data-operation-stepper', false);
 
         $this->actingAs($this->manager)->post("/operations/{$this->operation->ulid}/anomalies/detect")
             ->assertSessionHas('status', __('anomalies.flash.detected', ['active' => 9, 'created' => 0, 'reopened' => 0, 'resolved' => 0]));

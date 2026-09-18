@@ -1082,3 +1082,25 @@ to get one — repainting sixty Blade files — would have left the next screen 
   tabular by default, so columns of tonnes line up.
 - Every change is a class in a shared component or the layout; no `data-*` hook moved, which is why the whole
   suite stayed green through the repaint.
+
+## ADR-066 — The operation is the hub, and it says where it stands
+
+**Context.** Everything about a cargo hangs off its operation, but the screens around it were reached
+through a row of ten look-alike buttons, and each of those screens offered only a way back. Moving from the
+trips to the laytime meant two clicks through the operation, and nothing on the page said how far the work
+had got or what was next.
+
+**Decision.**
+- One list — `OperationNavigator` — defines what belongs to an operation, in the order the work happens:
+  statement of facts, trips, quantities, exceptions, reconciliation, laytime, cases, costs, invoices,
+  result, explanation. Each entry is offered only to someone the gate allows, and carries the one number
+  worth seeing before clicking (open exceptions, trips, open cases, invoices).
+- The same list renders on the operation and on every screen underneath it (`<x-operation-nav>`), so from
+  anywhere inside an operation every other part of it is one click away, with a breadcrumb back to the
+  operation and its vessel. The ad-hoc "← OP-…" links are gone.
+- A lifecycle strip sits at the top of the operation: each status, the date it was reached, the one it is
+  on now and the ones ahead, with a fill bar. It states where the work stands; it does not act — moving the
+  operation on stays in "Next steps", where its blockers and the reason for cancelling live.
+- The vessels' last known positions are shown **inside** the operation, in the chain panel and on one map
+  of her ships, instead of only on each vessel's own page. It stays what it was: third-party data, shown
+  with its age, feeding no figure.

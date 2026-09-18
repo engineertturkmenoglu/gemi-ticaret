@@ -9,7 +9,7 @@
 @endphp
 <x-layouts.app :title="__('quantities.title').' · '.$operation->reference">
     <div>
-        <a href="{{ route('operations.show', $operation) }}" class="text-sm text-brand-600 hover:underline">← {{ $operation->reference }} · {{ $operation->vessel?->name ?? __('operations.no_vessel') }}</a>
+            <x-operation-nav :operation="$operation" current="quantities" />
         <p class="mt-1 text-sm text-slate-600">{{ __('quantities.subtitle', ['commodity' => $operation->commodity->name, 'load' => $operation->loadPort->name, 'discharge' => $operation->dischargePort->name]) }}</p>
     </div>
 

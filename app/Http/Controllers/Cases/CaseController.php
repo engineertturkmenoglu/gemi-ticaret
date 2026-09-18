@@ -52,7 +52,12 @@ final class CaseController extends Controller
         $filters = $request->validate([
             'status' => ['nullable', Rule::in(['active', 'closed', ...array_map(fn (CaseStatus $s) => $s->value, CaseStatus::cases())])],
             'type' => ['nullable', Rule::enum(CaseType::class)],
+            'operation' => ['nullable', 'ulid'],
         ]);
+
+        $operation = isset($filters['operation'])
+            ? Operation::query()->where('ulid', $filters['operation'])->first()
+            : null;
 
         $cases = CaseFile::query()
             ->when($filters['status'] ?? null, fn ($q, string $status) => match ($status) {
@@ -61,6 +66,7 @@ final class CaseController extends Controller
                 default => $q->where('status', $status),
             })
             ->when($filters['type'] ?? null, fn ($q, string $type) => $q->where('type', $type))
+            ->when($operation, fn ($q, Operation $o) => $q->where('operation_id', $o->id))
             ->with(['operation:id,ulid,reference', 'counterparty:id,name', 'owner:id,name'])
             ->latest('id')->paginate(30)->withQueryString();
 

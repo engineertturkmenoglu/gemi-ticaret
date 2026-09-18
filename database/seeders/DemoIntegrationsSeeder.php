@@ -88,6 +88,9 @@ class DemoIntegrationsSeeder extends Seeder
             foreach ([
                 ['MV Aurora', 36.5901, 36.1731, 0.2, 0.0, 'TRISK', 'Moored', 35],
                 ['MV Levant Star', 35.2104, 33.8802, 11.6, 284.0, 'TRISK', 'Under way using engine', 95],
+                // The two ships of the split cargo: one sailed away after discharging, one is still at anchor.
+                ['MV Toros', 37.9402, 27.2681, 10.4, 271.0, 'ITTAR', 'Under way using engine', 140],
+                ['MV Kilikya', 36.6612, 35.9955, 0.0, 0.0, 'TRISK', 'At anchor', 60],
             ] as [$vesselName, $lat, $lon, $speed, $course, $destination, $status, $ageMinutes]) {
                 $vessel = Vessel::query()->where('name', $vesselName)->first();
                 if ($vessel === null) {

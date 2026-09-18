@@ -16,7 +16,7 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
             @if ($operation)
-                <a href="{{ route('operations.show', $operation) }}" class="text-sm text-brand-600 hover:underline">← {{ $operation->reference }}</a>
+                <x-operation-nav :operation="$operation" current="exceptions" />
             @endif
             <p class="mt-1 text-sm text-slate-600">{{ __('anomalies.subtitle') }}</p>
         </div>

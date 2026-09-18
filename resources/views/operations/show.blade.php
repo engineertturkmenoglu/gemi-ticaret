@@ -1,48 +1,29 @@
 @inject('quantities', 'App\Domain\Measurement\Services\QuantityFormatter')
 <x-layouts.app :title="$operation->reference">
+    @include('operations.partials.stepper')
+
     <div class="flex flex-col gap-4">
-        <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-                @include('operations.partials.status-badge', ['status' => $operation->status])
-                @if ($operation->title)<span class="text-sm text-slate-600">{{ $operation->title }}</span>@endif
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    @include('operations.partials.status-badge', ['status' => $operation->status])
+                    @if ($operation->title)<span class="text-sm text-slate-600">{{ $operation->title }}</span>@endif
+                </div>
+                <p class="mt-2 font-serif text-xl font-semibold text-slate-900">{{ $operation->vessel?->name ?? __('operations.no_vessel') }}@if ($chain->hasSeveralVessels()) <span class="font-sans text-sm font-medium text-brass-700">{{ __('operations.vessels.and_more', ['count' => count($chain->links) - 1]) }}</span>@endif <span class="text-slate-400">·</span> {{ $operation->commodity->name }}</p>
+                <p class="text-sm text-slate-600">{{ $operation->loadPort->label() }} → {{ $operation->dischargePort->label() }}</p>
             </div>
-            <p class="mt-2 font-serif text-xl font-semibold text-slate-900">{{ $operation->vessel?->name ?? __('operations.no_vessel') }}@if ($chain->hasSeveralVessels()) <span class="font-sans text-sm font-medium text-brass-700">{{ __('operations.vessels.and_more', ['count' => count($chain->links) - 1]) }}</span>@endif <span class="text-slate-400">·</span> {{ $operation->commodity->name }}</p>
-            <p class="text-sm text-slate-600">{{ $operation->loadPort->label() }} → {{ $operation->dischargePort->label() }}</p>
+            <div class="flex flex-wrap gap-2">
+                @can('capture', [App\Models\TransportLeg::class, $operation])
+                    <x-button :href="route('operations.trips.capture', $operation)">{{ __('trips.open_capture') }}</x-button>
+                @endcan
+                @can('update', $operation)
+                    <x-button variant="secondary" :href="route('operations.edit', $operation)">{{ __('operations.edit') }}</x-button>
+                @endcan
+            </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-            @can('viewAny', [App\Models\Anomaly::class, $operation])
-                @php($openExceptions = App\Models\Anomaly::query()->where('operation_id', $operation->id)->active()->count())
-                <x-button variant="secondary" :href="route('operations.anomalies.index', $operation)">{{ __('anomalies.open') }}@if ($openExceptions > 0) <span class="rounded-full bg-amber-100 px-2 text-xs text-amber-900" data-open-exceptions>{{ $openExceptions }}</span>@endif</x-button>
-            @endcan
-            @can('viewAny', App\Models\Invoice::class)
-                <x-button variant="secondary" :href="route('invoices.index', ['operation' => $operation->ulid])">{{ __('invoices.open') }}</x-button>
-            @endcan
-            @can('explain', $operation)
-                <x-button variant="secondary" :href="route('operations.explanation', $operation)">{{ __('ai.explain.open') }}</x-button>
-            @endcan
-            @can('view', [App\Models\Cost::class, $operation])
-                <x-button variant="secondary" :href="route('operations.costs.index', $operation)">{{ __('finance.costs_open') }}</x-button>
-                <x-button variant="secondary" :href="route('operations.pnl', $operation)">{{ __('finance.pnl.open') }}</x-button>
-            @endcan
-            @can('view', [App\Models\LaytimeCalculation::class, $operation])
-                <x-button variant="secondary" :href="route('operations.laytime.show', $operation)">{{ __('laytime.open') }}</x-button>
-            @endcan
-            @can('view', [App\Models\ReconciliationRun::class, $operation])
-                <x-button variant="secondary" :href="route('operations.reconciliation.show', $operation)">{{ __('reconciliation.open') }}</x-button>
-            @endcan
-            @can('viewVesselFigures', [App\Models\MeasurementEvent::class, $operation])
-                <x-button variant="secondary" :href="route('operations.quantities.index', $operation)">{{ __('quantities.open') }}</x-button>
-            @endcan
-            @can('viewAny', [App\Models\TransportLeg::class, $operation])
-                <x-button variant="secondary" :href="route('operations.trips.index', $operation)">{{ __('trips.open_trips') }}</x-button>
-            @endcan
-            @can('viewAny', [App\Models\SofEvent::class, $operation])
-                <x-button variant="secondary" :href="route('operations.sof.index', $operation)">{{ __('sof.open') }}</x-button>
-            @endcan
-            @can('update', $operation)
-                <x-button variant="secondary" :href="route('operations.edit', $operation)">{{ __('operations.edit') }}</x-button>
-            @endcan
-        </div>
+
+        {{-- Every part of the operation, one click away, with what is waiting in each. --}}
+        <x-operation-nav :operation="$operation" current="overview" :breadcrumb="false" />
     </div>
 
     @if ($attentionReasons !== [])

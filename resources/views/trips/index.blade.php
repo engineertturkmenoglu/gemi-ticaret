@@ -8,7 +8,7 @@
 <x-layouts.app :title="__('trips.title').' · '.$operation->reference">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-            <a href="{{ route('operations.show', $operation) }}" class="text-sm text-brand-600 hover:underline">← {{ $operation->reference }} · {{ $operation->vessel?->name }}</a>
+            <x-operation-nav :operation="$operation" current="trips" />
             <p class="mt-1 text-sm text-slate-600">{{ __('trips.subtitle') }}</p>
         </div>
         @can('capture', [App\Models\TransportLeg::class, $operation])
@@ -43,7 +43,7 @@
     </form>
 
     @if ($chain->hasSeveralVessels() || $chain->hasUnassigned())
-        @include('operations.partials.vessels', ['chain' => $chain, 'vesselOptions' => []])
+        @include('operations.partials.vessels', ['chain' => $chain, 'vesselOptions' => [], 'positions' => [], 'fleet' => []])
     @endif
 
     @error('photo')

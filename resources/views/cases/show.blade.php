@@ -9,6 +9,8 @@
     $payable = $case->direction === App\Domain\Cases\Enums\ClaimDirection::Payable;
 @endphp
 <x-layouts.app :title="$case->reference">
+    <x-operation-nav :operation="$case->operation" current="cases" />
+
     <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
             <a href="{{ route('cases.index') }}" class="text-sm text-brand-600 hover:underline">← {{ __('cases.title') }}</a>

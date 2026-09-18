@@ -6,6 +6,8 @@
     $time = app(App\Domain\Time\Services\DisplayTime::class);
 @endphp
 <x-layouts.app :title="$invoice->number">
+    <x-operation-nav :operation="$invoice->operation" current="invoices" />
+
     <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
             <a href="{{ route('invoices.index') }}" class="text-sm text-brand-600 hover:underline">← {{ __('invoices.title') }}</a>

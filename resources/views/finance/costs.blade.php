@@ -6,7 +6,7 @@
 <x-layouts.app :title="__('finance.costs_title').' · '.$operation->reference">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            <a href="{{ route('operations.show', $operation) }}" class="text-sm text-brand-600 hover:underline">← {{ $operation->reference }} · {{ $operation->vessel?->name ?? __('operations.no_vessel') }}</a>
+            <x-operation-nav :operation="$operation" current="costs" />
             <p class="mt-1 text-sm text-slate-600">{{ __('finance.costs_subtitle', ['currency' => $currency]) }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">

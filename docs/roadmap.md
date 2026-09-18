@@ -132,7 +132,11 @@ stays fully functional with AI switched off.
 | 7.3 | Contract terms extraction: a proposal per field from an uploaded charter party or contract (PDF, image or text sent as an attachment, integrity checked first), each proposed value typed against a closed list of 21 terms and carrying the quote it came from, a review screen with accept/edit/reject per field, applying refused while anything is undecided and otherwise written through `SaveContract` with confidence `ai_extracted`; `ai.confirm` is a separate right from `ai.use` | ✅ |
 | 7.4 | Statement of facts extraction: proposed entries (type, port side, times in the port's own local time) from a document, each quoting its line; reviewed and confirmed or corrected one by one, written through `RecordSofEvent` with confidence `ai_extracted` and converted to UTC by the system; re-reading the same document adds nothing twice | ✅ |
 | 7.5 | Executive view: deterministic portfolio roll-up (operations under way and cargo in progress, open exceptions by severity, claims and their deadlines, demurrage running, invoices awaiting a decision, result of finished operations) read through the services that own each figure, with an optional AI reading that cites them | ✅ |
-| 7.6 | AI-drafted claim letters from the case evidence pack, edited and sent by a person, stored as correspondence | ⏳ |
+| 7.6 | AI-drafted claim letters from the claim's own facts, every money and quantity figure in the draft checked against those facts before it is kept, edited and saved by a person as outgoing correspondence | ✅ |
+
+**Phase 7 complete.** Verified: 426 tests on MySQL, Larastan level 8, Pint, `migrate:fresh --seed`, per-slice
+rollback, `cargoflow:audit-verify`, and every AI screen checked in a headless browser at 375/768/1440 px with AI
+switched off — which is the state that matters most, since nothing here may depend on a provider being reachable.
 
 ## Phase 8 — Integrations
 AIS · ERP · weighbridge · email/WhatsApp ingestion · weather · FX · OCR · **sanctions screening

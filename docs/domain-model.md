@@ -286,6 +286,15 @@ through `SaveContract` — the same validation and audit trail as a hand-typed c
 `ai_extracted` and the document on the audit entry. `ContractPolicy::propose` needs `ai.use` + `contracts.manage`;
 `AiProposalPolicy::confirm` needs `ai.confirm` + `contracts.manage`, a separate authority from using AI at all.
 
+✅ `CaseFactPack` + ✅ `DraftClaimLetter` (7.6: prompt `claim-letter@1` returns `{subject, body}` written only from
+the claim's own facts — no clause references, no market practice, gaps left out rather than written around — and the
+draft is kept only if every money or quantity figure in it appears in those facts (`unsupportedFigures()` reads
+separators both ways, so an ambiguous figure is accepted and an invented one is named). A draft is an
+`AiInterpretation` with purpose `claim_letter` against the case (`ai_interpretations.case_file_id`), never
+correspondence: the record is created when a person saves **their own edited text** through `AddCaseNote` as an
+outgoing note. `CaseFilePolicy::draftLetter` needs `ai.use` on top of managing the case; saving correspondence never
+needed AI at all.
+
 ✅ `PortfolioFactPack` + ✅ `ExplainPortfolio` (7.5: prompt `executive@1`, the same discipline as
 `ExplainOperation` — only the given facts, no new arithmetic, every claim cited, gaps stated — leading with what is
 time-critical; the stored interpretation has no `operation_id`, so `ai_interpretations.operation_id` became nullable).

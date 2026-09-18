@@ -19,7 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property string $ulid
  * @property int $company_id
- * @property int $operation_id
+ * @property int|null $operation_id
+ * @property int|null $case_file_id
  * @property AiPurpose $purpose
  * @property string $fact_fingerprint
  * @property string $locale
@@ -58,6 +59,14 @@ class AiInterpretation extends Model
     public function citedIds(): array
     {
         return $this->cited === null || $this->cited === '' ? [] : explode(',', $this->cited);
+    }
+
+    /**
+     * @return BelongsTo<CaseFile, $this>
+     */
+    public function caseFile(): BelongsTo
+    {
+        return $this->belongsTo(CaseFile::class, 'case_file_id');
     }
 
     /**

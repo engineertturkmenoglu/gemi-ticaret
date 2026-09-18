@@ -19,6 +19,8 @@ use App\Domain\Cases\Services\CaseCalendar;
 use App\Domain\Cases\Services\CaseDraftFactory;
 use App\Domain\Cases\Services\CaseRecoveryKpis;
 use App\Domain\Cases\Services\ClaimDocumentChecklist;
+use App\Domain\Intelligence\Services\AiGateway;
+use App\Domain\Intelligence\Services\DraftClaimLetter;
 use App\Domain\Invoicing\Services\InvoiceReconciliation;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Http\Controllers\Controller;
@@ -105,15 +107,20 @@ final class CaseController extends Controller
         return redirect()->route('cases.show', $case)->with('status', __('cases.flash.opened', ['reference' => $case->reference]));
     }
 
-    public function show(CaseFile $case, ClaimDocumentChecklist $checklist): View
+    public function show(CaseFile $case, ClaimDocumentChecklist $checklist, DraftClaimLetter $letters): View
     {
         Gate::authorize('view', $case);
 
         $case->loadMissing(['operation.vessel', 'counterparty', 'owner', 'documents.uploadedBy', 'notes' => fn ($q) => $q->with('user:id,name')->orderByDesc('occurred_on')->orderByDesc('id'), 'evidence.subject']);
 
+        $letterPack = $letters->pack($case);
+
         return view('cases.show', [
             'case' => $case,
             'checklist' => $checklist->for($case),
+            'aiEnabled' => app(AiGateway::class)->isEnabled(),
+            'letter' => $letters->stored($case, $letterPack, app()->getLocale()),
+            'letterGaps' => count($letterPack->missing()),
             'attachable' => Anomaly::query()->where('operation_id', $case->operation_id)->active()
                 ->whereNotIn('id', $case->evidence->where('evidence_type', 'anomaly')->pluck('evidence_id'))->limit(50)->get(),
             ...$this->formOptions($case->operation),

@@ -158,6 +158,7 @@ return [
         'out' => 'sent',
     ],
     'evidence_types' => [
+        'invoice' => 'Invoice',
         'laytime_calculation' => 'Laytime calculation',
         'sof_event' => 'SOF event',
         'anomaly' => 'Exception',

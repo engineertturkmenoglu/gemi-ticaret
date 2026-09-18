@@ -157,6 +157,39 @@
 
     @include('documents.panel', ['parent' => $case, 'documents' => $case->documents])
 
+    @can('draftLetter', $case)
+        <x-card :title="__('ai.letter.title')" :description="__('ai.letter.help')">
+            @error('ai')<div role="alert" class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" data-ai-error>{{ $message }}</div>@enderror
+            @error('body')<div role="alert" class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
+
+            @if (! $aiEnabled)
+                <p class="text-sm text-slate-600" data-ai-off>{{ __('ai.explain.disabled') }}</p>
+            @else
+                <form method="POST" action="{{ route('cases.letter.draft', $case) }}">
+                    @csrf
+                    @if ($letter)<input type="hidden" name="refresh" value="1">@endif
+                    <x-button variant="secondary" data-draft-letter>{{ $letter ? __('ai.letter.again') : __('ai.letter.draft') }}</x-button>
+                    @if ($letterGaps > 0)<span class="ml-2 text-xs text-amber-800" data-letter-gaps>{{ __('ai.letter.gaps', ['count' => $letterGaps]) }}</span>@endif
+                </form>
+            @endif
+
+            @if ($letter)
+                <form method="POST" action="{{ route('cases.letter.send', $case) }}" class="mt-4 space-y-3">
+                    @csrf
+                    <div>
+                        <label for="letter-body" class="block text-sm font-medium text-slate-700">{{ __('ai.letter.body') }}</label>
+                        <textarea id="letter-body" name="body" rows="16" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm" data-letter-body>{{ old('body', $letter->body) }}</textarea>
+                        <p class="mt-1 text-xs text-slate-500">{{ __('ai.letter.body_hint', ['model' => $letter->interaction?->model ?? '—', 'version' => $letter->prompt_version]) }}</p>
+                    </div>
+                    <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
+                        <div class="sm:w-64"><x-input name="external_reference" :label="__('cases.fields.external_reference')" optional /></div>
+                        <x-button data-send-letter>{{ __('ai.letter.save') }}</x-button>
+                    </div>
+                </form>
+            @endif
+        </x-card>
+    @endcan
+
     @if ($canManage && ! $case->status->isClosed())
         <x-card :title="__('cases.edit_title')">
             <form method="POST" action="{{ route('cases.update', $case) }}" class="space-y-4">

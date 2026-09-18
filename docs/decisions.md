@@ -890,3 +890,23 @@ reconciliation; a repeated import doubles quantities.
 - Access is `dashboard.executive`, defined as a Gate rather than a policy because the subject is the company
   itself; the reading additionally needs `ai.use`, so an executive without AI rights still gets every figure.
 
+## ADR-057 — A claim letter is drafted by a model and sent by a person, and its figures are checked
+
+**Decision.**
+- The draft is written only from the claim's own facts: what happened, what is claimed, what evidence is
+  attached, what the checklist still wants, what has been written so far. The prompt forbids quoting contract
+  clauses, legal authorities or market practice — the model has not been given the contract, and an invented
+  clause reference is worse than none — and forbids writing around a gap.
+- A letter is the one place where an invented figure would leave the building, so the draft is checked
+  deterministically before it is kept: **every money or quantity figure in it must appear in the facts**. A
+  draft with an unsupported figure is refused and the figure is named. Separators are read both ways (1.240 is
+  a thousand in one locale and one and a quarter in another), so an ambiguous figure is accepted and only a
+  genuinely absent one is refused; one and two digit integers are ignored, because "within 14 days" is counting,
+  not claiming.
+- The draft is **not correspondence**. It is stored as an interpretation against the case, and the record is
+  created only when a person saves their own edited text, through the same `AddCaseNote` action a hand-written
+  letter goes through — direction out, dated in the company's calendar, with the counterparty's reference if
+  there is one. What leaves the building is the text a person signed off, never the model's.
+- Drafting needs `ai.use` on top of managing the claim; recording correspondence needs neither, because it never
+  did.
+

@@ -158,6 +158,7 @@ return [
         'out' => 'gönderildi',
     ],
     'evidence_types' => [
+        'invoice' => 'Fatura',
         'laytime_calculation' => 'Laytime hesabı',
         'sof_event' => 'SOF olayı',
         'anomaly' => 'İstisna',

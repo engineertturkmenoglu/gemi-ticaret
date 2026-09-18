@@ -30,4 +30,12 @@ final class CaseFilePolicy
     {
         return $user->can(Permission::CasesManage->value) && $user->can('view', $case->loadMissing('operation')->operation);
     }
+
+    /**
+     * Asking a model to draft a claim letter — the letter is sent by a person, as correspondence.
+     */
+    public function draftLetter(User $user, CaseFile $case): bool
+    {
+        return $user->can(Permission::AiUse->value) && $this->manage($user, $case);
+    }
 }

@@ -14,6 +14,7 @@ use App\Http\Controllers\Finance\ExchangeRateController;
 use App\Http\Controllers\Finance\PnlController;
 use App\Http\Controllers\Imports\TripImportController;
 use App\Http\Controllers\Intelligence\AiSettingsController;
+use App\Http\Controllers\Intelligence\ClaimLetterController;
 use App\Http\Controllers\Intelligence\ContractProposalController;
 use App\Http\Controllers\Intelligence\ExplanationController;
 use App\Http\Controllers\Intelligence\SofProposalController;
@@ -101,6 +102,8 @@ Route::middleware(['auth'])->group(function (): void {
         Route::put('cases/{case}', [CaseController::class, 'update'])->name('cases.update');
         Route::post('cases/{case}/transition', [CaseController::class, 'transition'])->name('cases.transition');
         Route::post('cases/{case}/notes', [CaseController::class, 'note'])->name('cases.notes.store');
+        Route::post('cases/{case}/letter-draft', [ClaimLetterController::class, 'draft'])->middleware('throttle:10,1')->name('cases.letter.draft');
+        Route::post('cases/{case}/letter', [ClaimLetterController::class, 'send'])->name('cases.letter.send');
         Route::post('cases/{case}/recoveries', [CaseController::class, 'recovery'])->name('cases.recoveries.store');
         Route::post('cases/{case}/agreements', [CaseController::class, 'agreement'])->name('cases.agreements.store');
         Route::post('cases/{case}/evidence', [CaseController::class, 'evidence'])->name('cases.evidence.store');

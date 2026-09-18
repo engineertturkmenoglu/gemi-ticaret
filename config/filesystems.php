@@ -51,6 +51,16 @@ return [
             'report' => true,
         ],
 
+        // Files that arrived by e-mail and are not documents yet: held apart until someone files them.
+        'inbound' => [
+            'driver' => env('INBOUND_DISK_DRIVER', 'local'),
+            'root' => storage_path('app/private/inbound'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

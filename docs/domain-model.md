@@ -286,6 +286,17 @@ is shown. Positions are **not** in any AI fact pack and feed no laytime, quantit
 `cargoflow:refresh-positions` runs hourly for vessels on operations that are under way; fetching needs
 `integrations.manage`.
 
+✅ `InboundAddress` (8.4: `slug.<32-char token>@<inbound domain>`, matched on the token alone — the readable half
+is a convenience and is never trusted — rotatable per company). ✅ `ReceiveInboundMail` turns a provider's parsed
+e-mail into ✅ `InboundMessage` + ✅ `InboundAttachment`: files are sniffed and size-checked like any upload and held
+on a separate `inbound` disk, **outside the document store**, until they are filed. A message naming exactly one of
+this company's operations files itself through `StoreDocument` (uploader null, a note saying which address it came
+from); a message naming none or several keeps what it named in `matched_reference` and waits in the queue, where a
+person picks the operation and document type or discards it with a note. A provider retrying the same
+`provider_message_id` is not a second e-mail, and a file the document store refuses is marked with the reason
+rather than silently dropped. `InboundMessagePolicy` follows document rights (`documents.view` to see the queue,
+`documents.upload` to file), and the webhook itself is authenticated only by `integrations.inbound_secret`.
+
 ## 8. Intelligence (Phase 7)
 
 ✅ `AiProvider` (7.1: interface with `NullAiProvider` — the default whenever the switch is off or no key is set —

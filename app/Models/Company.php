@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $ulid
  * @property string $name
  * @property string $slug
+ * @property string|null $inbound_token
  * @property string|null $country_code
  * @property CompanyStatus $status
  * @property string $default_locale

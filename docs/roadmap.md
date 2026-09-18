@@ -151,7 +151,7 @@ what it did. Nothing a customer depends on may break because a third party is un
 | 8.1 | Integration framework and the first real feed: `ExchangeRateFeed` behind a null default, the Turkish central bank bulletin read per quoted unit, platform rates written with the source and date they were published under, every call recorded (outcome, items, latency, reason), a daily scheduled sync and a throttled manual fetch behind `integrations.manage` | ✅ |
 | 8.2 | Sanctions screening: counterparties and vessels against a CSV list the operator supplies, matched by identifier or by name through legal forms and diacritics, every result recorded with the list's digest as its version — a clean one too — and a match raising a critical exception on the operations that party is on, cleared only by a person with a reason | ✅ |
 | 8.3 | Vessel positions (AIS): any vendor answering a URL with JSON, mapped by configuration; each sighting kept with the provider's own timestamp and shown with its age and a plain statement that it is not our record; fetched hourly only for vessels on operations under way, and feeding no laytime, quantity or money figure | ✅ |
-| 8.4 | Inbound documents: an e-mail address per company that files attachments against the operation they name, with everything unmatched queued for a person | ⏳ |
+| 8.4 | Inbound documents: a secret address per company, a webhook authenticated by a shared secret, attachments held apart from the document store until an unambiguous reference — or a person — files them, with retries, unknown addresses and refused file types all handled without telling a sender anything | ✅ |
 | 8.5 | ERP export: invoices and cost lines as a signed file or webhook, idempotent, with what was exported and when | ⏳ |
 
 ## Later (moat)

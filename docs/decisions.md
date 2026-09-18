@@ -973,3 +973,26 @@ reconciliation; a repeated import doubles quantities.
   because that is what a provider sends and what a map needs, but nothing here relaxes the rule that no column
   is binary floating point.
 
+## ADR-061 — What arrives by e-mail is not a document until something says which record it belongs to
+
+**Decision.**
+- Attachments land on a separate `inbound` disk, not in the document store. Anyone who learns an address can
+  post files to it, so nothing an unknown sender sent is a document until an unambiguous reference — or a
+  person — files it against a record.
+- A message naming **exactly one** of this company's operations files itself; naming none or several does not.
+  Two references is not a choice this system may make for anyone, so the queue shows what the message named and
+  lets a person decide. What was named and what it was matched to are stored apart, so a wrong match can be
+  explained.
+- The address carries a 32-character secret token and is matched on that token alone; the readable company slug
+  in front of it is a convenience for humans. The token is rotatable, and the screen says plainly that whoever
+  knows the address can post to it.
+- The webhook is authenticated by a shared secret and nothing else — it is the one door no user opens. **With no
+  secret configured it refuses everything**, rather than defaulting open. An address nobody owns gets the same
+  bland acceptance as a real one, so a sender learns nothing about which companies exist.
+- Files keep the document store's own rules: the bytes are sniffed, the size is checked, and a refused type is
+  marked with its reason instead of disappearing. A provider retrying the same message id is not a second
+  e-mail.
+- A document filed this way has **no uploader**, because nobody in the company uploaded it; it carries a note
+  saying which address it arrived from. Inventing a system user to sign for it would be a lie in the audit
+  trail.
+

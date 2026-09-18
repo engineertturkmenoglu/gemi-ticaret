@@ -52,6 +52,11 @@ raised as an exception on the operations that party is on, for a person to clear
 operations under way (`cargoflow:refresh-positions`) and shown with their age. They locate a ship and feed no
 laytime, quantity or money figure.
 
+`INBOUND_MAIL_DOMAIN` and `INBOUND_MAIL_SECRET` switch on documents by e-mail: each company gets an address
+(`slug.<token>@domain`), a mail provider posts parsed messages to `POST /webhooks/inbound-mail` with the secret in
+`X-Cargoflow-Secret`, and attachments are filed against the operation the message names — everything else waits in
+`Documents by e-mail` for a person. With no secret set the webhook refuses everything.
+
 AI is off unless `AI_ENABLED=true` and `ANTHROPIC_API_KEY` are set; every screen works without it, and
 `Settings → AI` shows the provider, a connection test and the spend to date against `AI_MONTHLY_BUDGET_USD`.
 

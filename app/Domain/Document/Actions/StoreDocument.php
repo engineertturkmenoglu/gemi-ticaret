@@ -42,7 +42,10 @@ final readonly class StoreDocument
         private TenantContext $tenant,
     ) {}
 
-    public function __invoke(User $actor, HasDocuments&Model $parent, UploadedFile $file, DocumentType $type, ?string $title = null, ?string $notes = null): Document
+    /**
+     * @param  User|null  $actor  null when the file arrived by e-mail and nobody in this company uploaded it
+     */
+    public function __invoke(?User $actor, HasDocuments&Model $parent, UploadedFile $file, DocumentType $type, ?string $title = null, ?string $notes = null): Document
     {
         // Sniff the actual bytes; never trust the client name, header or extension-based guesses.
         $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file((string) $file->getRealPath());
@@ -86,7 +89,7 @@ final readonly class StoreDocument
                     'mime_type' => $mime,
                     'size_bytes' => $size,
                     'sha256' => $sha256,
-                    'uploaded_by_user_id' => $actor->id,
+                    'uploaded_by_user_id' => $actor?->id,
                     'notes' => $notes,
                 ])->save();
 

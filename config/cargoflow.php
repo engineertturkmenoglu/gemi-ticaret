@@ -43,6 +43,11 @@ return [
         ],
         // A sighting older than this is shown as stale rather than as current.
         'position_stale_minutes' => (int) env('AIS_STALE_MINUTES', 360),
+        // Inbound documents by e-mail: the domain addresses are formed on, and the secret the mail provider
+        // must present. With no secret set the webhook refuses everything, which is the safe default.
+        'inbound_domain' => env('INBOUND_MAIL_DOMAIN', ''),
+        'inbound_secret' => env('INBOUND_MAIL_SECRET', ''),
+        'inbound_max_attachment_bytes' => (int) env('INBOUND_MAX_ATTACHMENT_BYTES', 26214400),
     ],
 
     /*

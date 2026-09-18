@@ -56,9 +56,12 @@ final class RoleManagementTest extends TestCase
         $this->actingAs($this->owner)->get('/settings/roles')
             ->assertOk()
             ->assertSee('Night shift planner')
-            ->assertSee(SystemRole::OperationsManager->label())
-            ->assertSee(__('ui.nav.roles'))
-            ->assertSee(__('ui.nav.audit'));
+            ->assertSee(SystemRole::OperationsManager->label());
+
+        // Configuration lives behind one door; what is on it depends on what you may configure.
+        $this->actingAs($this->owner)->get('/settings')->assertOk()
+            ->assertSee('data-settings-section="roles"', false)
+            ->assertSee('data-settings-section="audit"', false);
     }
 
     #[Test]
@@ -70,6 +73,9 @@ final class RoleManagementTest extends TestCase
         $this->actingAs($fieldOperator)->get('/settings/roles/create')->assertForbidden();
         $this->actingAs($fieldOperator)->post('/settings/roles', ['name' => 'Sneaky', 'permissions' => [Permission::RolesManage->value]])->assertForbidden();
         $this->actingAs($fieldOperator)->get('/dashboard')->assertDontSee(__('ui.nav.roles'));
+        $this->actingAs($fieldOperator)->get('/settings')->assertOk()
+            ->assertDontSee('data-settings-section="roles"', false)
+            ->assertDontSee('data-settings-section="audit"', false);
 
         $this->assertFalse(Role::query()->where('name', 'Sneaky')->exists());
     }

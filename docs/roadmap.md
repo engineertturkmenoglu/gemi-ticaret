@@ -171,6 +171,10 @@ on any third party.
 
 | 9.2 | The operation as the hub: a lifecycle strip at the top (which step, when each was reached, what is ahead), one bar carrying every part of the operation with what is waiting in each — offered only where the person may go — on the operation and on every screen underneath it, and each vessel's last known position with a map of them, inside the operation | ✅ |
 
+| 10.1 | The owner's own home page: how much work was finished this month, quarter, year or over twelve months, against the same window before it; what is under way and what is waiting; cargo delivered and trips run; what is open right now, with money only where money may be seen — and twelve months of it drawn | ✅ |
+| 10.2 | Fewer doors: daily navigation trimmed to the work, records grouped, and nine configuration screens behind one settings page; one search box for a plate, a reference, an invoice number, a ship or a company, finding only what the person may already open | ✅ |
+| 10.3 | Lists leave as spreadsheets (operations and trips, filters and all, with cells Excel reads as text) and every screen prints as a document | ✅ |
+
 ## Later (moat)
 Anonymized cross-tenant benchmarking (aggregate only) · tamper-evident audit anchoring
 (external timestamping).

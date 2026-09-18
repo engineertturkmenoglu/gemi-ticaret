@@ -29,11 +29,13 @@ use App\Models\Port;
 use App\Models\User;
 use App\Models\Vessel;
 use App\Models\VesselPositionReport;
+use App\Support\Export\CsvStream;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class OperationController extends Controller
 {
@@ -64,6 +66,52 @@ final class OperationController extends Controller
             'statusOptions' => OperationStatus::options(),
             'attention' => $attention,
         ]);
+    }
+
+    /**
+     * The same list you are looking at, as a spreadsheet — filters and all.
+     */
+    public function export(Request $request, OperationAttention $attention, CsvStream $csv, DisplayTime $time): StreamedResponse
+    {
+        Gate::authorize('viewAny', Operation::class);
+
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(OperationStatus::class)],
+            'attention' => ['nullable', 'boolean'],
+        ]);
+
+        $query = Operation::query()
+            ->with(['vessel:id,name', 'commodity:id,name', 'loadPort:id,unlocode', 'dischargePort:id,unlocode'])
+            ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where(fn ($w) => $w
+                ->where('reference', 'like', '%'.addcslashes($term, '%_\\').'%')
+                ->orWhere('title', 'like', '%'.addcslashes($term, '%_\\').'%')))
+            ->when($filters['status'] ?? null, fn ($q, string $status) => $q->where('status', $status))
+            ->when((bool) ($filters['attention'] ?? false), fn ($q) => $attention->scope($q))
+            ->orderByDesc('id');
+
+        return $csv->download('operations-'.now()->format('Y-m-d').'.csv', [
+            __('operations.fields.reference'), __('operations.fields.title'), __('operations.fields.status'),
+            __('operations.fields.vessel'), __('operations.fields.commodity'), __('operations.fields.load_port'),
+            __('operations.fields.discharge_port'), __('operations.fields.bl_quantity'), __('operations.fields.eta_discharge'),
+        ], function (callable $write) use ($query, $time): void {
+            $query->chunk(200, function ($operations) use ($write, $time): void {
+                /** @var Operation $operation */
+                foreach ($operations as $operation) {
+                    $write([
+                        $operation->reference,
+                        (string) $operation->title,
+                        $operation->status->label(),
+                        (string) $operation->vessel?->name,
+                        $operation->commodity->name,
+                        (string) $operation->loadPort->unlocode,
+                        (string) $operation->dischargePort->unlocode,
+                        (string) ($operation->bl_quantity_original ?? ''),
+                        $operation->eta_discharge !== null ? $time->format($operation->eta_discharge) : '',
+                    ]);
+                }
+            });
+        });
     }
 
     public function create(): View

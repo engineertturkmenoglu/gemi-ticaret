@@ -14,10 +14,7 @@
 
     @php
         $navItems = array_values(array_filter($mainNav ?? [], fn (array $item): bool => $item['visible']));
-        $settingsItems = array_values(array_filter([
-            ['route' => 'account.profile', 'label' => __('ui.nav.profile'), 'active' => request()->routeIs('account.*'), 'visible' => true],
-            ...($settingsNav ?? []),
-        ], fn (array $item): bool => $item['visible']));
+        $recordItems = array_values(array_filter($recordsNav ?? [], fn (array $item): bool => $item['visible']));
         // One rule for every navigation link, so the page you are on is marked the same way everywhere:
         // a brass rule on the left and a lighter ground, never a colour swap that shouts.
         $navLink = fn (bool $active): array => [
@@ -34,6 +31,7 @@
 
         {{-- Sidebar: off-canvas drawer below lg, static column from lg --}}
         <aside
+            data-app-shell
             id="app-nav"
             class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] -translate-x-full overflow-y-auto bg-slate-900 text-slate-300 transition-transform lg:static lg:z-auto lg:min-h-dvh lg:w-64 lg:translate-x-0"
             :class="{ 'translate-x-0': navOpen, '-translate-x-full': !navOpen }"
@@ -78,27 +76,49 @@
                     @endforeach
                 </ul>
 
-                <div>
-                    <p class="px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{{ __('ui.nav.settings') }}</p>
-                    <ul class="mt-2 space-y-0.5">
-                        @foreach ($settingsItems as $item)
-                            <li>
-                                <a href="{{ route($item['route']) }}" @class($navLink($item['active'])) @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
-                            </li>
-                        @endforeach
+                @if ($recordItems !== [])
+                    <div>
+                        <p class="px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{{ __('ui.nav.records') }}</p>
+                        <ul class="mt-2 space-y-0.5">
+                            @foreach ($recordItems as $item)
+                                <li>
+                                    <a href="{{ route($item['route']) }}" @class($navLink($item['active'])) @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                @if ($settingsVisible ?? false)
+                    {{-- Nine configuration screens behind one door; a shipping desk opens them rarely. --}}
+                    <ul class="space-y-0.5 border-t border-white/10 pt-4">
+                        <li><a href="{{ route('settings.hub') }}" @class($navLink($settingsActive ?? false)) @if ($settingsActive ?? false) aria-current="page" @endif>{{ __('ui.nav.settings') }}</a></li>
                     </ul>
-                </div>
+                @endif
             </nav>
         </aside>
 
         <div class="min-w-0 flex-1">
-            <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-slate-50/90 px-4 backdrop-blur sm:px-6">
+            <header data-app-shell class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-slate-50/90 px-4 backdrop-blur sm:px-6">
                 <button type="button" class="-ml-2 rounded p-2 text-slate-600 hover:bg-slate-100 lg:hidden" @click="navOpen = true" aria-controls="app-nav" :aria-expanded="navOpen.toString()">
                     <span class="sr-only">{{ __('ui.open_menu') }}</span>
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5"/></svg>
                 </button>
 
                 <h1 class="min-w-0 flex-1 truncate text-lg font-semibold text-slate-900">{{ $title ?? '' }}</h1>
+
+                @if ($currentCompany)
+                    {{-- A plate or a reference, from any screen. "/" puts the cursor here. --}}
+                    <form method="GET" action="{{ route('search') }}" class="hidden md:block" x-data @keydown.window.slash.prevent="$refs.q.focus()">
+                        <label for="global-search" class="sr-only">{{ __('search.title') }}</label>
+                        <input id="global-search" x-ref="q" name="q" type="search" value="{{ request('q') }}" placeholder="{{ __('search.placeholder') }}"
+                               class="w-48 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm shadow-slate-900/[0.03] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 lg:w-64">
+                    </form>
+                    <a href="{{ route('search') }}" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 md:hidden">
+                        <span class="sr-only">{{ __('search.title') }}</span>
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></svg>
+                    </a>
+                @endif
 
                 @if ($currentCompany)
                     <a href="{{ route('notifications.index') }}" class="relative flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900" data-notifications-bell>

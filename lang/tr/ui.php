@@ -19,6 +19,7 @@ return [
     'optional' => 'isteğe bağlı',
     'none' => 'Yok',
     'inherit_company_default' => 'Şirket varsayılanını kullan (:value)',
+    'export_csv' => 'CSV indir',
     'nav' => [
         'main' => 'Ana menü',
         'dashboard' => 'Kontrol paneli',
@@ -33,6 +34,7 @@ return [
         'commodities' => 'Yük tanımları',
         'vessels' => 'Gemiler',
         'ports' => 'Limanlar',
+        'records' => 'Kayıtlar',
         'settings' => 'Ayarlar',
         'company' => 'Şirket ayarları',
         'members' => 'Üyeler',

@@ -27,6 +27,7 @@ return [
     'gaps' => [
         'no_bl_quantity' => 'Yürüyen operasyonlar için konşimento miktarı kayıtlı değil, bu yüzden taşınan yük toplanamıyor.',
         'voyage_limit' => 'Burada yalnızca son :count seferi sayılıyor.',
+        'result_limit' => 'Sonuçta yalnızca en son 50 tamamlanmış operasyon sayılıyor.',
         'unconverted' => ':count tutarın kayıtlı kuru yok ve toplamlara girmiyor.',
     ],
 ];

@@ -129,6 +129,36 @@
     }
 }
 
+/* On paper: no navigation, no controls, full width — the screen becomes a document. */
+@media print {
+    [data-app-shell],
+    [data-operation-nav],
+    [data-period],
+    form {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    main {
+        max-width: none !important;
+        padding: 0 !important;
+    }
+
+    section,
+    li,
+    tr {
+        break-inside: avoid;
+    }
+
+    a[href] {
+        text-decoration: none;
+        color: inherit;
+    }
+}
+
 @layer components {
     /* A hairline eyebrow above a section title: the one place brass appears by default. */
     .eyebrow {

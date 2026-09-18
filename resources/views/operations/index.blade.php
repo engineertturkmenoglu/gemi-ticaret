@@ -2,9 +2,12 @@
 <x-layouts.app :title="__('operations.title')">
     <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <p class="max-w-2xl text-sm text-slate-600">{{ __('operations.subtitle') }}</p>
-        @can('create', App\Models\Operation::class)
-            <x-button :href="route('operations.create')" class="w-full sm:w-auto">{{ __('operations.new') }}</x-button>
-        @endcan
+        <div class="flex flex-wrap gap-2">
+            <x-button variant="secondary" :href="route('operations.export', request()->query())">{{ __('ui.export_csv') }}</x-button>
+            @can('create', App\Models\Operation::class)
+                <x-button :href="route('operations.create')">{{ __('operations.new') }}</x-button>
+            @endcan
+        </div>
     </div>
 
     @if ($attentionCount > 0)

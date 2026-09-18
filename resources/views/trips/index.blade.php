@@ -16,6 +16,7 @@
                 @can('create', [App\Models\ImportBatch::class, $operation])
                     <x-button variant="secondary" :href="route('operations.trips.imports.create', $operation)">{{ __('imports.open') }}</x-button>
                 @endcan
+                <x-button variant="secondary" :href="route('operations.trips.export', [$operation, ...request()->query()])">{{ __('ui.export_csv') }}</x-button>
                 <x-button variant="secondary" :href="route('operations.trips.offline', $operation)">{{ __('trips.offline.open') }}</x-button>
                 <x-button :href="route('operations.trips.capture', $operation)">{{ __('trips.open_capture') }}</x-button>
             </div>

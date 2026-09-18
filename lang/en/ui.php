@@ -19,6 +19,7 @@ return [
     'optional' => 'optional',
     'none' => 'None',
     'inherit_company_default' => 'Use company default (:value)',
+    'export_csv' => 'Export CSV',
     'nav' => [
         'main' => 'Main navigation',
         'dashboard' => 'Dashboard',
@@ -33,6 +34,7 @@ return [
         'commodities' => 'Commodities',
         'vessels' => 'Vessels',
         'ports' => 'Ports',
+        'records' => 'Records',
         'settings' => 'Settings',
         'company' => 'Company settings',
         'members' => 'Members',

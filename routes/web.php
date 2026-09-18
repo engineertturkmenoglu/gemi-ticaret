@@ -41,11 +41,13 @@ use App\Http\Controllers\Operations\OperationVesselController;
 use App\Http\Controllers\Quantities\VesselFigureController;
 use App\Http\Controllers\Reconciliation\ReconciliationController;
 use App\Http\Controllers\Reporting\ExecutiveDashboardController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Settings\AuditLogController;
 use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Settings\InvitationController;
 use App\Http\Controllers\Settings\MemberController;
 use App\Http\Controllers\Settings\RoleController;
+use App\Http\Controllers\Settings\SettingsHubController;
 use App\Http\Controllers\Sof\SofEventController;
 use App\Http\Controllers\Sof\SofEventTypeController;
 use App\Http\Controllers\Tenancy\SwitchCompanyController;
@@ -81,6 +83,8 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('contracts/{contract}/operations', [ContractController::class, 'link'])->name('contracts.operations.link');
         Route::delete('contracts/{contract}/operations/{operation}', [ContractController::class, 'unlink'])->name('contracts.operations.unlink');
 
+        // Any list a person is looking at can leave as a spreadsheet, with its filters applied.
+        Route::get('operations/export.csv', [OperationController::class, 'export'])->middleware('throttle:20,1')->name('operations.export');
         Route::resource('operations', OperationController::class)->except('destroy');
         // A cargo can come off several ships: the vessels of one operation, each with her own parcel.
         Route::post('operations/{operation}/vessels', [OperationVesselController::class, 'store'])->name('operations.vessels.store');
@@ -90,6 +94,7 @@ Route::middleware(['auth'])->group(function (): void {
         Route::put('sof-events/{event}', [SofEventController::class, 'update'])->name('sof-events.update');
         Route::delete('sof-events/{event}', [SofEventController::class, 'destroy'])->name('sof-events.destroy');
         Route::get('operations/{operation}/trips', [TripController::class, 'index'])->name('operations.trips.index');
+        Route::get('operations/{operation}/trips/export.csv', [TripController::class, 'export'])->middleware('throttle:20,1')->name('operations.trips.export');
         Route::get('operations/{operation}/trips/capture', [TripController::class, 'capture'])->name('operations.trips.capture');
         Route::get('operations/{operation}/trips/offline', [TripController::class, 'offline'])->name('operations.trips.offline');
         Route::prefix('capture-api/operations/{operation}')->name('capture-api.')->middleware('throttle:600,1')->group(function (): void {
@@ -195,6 +200,12 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('sanctions-screenings/{screening}/clear', [SanctionsController::class, 'clear'])->name('sanctions-screenings.clear');
         Route::post('vessels/{vessel}/fetch-particulars', [VesselController::class, 'fetchParticulars'])->middleware('throttle:10,1')->name('vessels.fetch-particulars');
         Route::post('counterparties/{counterparty}/contacts/{contact}/anonymize', [CounterpartyContactController::class, 'anonymize'])->name('counterparties.contacts.anonymize');
+
+        // One box for a plate, a reference, an invoice number or a ship's name.
+        Route::get('search', SearchController::class)->middleware('throttle:60,1')->name('search');
+
+        // One door for everything that is configured rather than operated.
+        Route::get('settings', SettingsHubController::class)->name('settings.hub');
 
         Route::prefix('settings')->name('settings.')->group(function (): void {
             Route::get('company', [CompanySettingsController::class, 'edit'])->name('company.edit');

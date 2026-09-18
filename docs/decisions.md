@@ -1104,3 +1104,30 @@ had got or what was next.
 - The vessels' last known positions are shown **inside** the operation, in the chain panel and on one map
   of her ships, instead of only on each vessel's own page. It stays what it was: third-party data, shown
   with its age, feeding no figure.
+
+## ADR-067 — A home page for the owner, one door for settings, one box for search
+
+**Context.** The home page told a member what needed attention and nothing about the business. The
+owner's own questions — how much did we finish this month, how much is moving, how much cargo actually
+landed — had no screen. Meanwhile the daily navigation carried twenty entries, nine of which are opened
+a few times a year, and there was no way to look something up by the thing in your hand: a plate.
+
+**Decision.**
+- **A period is a calendar, not an instant.** `ReportingPeriod` bounds this month, quarter, year and the
+  last twelve months in the company's own time zone, and compares each with the *same length* of window
+  immediately before it — so a month-to-date is compared with the same days of the month before, never
+  with a full month.
+- `CompanyPulseReport` answers with bounded aggregates over evidence already recorded: operations that
+  reached "completed" inside the window (from the status history, not from where they stand now), cargo
+  weighed in at the destination, trips run, and what is open right now. Money is gathered only for
+  someone with finance rights, and the result of a window reads at most fifty finished operations before
+  it says it is a sample.
+- **Settings are configured, not operated**, so they live behind one door (`/settings`) grouped into you
+  and the company, reference data, connections and trust. The daily navigation keeps the work, with the
+  master data under one "Records" heading.
+- **One search box**, in the header of every screen and on "/" from the keyboard, over the things people
+  hold: a plate, an operation reference, a waybill or ticket number, an invoice, a ship, a company. Each
+  kind is searched only if the person may already open it, so search is never a way around a permission.
+- **Lists leave as spreadsheets** with their filters applied, through one streamer that quotes any cell
+  Excel would read as a formula, and **every screen prints as a document**: the navigation, the bars and
+  the forms are left off paper.

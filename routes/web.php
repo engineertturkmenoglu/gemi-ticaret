@@ -34,6 +34,7 @@ use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Operations\OperationController;
 use App\Http\Controllers\Quantities\VesselFigureController;
 use App\Http\Controllers\Reconciliation\ReconciliationController;
+use App\Http\Controllers\Reporting\ExecutiveDashboardController;
 use App\Http\Controllers\Settings\AuditLogController;
 use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Settings\InvitationController;
@@ -120,6 +121,8 @@ Route::middleware(['auth'])->group(function (): void {
         Route::delete('costs/{cost}', [CostController::class, 'destroy'])->name('costs.destroy');
         Route::get('operations/{operation}/pnl', [PnlController::class, 'show'])->name('operations.pnl');
         Route::post('contracts/{contract}/term-proposals', [ContractProposalController::class, 'store'])->middleware('throttle:10,1')->name('contracts.term-proposals.store');
+        Route::get('executive', [ExecutiveDashboardController::class, 'show'])->name('executive.show');
+        Route::post('executive/reading', [ExecutiveDashboardController::class, 'explain'])->middleware('throttle:20,1')->name('executive.reading');
         Route::post('operations/{operation}/sof-proposals', [SofProposalController::class, 'store'])->middleware('throttle:10,1')->name('operations.sof-proposals.store');
         Route::get('sof-proposals/{proposal}', [SofProposalController::class, 'show'])->name('sof-proposals.show');
         Route::post('sof-proposals/{proposal}/apply', [SofProposalController::class, 'apply'])->name('sof-proposals.apply');

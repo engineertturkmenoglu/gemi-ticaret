@@ -25,6 +25,7 @@ return [
         'invoices' => 'Faturalar',
         'cases' => 'Vakalar ve talepler',
         'anomalies' => 'İstisnalar',
+        'executive' => 'Yönetim',
         'operations' => 'Operasyonlar',
         'contracts' => 'Sözleşmeler',
         'logistics' => 'Lojistik',

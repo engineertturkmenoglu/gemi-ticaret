@@ -36,6 +36,7 @@ final readonly class AppLayoutComposer
             'mainNav' => [
                 ['route' => 'dashboard', 'label' => __('ui.nav.dashboard'), 'active' => $this->request->routeIs('dashboard'), 'visible' => true],
                 ['route' => 'operations.index', 'label' => __('ui.nav.operations'), 'active' => $this->request->routeIs('operations.*') && ! $this->request->routeIs('operations.anomalies.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::OperationsView->value)],
+                ['route' => 'executive.show', 'label' => __('ui.nav.executive'), 'active' => $this->request->routeIs('executive.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::DashboardExecutive->value)],
                 ['route' => 'anomalies.index', 'label' => __('ui.nav.anomalies'), 'active' => $this->request->routeIs('anomalies.*', 'operations.anomalies.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::ReconciliationView->value)],
                 ['route' => 'invoices.index', 'label' => __('ui.nav.invoices'), 'active' => $this->request->routeIs('invoices.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::FinanceView->value)],
                 ['route' => 'cases.index', 'label' => __('ui.nav.cases'), 'active' => $this->request->routeIs('cases.*'), 'visible' => $user instanceof User && $this->tenant->hasCompany() && $user->can(Permission::CasesView->value)],

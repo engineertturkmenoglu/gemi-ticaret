@@ -25,6 +25,7 @@ return [
         'invoices' => 'Invoices',
         'cases' => 'Cases & claims',
         'anomalies' => 'Exceptions',
+        'executive' => 'Executive',
         'operations' => 'Operations',
         'contracts' => 'Contracts',
         'logistics' => 'Logistics',

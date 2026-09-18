@@ -870,3 +870,23 @@ reconciliation; a repeated import doubles quantities.
   right to confirm would just move the work to someone with no stake in it. Confirming still needs
   `sof.manage` as well, so an AI reader with no timeline rights cannot write to it.
 
+## ADR-056 — The executive view is a roll-up, never a second opinion
+
+**Decision.**
+- Every figure on the executive view is read through the service that owns it: `OperationProgressReport` for the
+  operations under way, `OperationPnl` for the finished ones, `InvoiceReconciliation` for overbilling,
+  `CaseFile` for claims and their deadlines. The dashboard therefore cannot disagree with the screen it
+  summarises — there is no second implementation of any number on it.
+- Active operations are read in full but capped at 25. A larger portfolio gets a stated sample rather than a
+  page that takes a minute: a slow dashboard is a dashboard nobody opens.
+- Cross-currency amounts are converted with the stored rate of each record's own date. What cannot be converted
+  is counted and listed as a gap — the total says "these amounts are not in me", never silently absorbs a zero.
+- The AI reading is optional and governed by the same rules as "Explain this operation": only the given facts,
+  no new arithmetic, every claim cited or the answer is refused, gaps stated. It is told to lead with what is
+  time-critical (a time bar, demurrage running, an invoice above the records) rather than what is merely large.
+- A portfolio reading belongs to no operation, so `ai_interpretations.operation_id` is nullable and the stored
+  answer is keyed by the fingerprint of the portfolio facts. A figure moving anywhere in the portfolio makes the
+  reading stale by construction.
+- Access is `dashboard.executive`, defined as a Gate rather than a policy because the subject is the company
+  itself; the reading additionally needs `ai.use`, so an executive without AI rights still gets every figure.
+

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Anomaly\Services\AnomalyDetectionTrigger;
+use App\Domain\Identity\Enums\Permission;
 use App\Domain\Intelligence\Contracts\AiProvider;
 use App\Domain\Intelligence\Providers\ClaudeProvider;
 use App\Domain\Intelligence\Providers\NullAiProvider;
@@ -60,6 +61,7 @@ use Illuminate\Http\Client\Factory as Http;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -104,6 +106,9 @@ class AppServiceProvider extends ServiceProvider
         Operation::updated(fn (Operation $operation) => $operation->wasChanged('status') ? AnomalyDetectionTrigger::operationChanged($operation->id) : null);
 
         // Stable polymorphic names: audit rows (hashed) and role assignments must survive class renames.
+        // The executive dashboard is a permission, not a role: whoever holds it sees the portfolio.
+        Gate::define('viewExecutiveDashboard', fn (User $user): bool => $user->can(Permission::DashboardExecutive->value));
+
         Relation::enforceMorphMap([
             'user' => User::class,
             'company' => Company::class,

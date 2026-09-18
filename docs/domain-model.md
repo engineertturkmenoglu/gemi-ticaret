@@ -237,6 +237,18 @@ of its own date and of the report date, `PnlSection` revenue/cost/credit carries
 revenue/cost/credit, the result, the FX gain/loss between the two valuations, the result at closing rates, margin %,
 per-currency exposure and the lines with no rate at all).
 
+## 7b. Reporting (Phase 7)
+
+✅ `PortfolioReport` → `PortfolioSummary` (7.5: operations open by status and how many are under way, cargo in progress
+and port weighings of the last seven days, open exceptions by severity, open claims with what is claimed either way and
+what has been recovered, the nearest time bars, operations on demurrage with the exposure, received invoices awaiting a
+decision and how many are above what the records support, and the result of operations finished in the last 90 days with
+their margins). Every figure is read through the service that owns it — `OperationProgressReport` for the active
+operations (capped at 25, so a large portfolio degrades into a stated sample rather than a slow page), `OperationPnl` for
+the finished ones, `InvoiceReconciliation` for overbilling — so the roll-up cannot disagree with the screen it
+summarises. Amounts in another currency are converted with the stored rate of the record's own date; what cannot be
+converted is counted and reported as a gap, never as zero. Seeing it needs `dashboard.executive` (a Gate, not a role).
+
 ## 8. Intelligence (Phase 7)
 
 ✅ `AiProvider` (7.1: interface with `NullAiProvider` — the default whenever the switch is off or no key is set —
@@ -273,6 +285,10 @@ through ✅ `DecideProposalField` (accept, accept-with-edit, reject with a reaso
 through `SaveContract` — the same validation and audit trail as a hand-typed change — recording confidence
 `ai_extracted` and the document on the audit entry. `ContractPolicy::propose` needs `ai.use` + `contracts.manage`;
 `AiProposalPolicy::confirm` needs `ai.confirm` + `contracts.manage`, a separate authority from using AI at all.
+
+✅ `PortfolioFactPack` + ✅ `ExplainPortfolio` (7.5: prompt `executive@1`, the same discipline as
+`ExplainOperation` — only the given facts, no new arithmetic, every claim cited, gaps stated — leading with what is
+time-critical; the stored interpretation has no `operation_id`, so `ai_interpretations.operation_id` became nullable).
 
 ✅ `ExtractSofEvents` (7.4: prompt `sof-events@1`, one `AiProposalField` per proposed entry at path `event.N`, the
 value canonically encoded as `code|load\|discharge|start|end` in the **port's own local time as the document writes

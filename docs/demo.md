@@ -55,31 +55,44 @@ cargo has no vessel, no ETA and no port agent — nobody has fixed it yet. Every
 
 ## A walkthrough that works
 
-1. **Executive view** (`executive@`) — the portfolio in one screen: what is under way, open exceptions,
+1. **The home page** (`owner@`) — how many operations finished this month, how that compares with the same
+   days of the month before, what is under way, how much cargo reached the site over how many trips, and
+   twelve months of it drawn underneath. Switch the window to the year. Everything money-related is absent
+   for a reader without finance rights — sign in as `operations@` and look again.
+2. **Search** — type a plate (`31 AL 114`), an operation reference or a ship's name in the box at the top of
+   any screen (or press `/`). It finds only what that person may already open.
+3. **Executive view** (`executive@`) — the portfolio in one screen: what is under way, open exceptions,
    demurrage running against us, claim deadlines, the invoice above our records, and a reading that cites the
    figures below it. Scroll to the fact list: the ids the reading cites are highlighted.
-2. **Operation → MV Aurora** (`operations@`) — live progress from weighbridge evidence, the exception list, the
-   trip history. Open **Explain this operation** to see the same discipline at operation level.
-3. **Vessels and the tonnage chain** — open the split cargo operation: two ships on one sale, each with her own
-   bill of lading, her own trucks and her own two differences. The rows always add up to the operation's totals,
-   and the operation's own BL figure is the two ships' papers added up rather than one of them.
-4. **Exceptions** — a photo reused on two weighings, a truck over capacity, an edited photo, a stuck trip. Open
+4. **Operation → MV Aurora** (`operations@`) — the lifecycle strip says which step it is on and what is ahead;
+   the bar underneath carries every part of the operation with what is waiting in each. Live progress from
+   weighbridge evidence, the exception list, the trip history. Open **Explain this operation** to see the same
+   discipline at operation level.
+5. **Vessels and the tonnage chain** — open the split cargo operation: two ships on one sale, each with her own
+   bill of lading, her own trucks and her own two differences, and both ships' last known positions on one map.
+   The rows always add up to the operation's totals, and the operation's own BL figure is the two ships' papers
+   added up rather than one of them.
+6. **Exceptions** — a photo reused on two weighings, a truck over capacity, an edited photo, a stuck trip. Open
    one and turn it into a claim: the draft arrives with the amount, counterparty and evidence already filled in.
-5. **Laytime** (`commercial@`) — the SOF timeline, the periods that count and the ones excepted, "once on
+7. **Laytime** (`commercial@`) — the SOF timeline, the periods that count and the ones excepted, "once on
    demurrage always on demurrage", and the money that falls out of it. Change an override and watch the
    calculation and its audit trail follow.
-6. **Invoices** (`finance@`) — open `AL-2026-1184`: expected versus billed per category, the tariff it was
+8. **Invoices** (`finance@`) — open `AL-2026-1184`: expected versus billed per category, the tariff it was
    measured against, and the refusal to approve it without a written reason.
-7. **Result (P&L)** — revenue, costs, the explicit FX gain/loss line, and the lines that have no stored rate
+9. **Result (P&L)** — revenue, costs, the explicit FX gain/loss line, and the lines that have no stored rate
    listed rather than silently dropped.
-8. **Contracts → charter party** (`commercial@`) — a proposal from the charter party waiting for confirmation:
-   five terms, each with the sentence it was read from, each accepted, edited or rejected on its own.
-9. **Settings → AI** (`owner@`) — what AI has been used for, what it cost, and the calls that failed.
-10. **Integrations** — `Documents by e-mail` (one filed, one waiting), `Accounting export` (one delivered batch
-   and one prepared), a counterparty's sanctions panel with a match somebody cleared and their reason, and a
-   vessel's position with its age.
-11. **Audit log** (`auditor@`) — every state change, hash-chained. `php artisan cargoflow:audit-verify` proves
+10. **Contracts → charter party** (`commercial@`) — a proposal from the charter party waiting for confirmation:
+    five terms, each with the sentence it was read from, each accepted, edited or rejected on its own.
+11. **Settings** (`owner@`) — one door for everything that is configured rather than operated: the company, its
+    members and roles, exchange rates, the SOF event types, the connections (documents by e-mail, accounting
+    export, AI) and the audit log.
+12. **Integrations** — `Documents by e-mail` (one filed, one waiting), `Accounting export` (one delivered batch
+    and one prepared), a counterparty's sanctions panel with a match somebody cleared and their reason, and a
+    vessel's position with its age.
+13. **Audit log** (`auditor@`) — every state change, hash-chained. `php artisan cargoflow:audit-verify` proves
     it has not been edited.
+14. **Any list, on paper or in Excel** — the operations list and a trip list both export as CSV with their
+    filters applied, and every screen prints without its navigation.
 
 ## Turning the switches on
 

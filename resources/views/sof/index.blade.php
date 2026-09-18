@@ -36,6 +36,29 @@
     @error('ended_at') <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div> @enderror
     @error('source_document') <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div> @enderror
 
+    @error('ai') <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" data-ai-error>{{ $message }}</div> @enderror
+
+    @can('proposeSof', $operation)
+        <x-card :title="__('ai.proposal.sof_extract_title')" :description="__('ai.proposal.sof_extract_help')">
+            @if ($openProposal)
+                <p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" data-open-proposal>
+                    {{ __('ai.proposal.sof_open', ['document' => $openProposal->source_name ?? '—', 'count' => $openProposal->pendingCount()]) }}
+                    <a href="{{ route('sof-proposals.show', $openProposal) }}" class="font-semibold underline">{{ __('ai.proposal.review') }}</a>
+                </p>
+            @elseif (! $aiEnabled)
+                <p class="text-sm text-slate-600" data-ai-off>{{ __('ai.explain.disabled') }}</p>
+            @elseif ($readableDocuments === [])
+                <p class="text-sm text-slate-600" data-no-documents>{{ __('ai.proposal.no_documents') }}</p>
+            @else
+                <form method="POST" action="{{ route('operations.sof-proposals.store', $operation) }}" class="flex flex-col gap-2 sm:flex-row sm:items-end">
+                    @csrf
+                    <div class="flex-1"><x-select name="document" :label="__('documents.fields.title')" :options="$readableDocuments" /></div>
+                    <x-button variant="secondary" data-extract>{{ __('ai.proposal.sof_extract') }}</x-button>
+                </form>
+            @endif
+        </x-card>
+    @endcan
+
     @can('create', [App\Models\SofEvent::class, $operation])
         <x-card :title="__('sof.record')" :description="__('sof.record_help', ['port' => $port->name])">
             <form method="POST" action="{{ route('operations.sof.store', $operation) }}" class="space-y-3">

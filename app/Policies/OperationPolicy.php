@@ -42,4 +42,12 @@ final class OperationPolicy
     {
         return $user->can(Permission::AiUse->value) && $this->view($user, $operation);
     }
+
+    /**
+     * Asking a model to read a statement of facts and propose its timeline.
+     */
+    public function proposeSof(User $user, Operation $operation): bool
+    {
+        return $user->can(Permission::AiUse->value) && $user->can(Permission::SofManage->value);
+    }
 }

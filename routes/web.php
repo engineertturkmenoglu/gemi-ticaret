@@ -16,6 +16,7 @@ use App\Http\Controllers\Imports\TripImportController;
 use App\Http\Controllers\Intelligence\AiSettingsController;
 use App\Http\Controllers\Intelligence\ContractProposalController;
 use App\Http\Controllers\Intelligence\ExplanationController;
+use App\Http\Controllers\Intelligence\SofProposalController;
 use App\Http\Controllers\Invitations\InvitationAcceptanceController;
 use App\Http\Controllers\Invoicing\InvoiceController;
 use App\Http\Controllers\Laytime\LaytimeController;
@@ -119,6 +120,10 @@ Route::middleware(['auth'])->group(function (): void {
         Route::delete('costs/{cost}', [CostController::class, 'destroy'])->name('costs.destroy');
         Route::get('operations/{operation}/pnl', [PnlController::class, 'show'])->name('operations.pnl');
         Route::post('contracts/{contract}/term-proposals', [ContractProposalController::class, 'store'])->middleware('throttle:10,1')->name('contracts.term-proposals.store');
+        Route::post('operations/{operation}/sof-proposals', [SofProposalController::class, 'store'])->middleware('throttle:10,1')->name('operations.sof-proposals.store');
+        Route::get('sof-proposals/{proposal}', [SofProposalController::class, 'show'])->name('sof-proposals.show');
+        Route::post('sof-proposals/{proposal}/apply', [SofProposalController::class, 'apply'])->name('sof-proposals.apply');
+        Route::post('sof-proposals/{proposal}/discard', [SofProposalController::class, 'discard'])->name('sof-proposals.discard');
         Route::get('ai-proposals/{proposal}', [ContractProposalController::class, 'show'])->name('ai-proposals.show');
         Route::post('ai-proposal-fields/{field}', [ContractProposalController::class, 'decide'])->name('ai-proposal-fields.decide');
         Route::post('ai-proposals/{proposal}/apply', [ContractProposalController::class, 'apply'])->name('ai-proposals.apply');

@@ -6,9 +6,12 @@ namespace App\Domain\Intelligence\Actions;
 
 use App\Domain\Audit\Enums\AuditEvent;
 use App\Domain\Audit\Services\AuditLogger;
+use App\Domain\Intelligence\Contracts\ProposalSchema;
+use App\Domain\Intelligence\Enums\AiPurpose;
 use App\Domain\Intelligence\Enums\ProposalFieldStatus;
 use App\Domain\Intelligence\Exceptions\InvalidProposal;
 use App\Domain\Intelligence\Services\ContractTermSchema;
+use App\Domain\Intelligence\Services\SofEventSchema;
 use App\Models\AiProposalField;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -22,7 +25,8 @@ use Illuminate\Database\ConnectionInterface;
 final readonly class DecideProposalField
 {
     public function __construct(
-        private ContractTermSchema $schema,
+        private ContractTermSchema $contractTerms,
+        private SofEventSchema $sofEvents,
         private AuditLogger $audit,
         private ConnectionInterface $db,
     ) {}
@@ -33,7 +37,7 @@ final readonly class DecideProposalField
     public function accept(User $actor, AiProposalField $field, ?string $edited = null): AiProposalField
     {
         $this->assertOpen($field);
-        $value = $this->schema->normalise($field->path, $edited ?? (string) $field->proposed_value);
+        $value = $this->schema($field)->normalise($field->path, $edited ?? (string) $field->proposed_value);
 
         return $this->db->transaction(function () use ($actor, $field, $value): AiProposalField {
             $old = ['status' => $field->status->value, 'accepted_value' => $field->accepted_value];
@@ -75,6 +79,16 @@ final readonly class DecideProposalField
 
             return $field;
         });
+    }
+
+    /**
+     * Whatever the proposal is about decides how a value is checked — a person's edit is checked the same way.
+     */
+    private function schema(AiProposalField $field): ProposalSchema
+    {
+        return $field->loadMissing('proposal')->proposal->purpose === AiPurpose::ExtractSof
+            ? $this->sofEvents
+            : $this->contractTerms;
     }
 
     /**

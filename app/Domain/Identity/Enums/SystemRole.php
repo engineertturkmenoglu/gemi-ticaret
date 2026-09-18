@@ -47,7 +47,7 @@ enum SystemRole: string
                 P::ContractsView, P::DocumentsView, P::DocumentsUpload, P::SofView, P::SofManage,
                 P::LogisticsView, P::LogisticsManage, P::TripsView, P::TripsCapture, P::TripsManage, P::TripsImport,
                 P::ReconciliationView, P::ReconciliationRun, P::ReconciliationTriage, P::CasesView, P::CasesManage,
-                P::LaytimeView, P::LaytimeCalculate, P::ClaimsView, P::ReportsView, P::ReportsExport, P::AiUse, P::UsersView,
+                P::LaytimeView, P::LaytimeCalculate, P::ClaimsView, P::ReportsView, P::ReportsExport, P::AiUse, P::AiConfirm, P::UsersView,
             ],
             self::CommercialManager => [
                 P::CounterpartiesView, P::CounterpartiesManage, P::VesselsView, P::PortsView, P::CargoView, P::CargoManage,

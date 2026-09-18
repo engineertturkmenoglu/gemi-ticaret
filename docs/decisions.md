@@ -845,3 +845,28 @@ reconciliation; a repeated import doubles quantities.
   and the proposal stays open, rather than landing a contract that breaks its own invariants.
 - Proposing needs `ai.use` + `contracts.manage`; **confirming needs `ai.confirm`** + `contracts.manage`. Reading
   an AI reading and letting AI-sourced values into a contract are deliberately different rights.
+
+## ADR-055 — Extracted SOF entries keep the paper's local time; the system does the timezone arithmetic
+
+**Decision.**
+- The model proposes each entry with the **times exactly as the statement of facts writes them**, in the port's
+  own local time, and is explicitly forbidden to convert to UTC or shift for a zone. A line that gives only a
+  time with no determinable date is left out rather than dated by guesswork.
+- Conversion to UTC happens when a person confirms the entry, using the port's own timezone. So the document
+  stays the source of what the paper said, and the system stays the source of what instant that was — the two
+  are never conflated in a model's arithmetic.
+- An entry is only proposable if its event type is one **this company actually records**, its port side is real,
+  its times parse, a period has both ends and a moment has none. The prompt is given the usable codes, and
+  anything else is dropped before review. Each entry must quote its line verbatim, and identical entries are
+  collapsed: the same line read twice is one event.
+- Confirming writes through `RecordSofEvent`, so chronology rules, duplicate protection and closed-operation
+  checks guard an extracted entry exactly as they guard a typed one — and laytime recalculates from the
+  timeline afterwards, never from the document.
+- Re-reading the same document is safe: an entry already on the timeline (same type, side and instant) is
+  skipped and counted, not written twice.
+- `DataConfidence::AiExtracted` is accepted by the domain but **removed from the manual form's options**: that
+  confidence is earned by confirming a proposal, so a hand-typed event can never claim a document said it.
+- `operations_manager` gains `ai.confirm`: the SOF timeline is theirs to keep, and a right to propose without a
+  right to confirm would just move the work to someone with no stake in it. Confirming still needs
+  `sof.manage` as well, so an AI reader with no timeline rights cannot write to it.
+

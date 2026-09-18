@@ -16,11 +16,20 @@ final class AiProposalPolicy
 {
     public function view(User $user, AiProposal $proposal): bool
     {
-        return $user->can(Permission::AiUse->value) && $user->can(Permission::ContractsView->value);
+        return $user->can(Permission::AiUse->value)
+            && ($user->can(Permission::ContractsView->value) || $user->can(Permission::SofView->value));
     }
 
     public function confirm(User $user, AiProposal $proposal): bool
     {
         return $user->can(Permission::AiConfirm->value) && $user->can(Permission::ContractsManage->value);
+    }
+
+    /**
+     * Confirming statement-of-facts entries writes to the timeline, so it needs the SOF right as well.
+     */
+    public function confirmSof(User $user, AiProposal $proposal): bool
+    {
+        return $user->can(Permission::AiConfirm->value) && $user->can(Permission::SofManage->value);
     }
 }

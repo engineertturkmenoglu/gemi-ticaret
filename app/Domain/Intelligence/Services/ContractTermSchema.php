@@ -8,6 +8,7 @@ use App\Domain\Contract\DTOs\ContractData;
 use App\Domain\Contract\Enums\Incoterm;
 use App\Domain\Contract\Enums\LaytimeBasis;
 use App\Domain\Contract\Enums\PriceBasis;
+use App\Domain\Intelligence\Contracts\ProposalSchema;
 use App\Domain\Intelligence\Exceptions\InvalidProposal;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Models\Contract;
@@ -19,7 +20,7 @@ use Throwable;
  * The closed list of contract terms a model may propose, with the type each one has to be. A model can never
  * reach a column that is not here: anything else it returns is dropped before a person ever sees it.
  */
-final readonly class ContractTermSchema
+final readonly class ContractTermSchema implements ProposalSchema
 {
     /**
      * path => [type, how to describe it to the model]

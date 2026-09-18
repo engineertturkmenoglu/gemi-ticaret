@@ -56,7 +56,7 @@ final class SofEventRequest extends FormRequest
             'port_side' => ['required', Rule::enum(PortSide::class)],
             'occurred_at' => ['required', 'date_format:Y-m-d\TH:i'],
             'ended_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
-            'confidence' => ['required', Rule::in(array_map(fn (DataConfidence $c) => $c->value, SofRules::allowedConfidence()))],
+            'confidence' => ['required', Rule::in(array_map(fn (DataConfidence $c) => $c->value, SofRules::manualConfidence()))],
             // An unknown or foreign document must fail loudly, not be silently dropped.
             'source_document' => ['nullable', 'ulid', function (string $attribute, mixed $value, Closure $fail): void {
                 if (is_string($value) && ! Document::query()->where('ulid', $value)->exists()) {

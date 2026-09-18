@@ -24,6 +24,18 @@ final class SofRules
      */
     public static function allowedConfidence(): array
     {
+        // `ai_extracted` is not in the manual list: it is earned by confirming a proposal, not chosen from a
+        // dropdown, so a typed event can never claim a document said something.
+        return [...self::manualConfidence(), DataConfidence::AiExtracted];
+    }
+
+    /**
+     * The confidences a person may pick when recording an event by hand.
+     *
+     * @return list<DataConfidence>
+     */
+    public static function manualConfidence(): array
+    {
         return [DataConfidence::Confirmed, DataConfidence::Surveyor, DataConfidence::Imported, DataConfidence::Estimated, DataConfidence::Disputed];
     }
 

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sof;
 
+use App\Domain\Intelligence\DTOs\AiAttachment;
+use App\Domain\Intelligence\Enums\AiPurpose;
+use App\Domain\Intelligence\Enums\ProposalStatus;
+use App\Domain\Intelligence\Services\AiGateway;
 use App\Domain\Reconciliation\Enums\DataConfidence;
 use App\Domain\Sof\Actions\RecordSofEvent;
 use App\Domain\Sof\Actions\RemoveSofEvent;
@@ -14,6 +18,8 @@ use App\Domain\Sof\Services\SofChronology;
 use App\Domain\Sof\Services\SofRules;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Sof\SofEventRequest;
+use App\Models\AiProposal;
+use App\Models\Document;
 use App\Models\Operation;
 use App\Models\SofEvent;
 use App\Models\SofEventType;
@@ -50,10 +56,16 @@ final class SofEventController extends Controller
             'counts' => [PortSide::Load->value => $events->where('port_side', PortSide::Load)->count(), PortSide::Discharge->value => $events->where('port_side', PortSide::Discharge)->count()],
             'warnings' => $chronology->warnings($sideEvents, $side),
             'types' => SofEventType::query()->usable()->get(),
-            'confidenceOptions' => collect(SofRules::allowedConfidence())->mapWithKeys(fn (DataConfidence $c) => [$c->value => $c->label()])->all(),
+            'confidenceOptions' => collect(SofRules::manualConfidence())->mapWithKeys(fn (DataConfidence $c) => [$c->value => $c->label()])->all(),
             'documents' => $operation->documents()->latest('id')->limit(100)->get(['id', 'ulid', 'title'])->pluck('title', 'ulid')->all(),
             'nowLocal' => CarbonImmutable::now($zone)->format('Y-m-d\TH:i'),
             'removed' => $operation->sofEvents()->onlyTrashed()->with('type')->where('port_side', $side)->orderBy('occurred_at')->get(),
+            'aiEnabled' => app(AiGateway::class)->isEnabled(),
+            'openProposal' => AiProposal::query()->where('subject_type', $operation->getMorphClass())->where('subject_id', $operation->id)
+                ->where('purpose', AiPurpose::ExtractSof)->where('status', ProposalStatus::Pending)->with('fields')->latest('id')->first(),
+            'readableDocuments' => $operation->documents()->latest('id')->limit(100)->get()
+                ->filter(fn (Document $document) => AiAttachment::supports($document->mime_type))
+                ->mapWithKeys(fn (Document $document) => [$document->ulid => $document->title])->all(),
         ]);
     }
 

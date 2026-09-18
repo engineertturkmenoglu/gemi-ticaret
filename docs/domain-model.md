@@ -274,6 +274,19 @@ through `SaveContract` — the same validation and audit trail as a hand-typed c
 `ai_extracted` and the document on the audit entry. `ContractPolicy::propose` needs `ai.use` + `contracts.manage`;
 `AiProposalPolicy::confirm` needs `ai.confirm` + `contracts.manage`, a separate authority from using AI at all.
 
+✅ `ExtractSofEvents` (7.4: prompt `sof-events@1`, one `AiProposalField` per proposed entry at path `event.N`, the
+value canonically encoded as `code|load\|discharge|start|end` in the **port's own local time as the document writes
+it** — the model never does timezone arithmetic) against ✅ `SofEventSchema` (the company's own active event types,
+real port sides, parsable times, a period needs both ends and a moment may have none; also the prompt's list of
+usable codes) with ✅ `ProposedSofEvent` (encode/decode plus `startsAtUtc`/`endsAtUtc` for a zone). ✅ `ApplySofProposal`
+converts each confirmed entry to UTC with the port's zone, skips entries already on the timeline (same type, side and
+instant) and writes the rest through `RecordSofEvent` with `DataConfidence::AiExtracted` and the source document, so
+the SOF rules and laytime recalculation behave exactly as for a typed event. `SofRules::allowedConfidence()` now
+admits `ai_extracted` while `manualConfidence()` (the form and the request rules) does not — that confidence is
+earned by confirming a proposal, never chosen from a dropdown. `OperationPolicy::proposeSof` needs `ai.use` +
+`sof.manage`; `AiProposalPolicy::confirmSof` needs `ai.confirm` + `sof.manage`, and `operations_manager` gained
+`ai.confirm` because the SOF timeline is theirs to keep.
+
 ## 9. The spec's bulk example on the general model
 
 MV Aurora, Italy → Iskenderun, 18,500 MT coal, delivered by truck:

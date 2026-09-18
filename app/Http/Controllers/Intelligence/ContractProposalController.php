@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Intelligence;
 use App\Domain\Contract\Exceptions\InvalidContractTerms;
 use App\Domain\Intelligence\Actions\ApplyContractProposal;
 use App\Domain\Intelligence\Actions\DecideProposalField;
+use App\Domain\Intelligence\Enums\AiPurpose;
 use App\Domain\Intelligence\Exceptions\AiUnavailable;
 use App\Domain\Intelligence\Exceptions\InvalidProposal;
 use App\Domain\Intelligence\Services\ContractTermSchema;
@@ -64,7 +65,8 @@ final class ContractProposalController extends Controller
     public function decide(Request $request, AiProposalField $field, DecideProposalField $decide): RedirectResponse
     {
         $proposal = $field->loadMissing('proposal')->proposal;
-        Gate::authorize('confirm', $proposal);
+        // Which right confirming needs depends on what the proposal writes to.
+        Gate::authorize($proposal->purpose === AiPurpose::ExtractSof ? 'confirmSof' : 'confirm', $proposal);
 
         $user = Auth::user();
         abort_unless($user !== null, 403);

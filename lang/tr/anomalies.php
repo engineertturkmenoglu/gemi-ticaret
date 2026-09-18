@@ -49,6 +49,10 @@ return [
             'title' => 'Zaman aşımı tarihi olmayan demuraj talebi',
             'detail' => ':reference (:title) talebinin zaman aşımı tarihi yok: sözleşmeden belirleyin.',
         ],
+        'sanctions_hit' => [
+            'title' => 'Bu operasyondaki bir taraf yaptırım listesiyle eşleşti',
+            'detail' => ':name, :list listesinde :matches kayıtla eşleşti (liste sürümü :version). Hiçbir şey engellenmedi: eşleşmeyi inceleyip gerekçeyle temize alın ya da işi durdurun.',
+        ],
         'invoice_overbilling' => [
             'title' => 'Kayıtların desteklediğinden fazla fatura',
             'detail' => ':counterparty firmasının :invoice faturası :category için :billed istiyor; beklenen :expected (%:variance_pct).',

@@ -7,8 +7,12 @@ namespace App\Providers;
 use App\Domain\Anomaly\Services\AnomalyDetectionTrigger;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Integrations\Contracts\ExchangeRateFeed;
+use App\Domain\Integrations\Contracts\SanctionsList;
+use App\Domain\Integrations\Providers\FileSanctionsList;
 use App\Domain\Integrations\Providers\NullExchangeRateFeed;
+use App\Domain\Integrations\Providers\NullSanctionsList;
 use App\Domain\Integrations\Providers\TcmbExchangeRateFeed;
+use App\Domain\Integrations\Services\NameMatcher;
 use App\Domain\Intelligence\Contracts\AiProvider;
 use App\Domain\Intelligence\Providers\ClaudeProvider;
 use App\Domain\Intelligence\Providers\NullAiProvider;
@@ -50,6 +54,7 @@ use App\Models\PhotoEvidence;
 use App\Models\Port;
 use App\Models\ReconciliationRun;
 use App\Models\Role;
+use App\Models\SanctionsScreening;
 use App\Models\SofEvent;
 use App\Models\SofEventType;
 use App\Models\ToleranceProfile;
@@ -83,6 +88,12 @@ class AppServiceProvider extends ServiceProvider
 
         // AI is a provider behind an interface: no key (or the switch off) means the null provider,
         // and every feature has to cope with that.
+        $this->app->bind(SanctionsList::class, function ($app): SanctionsList {
+            $path = (string) config('cargoflow.integrations.sanctions_list', '');
+
+            return trim($path) === '' ? new NullSanctionsList : new FileSanctionsList($app->make(NameMatcher::class), $path);
+        });
+
         $this->app->bind(ExchangeRateFeed::class, function ($app): ExchangeRateFeed {
             return match ((string) config('cargoflow.integrations.exchange_rates', 'none')) {
                 'tcmb' => new TcmbExchangeRateFeed($app->make(Http::class), (string) config('cargoflow.integrations.tcmb_base_url')),
@@ -156,6 +167,7 @@ class AppServiceProvider extends ServiceProvider
             'laytime_override' => LaytimeOverride::class,
             'ai_interaction' => AiInteraction::class,
             'integration_call' => IntegrationCall::class,
+            'sanctions_screening' => SanctionsScreening::class,
             'ai_interpretation' => AiInterpretation::class,
             'ai_proposal' => AiProposal::class,
             'ai_proposal_field' => AiProposalField::class,

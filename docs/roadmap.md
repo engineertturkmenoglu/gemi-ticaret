@@ -149,7 +149,7 @@ what it did. Nothing a customer depends on may break because a third party is un
 | # | Slice | Status |
 |---|---|---|
 | 8.1 | Integration framework and the first real feed: `ExchangeRateFeed` behind a null default, the Turkish central bank bulletin read per quoted unit, platform rates written with the source and date they were published under, every call recorded (outcome, items, latency, reason), a daily scheduled sync and a throttled manual fetch behind `integrations.manage` | ✅ |
-| 8.2 | Sanctions screening: vessel IMO and counterparties against a configured list, results recorded with the list version and date, a hit blocks nothing automatically but raises an exception for a person | ⏳ |
+| 8.2 | Sanctions screening: counterparties and vessels against a CSV list the operator supplies, matched by identifier or by name through legal forms and diacritics, every result recorded with the list's digest as its version — a clean one too — and a match raising a critical exception on the operations that party is on, cleared only by a person with a reason | ✅ |
 | 8.3 | Vessel positions (AIS): position and ETA on the operation, clearly labelled as third-party data with its age, never feeding laytime or quantities | ⏳ |
 | 8.4 | Inbound documents: an e-mail address per company that files attachments against the operation they name, with everything unmatched queued for a person | ⏳ |
 | 8.5 | ERP export: invoices and cost lines as a signed file or webhook, idempotent, with what was exported and when | ⏳ |

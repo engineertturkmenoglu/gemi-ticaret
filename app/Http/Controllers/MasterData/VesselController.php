@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\MasterData;
 
+use App\Domain\Integrations\Contracts\SanctionsList;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Vessel\Actions\EnrichVesselParticulars;
@@ -12,6 +13,7 @@ use App\Domain\Vessel\Contracts\VesselDataProviderInterface;
 use App\Domain\Vessel\Enums\VesselType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MasterData\VesselRequest;
+use App\Models\SanctionsScreening;
 use App\Models\Vessel;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\View\View;
@@ -59,7 +61,7 @@ final class VesselController extends Controller
         return redirect()->route('vessels.show', $vessel)->with('status', __('vessels.flash.saved'));
     }
 
-    public function show(Vessel $vessel, VesselDataProviderInterface $provider): View
+    public function show(Vessel $vessel, VesselDataProviderInterface $provider, SanctionsList $list): View
     {
         Gate::authorize('view', $vessel);
 
@@ -69,6 +71,9 @@ final class VesselController extends Controller
                 ? Countries::getName($vessel->flag_country_code, app()->getLocale())
                 : null,
             'providerAvailable' => $provider->isAvailable(),
+            'screening' => SanctionsScreening::query()->where('subject_type', $vessel->getMorphClass())
+                ->where('subject_id', $vessel->id)->with('clearedBy:id,name')->latest('screened_at')->first(),
+            'listConfigured' => $list->isConfigured(),
         ]);
     }
 

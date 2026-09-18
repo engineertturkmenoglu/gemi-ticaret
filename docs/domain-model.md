@@ -262,6 +262,19 @@ error key and detail; `company_id` null for platform work) records every call, s
 `cargoflow:sync-exchange-rates` runs daily for the last two days; the manual fetch needs `integrations.manage`,
 which is deliberately outside the administrator role because it reaches beyond one company.
 
+✅ `SanctionsList` (8.2: interface with `NullSanctionsList` — the default, which screens nothing and says so —
+and `FileSanctionsList`, screening against a CSV the operator supplies (`name,list,identifier,programme`) with the
+file's digest as the list version). ✅ `NameMatcher` normalises case, punctuation and diacritics, drops legal forms
+(`ltd`, `a.ş.`, `gmbh`…) and matches on an exact name or one name fully contained in the other — nothing fuzzy, so
+a result can be explained to the person who has to act on it. ✅ `ScreenForSanctions` records every screening as
+✅ `SanctionsScreening` (subject morph, screened name, provider, list version, `ScreeningOutcome`
+clear/hit/cleared, the matches with their reason, and — when a person clears a hit — their reason, name and the
+time), **including clean results**, because "we checked on this date against this version" is the answer a
+compliance question needs. A hit blocks nothing: `AnomalyRule::SanctionsHit` raises a critical exception on every
+operation that party is on (vessel, supplier, buyer, carriers) until someone clears it.
+`cargoflow:screen-sanctions` re-screens weekly, because a clean result from last week is not a clean result today.
+Screening and clearing both need `integrations.manage`.
+
 ## 8. Intelligence (Phase 7)
 
 ✅ `AiProvider` (7.1: interface with `NullAiProvider` — the default whenever the switch is off or no key is set —

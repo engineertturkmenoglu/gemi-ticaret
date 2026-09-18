@@ -38,4 +38,6 @@
             <p class="mt-4 text-xs text-slate-500">{{ __('vessels.source', ['source' => $vessel->particulars_source, 'time' => app(App\Domain\Time\Services\DisplayTime::class)->format($vessel->particulars_fetched_at ?? now())]) }}</p>
         @endif
     </x-card>
+
+    @include('integrations.screening', ['subject' => $vessel, 'screenRoute' => route('vessels.screen', $vessel)])
 </x-layouts.app>

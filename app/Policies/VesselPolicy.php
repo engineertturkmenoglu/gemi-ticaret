@@ -29,4 +29,12 @@ final class VesselPolicy
     {
         return $user->can(Permission::VesselsManage->value);
     }
+
+    /**
+     * Screening reaches a third-party list, so it needs the integrations right rather than ordinary edit rights.
+     */
+    public function screen(User $user, Vessel $subject): bool
+    {
+        return $user->can(Permission::IntegrationsManage->value);
+    }
 }

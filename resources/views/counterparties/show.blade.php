@@ -95,4 +95,6 @@
             </div>
         @endcan
     </x-card>
+
+    @include('integrations.screening', ['subject' => $counterparty, 'screenRoute' => route('counterparties.screen', $counterparty)])
 </x-layouts.app>

@@ -49,6 +49,10 @@ return [
             'title' => 'Demurrage claim without time bar',
             'detail' => 'Claim :reference (:title) has no time bar date: set it from the contract.',
         ],
+        'sanctions_hit' => [
+            'title' => 'A party on this operation matched a sanctions list',
+            'detail' => ':name matched :matches entry/entries on :list (list version :version). Nothing is blocked: review the match and clear it with a reason, or stop the business.',
+        ],
         'invoice_overbilling' => [
             'title' => 'Invoice above what the records support',
             'detail' => 'Invoice :invoice from :counterparty bills :billed for :category against an expected :expected (:variance_pct %).',

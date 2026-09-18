@@ -26,6 +26,8 @@ return [
         // Published exchange rates: 'none' (rates entered by hand) or 'tcmb' (the Turkish central bank bulletin).
         'exchange_rates' => env('EXCHANGE_RATE_FEED', 'none'),
         'tcmb_base_url' => env('TCMB_BASE_URL', 'https://www.tcmb.gov.tr'),
+        // A CSV export to screen names and identifiers against (OFAC SDN, the EU consolidated list, an own list).
+        'sanctions_list' => env('SANCTIONS_LIST_PATH', ''),
     ],
 
     /*

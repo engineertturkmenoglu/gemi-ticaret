@@ -37,4 +37,12 @@ final class CounterpartyPolicy
     {
         return $user->can(Permission::CounterpartiesView->value) && $user->can(Permission::ReportsExport->value);
     }
+
+    /**
+     * Screening reaches a third-party list, so it needs the integrations right rather than ordinary edit rights.
+     */
+    public function screen(User $user, Counterparty $subject): bool
+    {
+        return $user->can(Permission::IntegrationsManage->value);
+    }
 }

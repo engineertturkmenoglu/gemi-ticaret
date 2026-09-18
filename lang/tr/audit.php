@@ -98,5 +98,6 @@ return [
         'ai_field_rejected' => 'Yapay zekâ önerisi reddedildi',
         'ai_proposal_applied' => 'Yapay zekâ önerisi uygulandı',
         'ai_proposal_discarded' => 'Yapay zekâ önerisi iptal edildi',
+        'sanctions_hit_cleared' => 'Yaptırım eşleşmesi temize alındı',
     ],
 ];

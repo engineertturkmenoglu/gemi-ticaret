@@ -930,3 +930,25 @@ reconciliation; a repeated import doubles quantities.
 - Pulling rates on demand needs `integrations.manage`, which is deliberately **not** in the administrator role:
   it reaches beyond this company's own data.
 
+## ADR-059 — Screening records the clean results too, and never blocks
+
+**Decision.**
+- A screening is recorded whatever it finds, **including a clean result**. "We checked on this date against this
+  list version" is the answer a compliance question needs, and an absent record is not that answer. The list's
+  digest is its version, so the same file always identifies itself the same way.
+- Matching is deterministic and explainable: identifiers match exactly, names match when they are the same after
+  normalising case, punctuation and diacritics, or when one is entirely contained in the other once legal forms
+  (`ltd`, `a.ş.`, `gmbh`…) are dropped. **Nothing fuzzy.** A similarity score nobody can reproduce is not an
+  explanation, and a near miss is better handled by a person reading the list than by a threshold nobody chose
+  deliberately.
+- **A match blocks nothing.** It is recorded, shown on the party's own screen, and raised as a critical exception
+  on every operation that party is on. Deciding what to do about a name on a list is a legal and commercial
+  judgement, not something a cargo system may make by refusing to save a record.
+- Clearing a match is a person's decision with a reason, kept alongside the matches as they were seen at the
+  time — so "we checked, and this is why we went ahead" survives the people who decided it. The exception
+  disappears at the next detection; the record does not.
+- The list is a file the operator supplies, not a subscription this system resells: no credentials, no outbound
+  call, and no third party deciding what a company may trade. With no file configured the product screens
+  nothing and says so, rather than implying a clean result.
+- Screening and clearing need `integrations.manage`, which is deliberately outside the administrator role.
+

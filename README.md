@@ -33,13 +33,18 @@ Run a queue worker (`php artisan queue:work redis --queue=ai,default`) and `php 
 each deploy — trip imports, anomaly detection and AI work run as queued jobs, AI on its own queue so a slow
 provider never delays operations work. The scheduler (`php artisan schedule:work` or cron
 `schedule:run`) runs `cargoflow:detect-anomalies` hourly for time-based exceptions, `cargoflow:time-bar-alerts` daily (claim deadline
-notifications by mail and in-app), `cargoflow:sync-exchange-rates` daily (when a rate feed is configured) and the
-daily audit check. Mail must be configured for alerts to leave the system.
+notifications by mail and in-app), `cargoflow:sync-exchange-rates` daily (when a rate feed is configured),
+`cargoflow:screen-sanctions` weekly (when a list is configured) and the daily audit check. Mail must be configured for alerts to leave the system.
 
 Integrations are off until configured: `EXCHANGE_RATE_FEED=tcmb` pulls the Turkish central bank's daily bulletin
 into the platform exchange rates (scheduled daily at 06:20, or `php artisan cargoflow:sync-exchange-rates`), and a
 company's own rate for the same day and source still wins. `Settings → Exchange rates` shows the feed's state and
 its last runs.
+
+`SANCTIONS_LIST_PATH` points at a CSV export (OFAC SDN, the EU consolidated list, an own watch list) with
+`name,list,identifier,programme` columns; counterparties and vessels are then screened on demand and weekly
+(`cargoflow:screen-sanctions`). A match blocks nothing: it is recorded with the list's digest as its version and
+raised as an exception on the operations that party is on, for a person to clear with a reason.
 
 AI is off unless `AI_ENABLED=true` and `ANTHROPIC_API_KEY` are set; every screen works without it, and
 `Settings → AI` shows the provider, a connection test and the spend to date against `AI_MONTHLY_BUDGET_USD`.

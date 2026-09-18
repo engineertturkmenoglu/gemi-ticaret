@@ -98,5 +98,6 @@ return [
         'ai_field_rejected' => 'AI proposed value rejected',
         'ai_proposal_applied' => 'AI proposal applied',
         'ai_proposal_discarded' => 'AI proposal discarded',
+        'sanctions_hit_cleared' => 'Sanctions hit cleared',
     ],
 ];

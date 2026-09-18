@@ -18,6 +18,7 @@ use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Evidence\Enums\PhotoFlag;
 use App\Domain\Evidence\Enums\PhotoVerificationStatus;
+use App\Domain\Integrations\Enums\ScreeningOutcome;
 use App\Domain\Invoicing\Enums\InvoiceDirection;
 use App\Domain\Invoicing\Enums\InvoiceStatus;
 use App\Domain\Invoicing\Services\InvoiceReconciliation;
@@ -37,6 +38,7 @@ use App\Models\Invoice;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
 use App\Models\PhotoEvidence;
+use App\Models\SanctionsScreening;
 use App\Models\TransportLeg;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -86,6 +88,7 @@ final readonly class AnomalyDetector
             ...$this->reconciliation($operation),
             ...$this->timeBars($operation),
             ...$this->invoices($operation),
+            ...$this->sanctions($operation),
         ];
     }
 
@@ -418,6 +421,51 @@ final readonly class AnomalyDetector
                     'variance_pct' => $pct?->toString() ?? '0',
                 ]);
             }
+        }
+
+        return $found;
+    }
+
+    /**
+     * A party on this operation whose screening matched a list and nobody has looked at yet. The exception
+     * blocks nothing — it puts the match in front of a person, which is the whole point of screening.
+     *
+     * @return list<DetectedAnomaly>
+     */
+    private function sanctions(Operation $operation): array
+    {
+        $operation->loadMissing(['vessel', 'supplier', 'buyer']);
+        $subjects = [];
+        foreach ([$operation->vessel, $operation->supplier, $operation->buyer] as $party) {
+            if ($party !== null) {
+                $subjects[$party->getMorphClass()][] = $party->getKey();
+            }
+        }
+        foreach ($operation->transportLegs()->whereNotNull('carrier_id')->distinct()->pluck('carrier_id') as $carrierId) {
+            $subjects['counterparty'][] = (int) $carrierId;
+        }
+        if ($subjects === []) {
+            return [];
+        }
+
+        $found = [];
+        $screenings = SanctionsScreening::query()
+            ->where('outcome', ScreeningOutcome::Hit)
+            ->where(function ($query) use ($subjects): void {
+                foreach ($subjects as $type => $ids) {
+                    $query->orWhere(fn ($q) => $q->where('subject_type', $type)->whereIn('subject_id', array_unique($ids)));
+                }
+            })
+            ->orderByDesc('screened_at')->get()
+            ->unique(fn (SanctionsScreening $screening) => $screening->subject_type.':'.$screening->subject_id);
+
+        foreach ($screenings as $screening) {
+            $found[] = new DetectedAnomaly(Rule::SanctionsHit, 'sanctions_screening', $screening->id, Severity::Critical, [
+                'name' => $screening->screened_name,
+                'matches' => $screening->match_count,
+                'list' => $screening->matches()[0]->list ?? '—',
+                'version' => $screening->list_version,
+            ]);
         }
 
         return $found;

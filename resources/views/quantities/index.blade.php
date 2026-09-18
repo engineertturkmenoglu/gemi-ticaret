@@ -1,7 +1,7 @@
 @inject('quantities', 'App\Domain\Measurement\Services\QuantityFormatter')
 @inject('moisture', 'App\Domain\Reconciliation\Services\MoistureNormalizer')
 @php
-    $field = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 sm:text-sm';
+    $field = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm shadow-slate-900/[0.03] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm';
     $confidenceOptions = collect(App\Domain\Reconciliation\Enums\VesselFigureKind::allowedConfidence())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all();
     $governed = $operation->commodity->moisture_governed;
     $defaultUnit = $quantities->preferredUnit($operation->commodity->primary_measure->dimension())->value;

@@ -1,18 +1,93 @@
 @import 'tailwindcss';
 
+/* Display face, self-hosted through Vite: no CDN, no third-party request, works offline. */
+@import '@fontsource-variable/source-serif-4/wght.css' layer(base);
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views';
 
-/* System font stack: no third-party font download, works on poor port/site connectivity. */
+/*
+ * Quiet-luxury palette for a shipping desk: midnight navy for text and the navigation, limestone for
+ * paper, deep marine for anything you can act on, and brass reserved for the few marks that carry
+ * meaning (the wordmark, the page you are on, a figure worth reading first).
+ *
+ * The ramps replace Tailwind's own, so every screen changes together and no view hard-codes a hex.
+ * Semantic colours stay muted — an exception should read as serious, never as a traffic light — and
+ * every pairing below keeps at least AA contrast on its own ground.
+ */
 @theme {
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
-    --color-brand-50: #eef7fb;
-    --color-brand-100: #d5ecf5;
-    --color-brand-500: #1f7fa8;
-    --color-brand-600: #17698c;
-    --color-brand-700: #115472;
-    --color-brand-900: #0b3346;
+    --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'IBM Plex Mono', Menlo, Consolas, monospace;
+
+    /* Neutrals: limestone paper, navy-biased greys, midnight ink. */
+    --color-slate-50: #f4f7f7;
+    --color-slate-100: #e9eeef;
+    --color-slate-200: #d8e0e2;
+    --color-slate-300: #b6c3c8;
+    --color-slate-400: #8b9ca4;
+    --color-slate-500: #62757e;
+    --color-slate-600: #465a64;
+    --color-slate-700: #2f434e;
+    --color-slate-800: #1b2c36;
+    --color-slate-900: #0e1a22;
+
+    /* Marine: links, primary actions, the page you are on. */
+    --color-brand-50: #eef4f4;
+    --color-brand-100: #d6e5e5;
+    --color-brand-300: #8fb4b6;
+    --color-brand-500: #1a5f66;
+    --color-brand-600: #124c52;
+    --color-brand-700: #0d3b41;
+    --color-brand-900: #07272b;
+
+    /* Brass: the wordmark, the active rule, a figure that leads. Never a large surface. */
+    --color-brass-50: #faf5ea;
+    --color-brass-100: #f2e6cd;
+    --color-brass-300: #d9bd83;
+    --color-brass-500: #b08d47;
+    --color-brass-600: #96773a;
+    --color-brass-700: #7a5f2c;
+
+    /* Attention: ochre rather than yellow. */
+    --color-amber-50: #fbf5e8;
+    --color-amber-100: #f4e8cd;
+    --color-amber-200: #e7d3a5;
+    --color-amber-300: #d6b878;
+    --color-amber-700: #8a6a20;
+    --color-amber-800: #6f551b;
+    --color-amber-900: #574315;
+
+    /* Settled, recovered, in order: sea green. */
+    --color-emerald-50: #edf4f0;
+    --color-emerald-100: #d7e7de;
+    --color-emerald-200: #b6d2c2;
+    --color-emerald-400: #5c9479;
+    --color-emerald-700: #1f5c46;
+    --color-emerald-800: #174736;
+    --color-emerald-900: #113729;
+
+    /* Wrong, refused, overdue: oxblood. */
+    --color-red-50: #fbf1f0;
+    --color-red-100: #f5ddda;
+    --color-red-200: #e9bdb8;
+    --color-red-300: #d99b94;
+    --color-red-400: #c06f66;
+    --color-red-500: #a54a41;
+    --color-red-600: #8e3a32;
+    --color-red-700: #742f28;
+    --color-red-800: #5c2620;
+    --color-red-900: #481e19;
+
+    /* A suggestion the system makes: slate blue, quieter than the accent. */
+    --color-sky-50: #eff3f7;
+    --color-sky-200: #c6d5e3;
+    --color-sky-800: #33506b;
+    --color-sky-900: #263c51;
+
+    --color-orange-100: #f4e3d2;
+    --color-orange-900: #6b3f1c;
 }
 
 [x-cloak] {
@@ -26,5 +101,37 @@
 
     body {
         @apply bg-slate-50 text-slate-900 antialiased;
+    }
+
+    /* Headings and card titles carry the serif; running text and controls stay on the system sans. */
+    h1,
+    h2,
+    h3 {
+        @apply font-serif;
+        font-feature-settings: 'ss01';
+        letter-spacing: -0.005em;
+    }
+
+    /* Figures line up in every table and tile, whatever their digits. */
+    table,
+    dd,
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+
+    ::selection {
+        @apply bg-brand-100 text-brand-900;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand-500);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    /* A hairline eyebrow above a section title: the one place brass appears by default. */
+    .eyebrow {
+        @apply text-xs font-semibold uppercase tracking-[0.12em] text-brass-700;
     }
 }

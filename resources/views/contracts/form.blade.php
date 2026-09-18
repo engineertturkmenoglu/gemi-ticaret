@@ -39,7 +39,7 @@
             </div>
             <div class="mt-4">
                 <label for="price_formula" class="block text-sm font-medium text-slate-700">{{ __('contracts.fields.price_formula') }}</label>
-                <textarea id="price_formula" name="price_formula" rows="2" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-base sm:text-sm">{{ old('price_formula', $contract?->price_formula) }}</textarea>
+                <textarea id="price_formula" name="price_formula" rows="2" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm shadow-slate-900/[0.03] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm">{{ old('price_formula', $contract?->price_formula) }}</textarea>
                 <p class="mt-1 text-xs text-slate-500">{{ __('contracts.hints.price_formula') }}</p>
                 @error('price_formula') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
             </div>

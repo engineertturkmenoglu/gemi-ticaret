@@ -8,6 +8,7 @@ use App\Domain\Logistics\ValueObjects\CargoChain;
 use App\Domain\Logistics\ValueObjects\CargoChainLink;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\ValueObjects\Quantity;
+use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Operation\Services\OperationVesselRegistry;
 use App\Domain\Reconciliation\Enums\DataConfidence;
 use App\Domain\Reconciliation\Enums\VesselFigureKind;
@@ -53,7 +54,9 @@ final readonly class CargoChainReport
             $links[] = $this->unassigned($buckets[TripSummary::UNASSIGNED], count($links) + 1);
         }
 
-        return new CargoChain($links);
+        return new CargoChain($links, in_array($operation->status, [
+            OperationStatus::Completed, OperationStatus::Reconciled, OperationStatus::Closed,
+        ], true));
     }
 
     /**

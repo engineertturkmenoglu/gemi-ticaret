@@ -33,11 +33,11 @@
             <div class="grid gap-4 md:grid-cols-2">
                 <div>
                     <label for="address" class="block text-sm font-medium text-slate-700">{{ __('counterparties.fields.address') }}</label>
-                    <textarea id="address" name="address" rows="3" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-base sm:text-sm">{{ old('address', $counterparty?->address) }}</textarea>
+                    <textarea id="address" name="address" rows="3" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm shadow-slate-900/[0.03] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm">{{ old('address', $counterparty?->address) }}</textarea>
                 </div>
                 <div>
                     <label for="notes" class="block text-sm font-medium text-slate-700">{{ __('counterparties.fields.notes') }}</label>
-                    <textarea id="notes" name="notes" rows="3" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-base sm:text-sm">{{ old('notes', $counterparty?->notes) }}</textarea>
+                    <textarea id="notes" name="notes" rows="3" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm shadow-slate-900/[0.03] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm">{{ old('notes', $counterparty?->notes) }}</textarea>
                 </div>
             </div>
         </x-card>

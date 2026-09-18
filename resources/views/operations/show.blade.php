@@ -1,15 +1,15 @@
 @inject('quantities', 'App\Domain\Measurement\Services\QuantityFormatter')
 <x-layouts.app :title="$operation->reference">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex flex-col gap-4">
         <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
                 @include('operations.partials.status-badge', ['status' => $operation->status])
                 @if ($operation->title)<span class="text-sm text-slate-600">{{ $operation->title }}</span>@endif
             </div>
-            <p class="mt-2 text-lg font-semibold text-slate-900">{{ $operation->vessel?->name ?? __('operations.no_vessel') }} · {{ $operation->commodity->name }}</p>
+            <p class="mt-2 font-serif text-xl font-semibold text-slate-900">{{ $operation->vessel?->name ?? __('operations.no_vessel') }}@if ($chain->hasSeveralVessels()) <span class="font-sans text-sm font-medium text-brass-700">{{ __('operations.vessels.and_more', ['count' => count($chain->links) - 1]) }}</span>@endif <span class="text-slate-400">·</span> {{ $operation->commodity->name }}</p>
             <p class="text-sm text-slate-600">{{ $operation->loadPort->label() }} → {{ $operation->dischargePort->label() }}</p>
         </div>
-        <div class="flex flex-col gap-2 sm:flex-row">
+        <div class="flex flex-wrap gap-2">
             @can('viewAny', [App\Models\Anomaly::class, $operation])
                 @php($openExceptions = App\Models\Anomaly::query()->where('operation_id', $operation->id)->active()->count())
                 <x-button variant="secondary" :href="route('operations.anomalies.index', $operation)">{{ __('anomalies.open') }}@if ($openExceptions > 0) <span class="rounded-full bg-amber-100 px-2 text-xs text-amber-900" data-open-exceptions>{{ $openExceptions }}</span>@endif</x-button>

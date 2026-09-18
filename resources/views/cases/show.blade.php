@@ -107,7 +107,7 @@
                     </div>
                     <div>
                         <label for="body" class="block text-sm font-medium text-slate-700">{{ __('cases.fields.body') }}</label>
-                        <textarea id="body" name="body" rows="3" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 sm:text-sm"></textarea>
+                        <textarea id="body" name="body" rows="3" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm shadow-slate-900/[0.03] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm"></textarea>
                     </div>
                     <x-input name="external_reference" :label="__('cases.fields.external_reference')" optional />
                     <x-button variant="secondary">{{ __('cases.add_note') }}</x-button>

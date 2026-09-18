@@ -41,23 +41,19 @@ use Illuminate\Database\Seeder;
 class DemoSplitCargoSeeder extends Seeder
 {
     /**
-     * Trucks off each ship: plate index, net out of the port (kg), net at the site (kg) or null while
-     * still in transit. The losses are small and deliberate — a 0.5 % shortfall on one ship and almost
-     * nothing on the other is exactly the comparison a trader wants.
+     * Each ship's parcel as the papers have it, what her trucks actually weighed out of the port, and
+     * how often one of them lost a little on the road. Fixed, not random: the demo tells the same
+     * story every time, and the story is that the Toros came up short and the Kilikya did not.
      *
-     * @var array<string, list<array{int, int, int|null}>>
+     * @var array<string, array{bl: string, weighed: int, loss_every: int, loss: int}>
      */
-    private const array TRUCKS = [
-        'MV Toros' => [
-            [0, 30_600, 30_600], [1, 31_200, 30_780], [2, 30_100, 29_640],
-            [3, 31_450, 31_450], [4, 30_900, 30_380], [5, 31_050, 31_050],
-            [6, 30_400, 29_930], [7, 31_300, 31_300], [8, 30_750, null],
-        ],
-        'MV Kilikya' => [
-            [9, 30_200, 30_200], [10, 31_100, 31_060], [11, 30_800, 30_800],
-            [12, 31_000, 30_960], [13, 30_500, null],
-        ],
+    private const array PARCELS = [
+        'MV Toros' => ['bl' => '9000', 'weighed' => 8_988_000, 'loss_every' => 5, 'loss' => 150],
+        'MV Kilikya' => ['bl' => '6000', 'weighed' => 5_997_000, 'loss_every' => 23, 'loss' => 120],
     ];
+
+    /** Tare of the demo fleet, kg. */
+    private const int TARE = 14_200;
 
     public function run(
         SaveOperation $save,
@@ -83,7 +79,7 @@ class DemoSplitCargoSeeder extends Seeder
                 supplier: $party('Mediterranean Coal Trading'),
                 buyer: $party('Iskenderun Steel Works'),
                 agent: $party('Hatay Port Agency'),
-                blQuantityValue: '23000', blQuantityUnit: UnitOfMeasure::MetricTonne, blDate: $now->subDays(9)->startOfDay(),
+                blQuantityValue: '15000', blQuantityUnit: UnitOfMeasure::MetricTonne, blDate: $now->subDays(9)->startOfDay(),
                 laycanStart: $now->subDays(13)->startOfDay(), laycanEnd: $now->subDays(8)->startOfDay(),
                 etaDischarge: $now->subDays(3)->setTime(7, 0),
                 title: 'Split cargo — steam coal off two ships',
@@ -92,7 +88,7 @@ class DemoSplitCargoSeeder extends Seeder
             $trucks = TransportAsset::query()->with('carrier')->where('kind', 'truck')->orderBy('id')->get();
             $parcels = [];
 
-            foreach (['MV Toros' => '14000', 'MV Kilikya' => '9000'] as $name => $tonnes) {
+            foreach (self::PARCELS as $name => $parcelData) {
                 /** @var Vessel $vessel */
                 $vessel = Vessel::query()->where('name', $name)->sole();
                 $parcel = $attach($operations, $operation, $vessel, $name === 'MV Toros'
@@ -103,7 +99,7 @@ class DemoSplitCargoSeeder extends Seeder
                 // Her own bill of lading — the operation's figure is these two added up.
                 $figure($operations, $operation, new VesselFigureData(
                     kind: VesselFigureKind::BillOfLading,
-                    quantity: $tonnes,
+                    quantity: $parcelData['bl'],
                     unit: UnitOfMeasure::MetricTonne,
                     measuredAt: $now->subDays(9)->setTime(10, 0),
                     confidence: DataConfidence::Confirmed,
@@ -119,31 +115,43 @@ class DemoSplitCargoSeeder extends Seeder
             }
 
             $departed = $now->subDays(2)->setTime(6, 30);
-            foreach (self::TRUCKS as $name => $rows) {
+            $minute = 0;
+
+            foreach (self::PARCELS as $name => $parcelData) {
                 /** @var OperationVessel $parcel */
                 $parcel = $parcels[$name];
-                foreach ($rows as $index => [$truckIndex, $out, $in]) {
+                $remaining = $parcelData['weighed'];
+                $index = 0;
+
+                while ($remaining > 0) {
+                    $net = min($remaining, 30_000 + ($index * 137) % 1_200);
+                    $remaining -= $net;
                     /** @var TransportAsset $truck */
-                    $truck = $trucks[$truckIndex % $trucks->count()];
-                    $loadedAt = $departed->addMinutes(55 * $index + ($name === 'MV Kilikya' ? 600 : 0));
+                    $truck = $trucks[$index % $trucks->count()];
+                    $loadedAt = $departed->addMinutes($minute);
+                    $minute += 4;
+                    $lost = $index % $parcelData['loss_every'] === 0 ? $parcelData['loss'] : 0;
 
                     $leg = $load($field, $operation, new TruckLoadData(
                         vehicle: $truck->display_identifier ?? $truck->identifier,
-                        reading: WeighbridgeReading::from((string) ($out + 14_200), '14200', null, UnitOfMeasure::Kilogram),
+                        reading: WeighbridgeReading::from((string) ($net + self::TARE), (string) self::TARE, null, UnitOfMeasure::Kilogram),
                         measuredAt: $loadedAt,
                         carrier: $truck->carrier,
                         operationVessel: $parcel,
                         destination: 'Iskenderun Steel Works',
                     ));
 
-                    if ($in !== null) {
-                        $arrive($field, $leg, new TruckArrivalData(
-                            reading: WeighbridgeReading::from((string) ($in + 14_200), '14200', null, UnitOfMeasure::Kilogram),
-                            measuredAt: $loadedAt->addMinutes(95),
-                        ));
-                    }
+                    $arrive($field, $leg, new TruckArrivalData(
+                        reading: WeighbridgeReading::from((string) ($net - $lost + self::TARE), (string) self::TARE, null, UnitOfMeasure::Kilogram),
+                        measuredAt: $loadedAt->addMinutes(95),
+                    ));
+
+                    $index++;
                 }
             }
+
+            // Both ships sailed and every truck is in: the differences are final, not progress.
+            $transition($operations, $operation, OperationStatus::Completed);
         });
     }
 }

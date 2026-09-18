@@ -117,6 +117,8 @@ return [
         'none' => 'Bu operasyonda henüz gemi yok.',
         'unassigned' => 'Gemisi kaydedilmemiş',
         'reference' => 'Gemi rakamı',
+        'ashore' => 'Şu ana kadar tahliye',
+        'still_discharging' => 'konşimentosunun',
         'ship_to_truck' => 'Gemi → kamyon',
         'truck_to_site' => 'Kamyon → saha',
         'total_reference' => 'Tüm gemiler (evrak)',
@@ -125,6 +127,7 @@ return [
         'attach' => 'Operasyona ekle',
         'detach' => 'Operasyondan çıkar',
         'notes' => 'Not',
+        'and_more' => '+:count gemi daha',
         'lead_of' => 'bu operasyondaki :count geminin ilki',
         'flash' => [
             'attached' => ':vessel operasyona eklendi.',

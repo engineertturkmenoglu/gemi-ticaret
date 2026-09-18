@@ -45,7 +45,7 @@
                             @include('operations.partials.status-badge', ['status' => $operation->status])
                         </div>
                         <p class="mt-1 font-medium text-slate-900">
-                            {{ $operation->vessel?->name ?? __('operations.no_vessel') }} · {{ $operation->commodity->name }}
+                            {{ $operation->vessel?->name ?? __('operations.no_vessel') }}@if (($operation->operation_vessels_count ?? 0) > 1) <span class="text-sm font-medium text-brass-700">{{ __('operations.vessels.and_more', ['count' => $operation->operation_vessels_count - 1]) }}</span>@endif · {{ $operation->commodity->name }}
                         </p>
                         <p class="mt-1 text-sm text-slate-600">{{ $operation->loadPort->label() }} → {{ $operation->dischargePort->label() }}</p>
                         <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">

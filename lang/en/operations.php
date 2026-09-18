@@ -117,6 +117,8 @@ return [
         'none' => 'No vessel on this operation yet.',
         'unassigned' => 'Vessel not recorded',
         'reference' => 'Ship’s figure',
+        'ashore' => 'Ashore so far',
+        'still_discharging' => 'of her bill of lading',
         'ship_to_truck' => 'Ship → truck',
         'truck_to_site' => 'Truck → destination',
         'total_reference' => 'All ships (papers)',
@@ -125,6 +127,7 @@ return [
         'attach' => 'Add to operation',
         'detach' => 'Remove from operation',
         'notes' => 'Note',
+        'and_more' => '+:count more',
         'lead_of' => 'lead vessel of :count on this operation',
         'flash' => [
             'attached' => ':vessel added to the operation.',

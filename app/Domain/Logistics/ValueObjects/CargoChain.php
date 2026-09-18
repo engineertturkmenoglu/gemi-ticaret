@@ -15,8 +15,9 @@ final readonly class CargoChain
 {
     /**
      * @param  list<CargoChainLink>  $links
+     * @param  bool  $final  the discharge is over, so a shortfall is a shortfall and not just progress
      */
-    public function __construct(public array $links) {}
+    public function __construct(public array $links, public bool $final = false) {}
 
     public function isEmpty(): bool
     {

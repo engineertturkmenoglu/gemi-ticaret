@@ -35,11 +35,17 @@
                             <dd class="font-medium text-slate-800" data-chain-port>{{ $quantities->format($link->portNet, scale: 3) }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs text-slate-500">{{ __('operations.vessels.ship_to_truck') }}</dt>
-                            <dd @class(['font-medium', 'text-amber-700' => $link->shipToTruck()?->base->isNegative(), 'text-slate-800' => ! $link->shipToTruck()?->base->isNegative()]) data-chain-ship-truck>
-                                {{ $link->shipToTruck() ? $quantities->format($link->shipToTruck(), scale: 3) : '—' }}
-                            </dd>
-                            @if ($link->shipToTruckPct() !== null)<dd class="text-xs text-slate-500">{{ $link->shipToTruckPct() }} %</dd>@endif
+                            <dt class="text-xs text-slate-500">{{ $chain->final ? __('operations.vessels.ship_to_truck') : __('operations.vessels.ashore') }}</dt>
+                            @if ($chain->final)
+                                <dd @class(['font-medium', 'text-amber-700' => $link->shipToTruck()?->base->isNegative(), 'text-slate-800' => ! $link->shipToTruck()?->base->isNegative()]) data-chain-ship-truck>
+                                    {{ $link->shipToTruck() ? $quantities->format($link->shipToTruck(), scale: 3) : '—' }}
+                                </dd>
+                                @if ($link->shipToTruckPct() !== null)<dd class="text-xs text-slate-500">{{ $link->shipToTruckPct() }} %</dd>@endif
+                            @else
+                                {{-- Still discharging: what is ashore is progress, not a shortfall. --}}
+                                <dd class="font-medium text-slate-800" data-chain-ship-truck>{{ $link->dischargedPct() !== null ? $link->dischargedPct().' %' : '—' }}</dd>
+                                <dd class="text-xs text-slate-500">{{ __('operations.vessels.still_discharging') }}</dd>
+                            @endif
                         </div>
                         <div>
                             <dt class="text-xs text-slate-500">{{ __('trips.summary.destination_net') }}</dt>

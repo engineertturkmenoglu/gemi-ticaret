@@ -46,6 +46,7 @@ final class OperationController extends Controller
 
         $query = Operation::query()
             ->with(['vessel:id,name', 'commodity:id,name,primary_measure,cargo_type,default_unit', 'loadPort:id,name,unlocode', 'dischargePort:id,name,unlocode,timezone', 'sofEvents.type'])
+            ->withCount('operationVessels')
             ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where(fn ($w) => $w
                 ->where('reference', 'like', '%'.addcslashes($term, '%_\\').'%')
                 ->orWhere('title', 'like', '%'.addcslashes($term, '%_\\').'%')

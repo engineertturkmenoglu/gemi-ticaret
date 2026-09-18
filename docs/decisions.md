@@ -1060,3 +1060,25 @@ port and the contract are the operation's, and only the parcel is the ship's.
   total carries none, and says so.
 - A vessel's record counts the operations she is a parcel of, and on a shared one only her own tonnage. Her
   discharge rate is left out there rather than inferred from a berth she shared.
+
+## ADR-065 — One palette in tokens, not a hex in every view
+
+**Context.** The interface was competent but anonymous: Tailwind's stock slate and a single blue, the same
+card and the same shadow on every block. The brief was a corporate, quiet-luxury look, and the obvious way
+to get one — repainting sixty Blade files — would have left the next screen out of step with the rest.
+
+**Decision.**
+- The theme lives in `resources/css/app.css` as **token overrides of Tailwind's own ramps**. `slate` becomes a
+  navy-biased neutral (limestone paper, midnight ink), `brand` a deep marine, and the semantic ramps are
+  muted — ochre instead of yellow, sea green instead of emerald, oxblood instead of red. Every screen changed
+  together and no view hard-codes a colour.
+- A new `brass` ramp is reserved for the marks that carry meaning: the wordmark, the page you are on, the
+  eyebrow above a section, a figure that leads. It is never a large surface.
+- The navigation is ink, the work area is paper. The page you are on is marked by a brass rule and a lighter
+  ground, never a colour swap that shouts.
+- Headings and card titles are set in **Source Serif 4**, self-hosted through Vite (a variable font, latin and
+  latin-ext) — no CDN, no third-party request, and the offline capture screen keeps working. Running text and
+  every control stay on the system sans, which is what a weighbridge phone renders fastest. Figures are
+  tabular by default, so columns of tonnes line up.
+- Every change is a class in a shared component or the layout; no `data-*` hook moved, which is why the whole
+  suite stayed green through the repaint.

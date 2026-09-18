@@ -58,6 +58,17 @@ final readonly class CargoChainLink
         return $this->destinationNetDelivered->minus($this->portNetDelivered);
     }
 
+    /**
+     * How much of her parcel is ashore. While a ship is still discharging this is the figure that
+     * means something; the difference only becomes a difference once she is finished.
+     */
+    public function dischargedPct(): ?BigDecimal
+    {
+        return $this->reference !== null && $this->reference->base->isPositive()
+            ? $this->portNet->base->multipliedBy(100)->dividedBy($this->reference->base, 1, RoundingMode::HalfUp)
+            : null;
+    }
+
     public function shipToTruckPct(): ?BigDecimal
     {
         return $this->reference !== null && $this->reference->base->isPositive() && $this->shipToTruck() instanceof Quantity

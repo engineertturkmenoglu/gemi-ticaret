@@ -28,7 +28,7 @@
     <x-select :id="$prefix.'-document'" name="source_document" :label="__('sof.fields.source_document')" :options="$documents" :selected="$event?->sourceDocument?->ulid" :placeholder="__('ui.none')" />
     <div class="md:col-span-2">
         <label for="{{ $prefix }}-remarks" class="block text-sm font-medium text-slate-700">{{ __('sof.fields.remarks') }}</label>
-        <textarea id="{{ $prefix }}-remarks" name="remarks" rows="2" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-base sm:text-sm">{{ $event?->remarks }}</textarea>
+        <textarea id="{{ $prefix }}-remarks" name="remarks" rows="2" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm shadow-slate-900/[0.03] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm">{{ $event?->remarks }}</textarea>
     </div>
     @if ($event)
         <div class="md:col-span-2">

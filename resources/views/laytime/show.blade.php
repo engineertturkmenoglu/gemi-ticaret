@@ -27,7 +27,7 @@
         'demurrage' => 'bg-red-50 text-red-800',
     ];
     $canOverride = auth()->user()?->can('override', [App\Models\LaytimeCalculation::class, $operation]);
-    $field = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 sm:text-sm';
+    $field = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm shadow-slate-900/[0.03] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm';
     $time = app(App\Domain\Time\Services\DisplayTime::class);
 @endphp
 <x-layouts.app :title="__('laytime.title').' · '.$operation->reference">

@@ -67,6 +67,9 @@ AI is off unless `AI_ENABLED=true` and `ANTHROPIC_API_KEY` are set; every screen
 Required secrets: `APP_KEY`, `AUDIT_HMAC_KEY` (+ `AUDIT_KEY_ID`), optionally `ANTHROPIC_API_KEY`. MySQL needs
 `log_bin_trust_function_creators=1` (or SUPER) for the audit immutability triggers.
 
+Demo accounts and a walkthrough that shows the whole product in ten screens: [`docs/demo.md`](docs/demo.md).
+Every demo account uses the password `password`; `owner@atlas-commodities.test` sees everything.
+
 ## Quality gates
 
 ```sh

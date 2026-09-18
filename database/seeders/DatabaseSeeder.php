@@ -24,6 +24,11 @@ class DatabaseSeeder extends Seeder
             // Finance data last: it reads the claims and tariffs, and its own exceptions are detected afterwards.
             AnomalyDetectionTrigger::paused(fn () => $this->call(DemoFinanceSeeder::class));
             Artisan::call('cargoflow:detect-anomalies');
+            AnomalyDetectionTrigger::paused(fn () => $this->call(DemoIntegrationsSeeder::class));
+            Artisan::call('cargoflow:detect-anomalies');
+            // Last of all: the seeded AI readings are stored against the fingerprint of the facts as they
+            // finally stand, so the screens show them instead of treating them as stale.
+            $this->call(DemoIntelligenceSeeder::class);
         }
     }
 }

@@ -15,7 +15,7 @@
 
     @error('ai')<div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" data-ai-error>{{ $message }}</div>@enderror
 
-    @if (! $enabled)
+    @if (! $enabled && ! $interpretation)
         <p class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700" data-ai-off>{{ __('ai.explain.disabled') }}</p>
     @endif
 

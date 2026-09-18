@@ -111,7 +111,7 @@
                 @foreach ($summary->gaps as $gap)<li>{{ __($gap, ['count' => $summary->unconvertedLines]) }}</li>@endforeach
             </ul>
         @endif
-        @if (! $enabled)
+        @if (! $enabled && ! $interpretation)
             <p class="mt-3 text-xs text-slate-500" data-ai-off>{{ __('ai.explain.disabled') }}</p>
         @endif
     </x-card>

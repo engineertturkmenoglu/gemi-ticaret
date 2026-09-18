@@ -24,4 +24,12 @@ final class CurrencyRatePolicy
     {
         return $user->can(Permission::FinanceRatesManage->value) && $rate->isOwnedByCurrentTenant();
     }
+
+    /**
+     * Pulling published rates is an integration, not bookkeeping.
+     */
+    public function sync(User $user): bool
+    {
+        return $user->can(Permission::IntegrationsManage->value);
+    }
 }

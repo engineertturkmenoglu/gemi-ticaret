@@ -23,6 +23,9 @@ return [
      */
     'integrations' => [
         'vessel_data' => env('VESSEL_DATA_PROVIDER', NullVesselDataProvider::class),
+        // Published exchange rates: 'none' (rates entered by hand) or 'tcmb' (the Turkish central bank bulletin).
+        'exchange_rates' => env('EXCHANGE_RATE_FEED', 'none'),
+        'tcmb_base_url' => env('TCMB_BASE_URL', 'https://www.tcmb.gov.tr'),
     ],
 
     /*

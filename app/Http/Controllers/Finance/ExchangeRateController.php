@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Finance;
 
+use App\Domain\Identity\Enums\Permission;
+use App\Domain\Integrations\Actions\SyncExchangeRates;
+use App\Domain\Integrations\Contracts\ExchangeRateFeed;
+use App\Domain\Integrations\Exceptions\IntegrationUnavailable;
 use App\Domain\Money\Actions\DeleteExchangeRate;
 use App\Domain\Money\Actions\SaveExchangeRate;
 use App\Domain\Money\Exceptions\InvalidRate;
 use App\Http\Controllers\Controller;
 use App\Models\CurrencyRate;
+use App\Models\IntegrationCall;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -19,7 +24,7 @@ use Illuminate\Support\Facades\Gate;
 
 final class ExchangeRateController extends Controller
 {
-    public function index(Request $request, TenantContext $tenant): View
+    public function index(Request $request, TenantContext $tenant, ExchangeRateFeed $feed): View
     {
         Gate::authorize('viewAny', CurrencyRate::class);
 
@@ -38,7 +43,29 @@ final class ExchangeRateController extends Controller
             'filters' => ['pair' => $pair],
             'reportingCurrency' => $tenant->requireCompany()->reporting_currency,
             'today' => CarbonImmutable::now('UTC')->toDateString(),
+            'feed' => $feed->isConfigured() ? $feed->name() : null,
+            'canSync' => $request->user()?->can(Permission::IntegrationsManage->value) ?? false,
+            'feedCalls' => IntegrationCall::query()->whereNull('company_id')
+                ->where('integration', SyncExchangeRates::INTEGRATION)->latest('id')->limit(10)->get(),
         ]);
+    }
+
+    /**
+     * Fetch a day's published rates now. The scheduler does this daily; this is for when someone cannot wait.
+     */
+    public function sync(Request $request, SyncExchangeRates $sync): RedirectResponse
+    {
+        Gate::authorize('sync', CurrencyRate::class);
+        $input = $request->validate(['date' => ['nullable', 'date_format:Y-m-d']]);
+        $date = isset($input['date']) ? CarbonImmutable::parse($input['date'], 'UTC')->startOfDay() : CarbonImmutable::now('UTC')->startOfDay();
+
+        try {
+            $result = $sync($date, $request->user());
+        } catch (IntegrationUnavailable $failure) {
+            return back()->withErrors(['feed' => __($failure->reasonKey, ['detail' => (string) $failure->detail])]);
+        }
+
+        return back()->with('status', __('integrations.rates.synced', ['count' => $result['written'], 'date' => $date->toDateString()]));
     }
 
     public function store(Request $request, SaveExchangeRate $save): RedirectResponse

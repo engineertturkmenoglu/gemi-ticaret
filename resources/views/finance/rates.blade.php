@@ -6,7 +6,42 @@
     @endforeach
 
     @can('create', App\Models\CurrencyRate::class)
-        <x-card :title="__('finance.add_rate')" :description="__('finance.add_rate_help')">
+        <x-card :title="__('integrations.rates.title')" :description="__('integrations.rates.help')">
+        @error('feed')<div role="alert" class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" data-feed-error>{{ $message }}</div>@enderror
+
+        @if ($feed === null)
+            <p class="text-sm text-slate-600" data-feed-off>{{ __('integrations.rates.off') }}</p>
+        @else
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <p class="flex-1 text-sm text-slate-700" data-feed="{{ $feed }}">{{ __('integrations.rates.on', ['provider' => $feed]) }}</p>
+                @if ($canSync)
+                    <form method="POST" action="{{ route('settings.exchange-rates.sync') }}" class="flex flex-col gap-2 sm:flex-row sm:items-end">
+                        @csrf
+                        <div class="w-44"><x-input type="date" name="date" :label="__('integrations.rates.date')" :value="$today" :max="$today" /></div>
+                        <x-button variant="secondary" data-sync-rates>{{ __('integrations.rates.sync') }}</x-button>
+                    </form>
+                @endif
+            </div>
+        @endif
+
+        @if ($feedCalls->isNotEmpty())
+            <ul class="mt-4 divide-y divide-slate-100 text-sm">
+                @foreach ($feedCalls as $call)
+                    <li class="flex flex-wrap items-baseline justify-between gap-2 py-2" data-feed-call="{{ $call->outcome->value }}">
+                        <span class="text-slate-700">{{ $call->provider }} · {{ $call->subject }}</span>
+                        <span class="text-slate-600">
+                            {{ $call->outcome->label() }}
+                            @if ($call->outcome === App\Domain\Integrations\Enums\IntegrationOutcome::Succeeded) · {{ __('integrations.rates.items', ['count' => $call->items]) }} @endif
+                            @if ($call->error_key) · <span class="text-red-700">{{ __($call->error_key, ['detail' => (string) $call->error_detail]) }}</span> @endif
+                            · <x-datetime :value="$call->created_at" />
+                        </span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </x-card>
+
+    <x-card :title="__('finance.add_rate')" :description="__('finance.add_rate_help')">
             <form method="POST" action="{{ route('settings.exchange-rates.store') }}" class="grid gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:items-end">
                 @csrf
                 <x-input name="base_currency" :label="__('finance.fields.base')" value="{{ old('base_currency', 'USD') }}" maxlength="3" required autocapitalize="characters" />

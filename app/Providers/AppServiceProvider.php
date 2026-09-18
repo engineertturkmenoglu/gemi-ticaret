@@ -6,6 +6,9 @@ namespace App\Providers;
 
 use App\Domain\Anomaly\Services\AnomalyDetectionTrigger;
 use App\Domain\Identity\Enums\Permission;
+use App\Domain\Integrations\Contracts\ExchangeRateFeed;
+use App\Domain\Integrations\Providers\NullExchangeRateFeed;
+use App\Domain\Integrations\Providers\TcmbExchangeRateFeed;
 use App\Domain\Intelligence\Contracts\AiProvider;
 use App\Domain\Intelligence\Providers\ClaudeProvider;
 use App\Domain\Intelligence\Providers\NullAiProvider;
@@ -36,6 +39,7 @@ use App\Models\CurrencyRate;
 use App\Models\Document;
 use App\Models\Driver;
 use App\Models\ImportBatch;
+use App\Models\IntegrationCall;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
 use App\Models\LaytimeCalculation;
@@ -79,6 +83,13 @@ class AppServiceProvider extends ServiceProvider
 
         // AI is a provider behind an interface: no key (or the switch off) means the null provider,
         // and every feature has to cope with that.
+        $this->app->bind(ExchangeRateFeed::class, function ($app): ExchangeRateFeed {
+            return match ((string) config('cargoflow.integrations.exchange_rates', 'none')) {
+                'tcmb' => new TcmbExchangeRateFeed($app->make(Http::class), (string) config('cargoflow.integrations.tcmb_base_url')),
+                default => new NullExchangeRateFeed,
+            };
+        });
+
         $this->app->singleton(AiProvider::class, function ($app): AiProvider {
             $key = (string) config('cargoflow.ai.api_key', '');
             if (! (bool) config('cargoflow.ai.enabled', false) || config('cargoflow.ai.provider') !== 'claude' || trim($key) === '') {
@@ -144,6 +155,7 @@ class AppServiceProvider extends ServiceProvider
             'laytime_calculation' => LaytimeCalculation::class,
             'laytime_override' => LaytimeOverride::class,
             'ai_interaction' => AiInteraction::class,
+            'integration_call' => IntegrationCall::class,
             'ai_interpretation' => AiInterpretation::class,
             'ai_proposal' => AiProposal::class,
             'ai_proposal_field' => AiProposalField::class,

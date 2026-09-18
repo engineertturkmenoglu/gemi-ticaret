@@ -183,6 +183,7 @@ Route::middleware(['auth'])->group(function (): void {
             Route::resource('roles', RoleController::class);
             Route::get('exchange-rates', [ExchangeRateController::class, 'index'])->name('exchange-rates.index');
             Route::post('exchange-rates', [ExchangeRateController::class, 'store'])->name('exchange-rates.store');
+            Route::post('exchange-rates/sync', [ExchangeRateController::class, 'sync'])->middleware('throttle:10,1')->name('exchange-rates.sync');
             Route::delete('exchange-rates/{rate}', [ExchangeRateController::class, 'destroy'])->name('exchange-rates.destroy');
             Route::get('ai', [AiSettingsController::class, 'index'])->name('ai.index');
             Route::post('ai/test', [AiSettingsController::class, 'test'])->middleware('throttle:10,1')->name('ai.test');

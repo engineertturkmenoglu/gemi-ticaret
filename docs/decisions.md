@@ -910,3 +910,23 @@ reconciliation; a repeated import doubles quantities.
 - Drafting needs `ai.use` on top of managing the claim; recording correspondence needs neither, because it never
   did.
 
+## ADR-058 — Integrations are off by default, and every call is on the record
+
+**Decision.**
+- Each integration is an interface with a **null implementation as the bound default**. Switching one on is a
+  configuration change, never a code change, and with none configured the product behaves exactly as it did
+  before the integration existed — rates typed by hand, in this case.
+- Every outbound call is recorded as an `IntegrationCall`: provider, operation, outcome, how many items came
+  back, how long it took and, on failure, the reason. "The figures stopped updating" is then answerable from
+  the screen instead of from the server logs. Platform-wide work has no company on the row.
+- A day the source published nothing (a weekend, a holiday) is a distinct outcome from a failure. Conflating
+  them would either cry wolf every Sunday or hide a real outage.
+- Fetched rates keep the **source and date the source published them under** — never today's date for
+  yesterday's figure — and are written per pair, date and source, so a corrected bulletin replaces the figure
+  rather than creating an ambiguous second rate. They are platform rates; a company's own rate for the same day
+  and source still wins, which is the rule finance already relied on.
+- A rate quoted per several units (JPY per 100) is divided down to one unit on the way in, so every stored rate
+  means the same thing. The selling rate is the one taken, because that is what a company pays.
+- Pulling rates on demand needs `integrations.manage`, which is deliberately **not** in the administrator role:
+  it reaches beyond this company's own data.
+

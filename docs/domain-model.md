@@ -249,6 +249,19 @@ the finished ones, `InvoiceReconciliation` for overbilling — so the roll-up ca
 summarises. Amounts in another currency are converted with the stored rate of the record's own date; what cannot be
 converted is counted and reported as a gap, never as zero. Seeing it needs `dashboard.executive` (a Gate, not a role).
 
+## 7c. Integrations (Phase 8)
+
+✅ `ExchangeRateFeed` (8.1: interface with `NullExchangeRateFeed` — the default, rates then entered by hand — and
+`TcmbExchangeRateFeed`, which reads the central bank's daily bulletin, divides each quote by the `Unit` it is
+published for (JPY is per 100) and takes the selling rate, saying so in the source). ✅ `SyncExchangeRates` writes
+them as **platform** rates under `TenantContext::runAsSystem()`, keyed by pair, date and source so a corrected
+bulletin replaces the figure instead of adding a second opinion, and a company's own rate of the same day and
+source still wins (ADR-047). A day the source did not publish is `IntegrationOutcome::Empty`, not a failure.
+✅ `IntegrationLog` → ✅ `IntegrationCall` (integration, provider, operation, outcome, subject, items, latency,
+error key and detail; `company_id` null for platform work) records every call, successful or not.
+`cargoflow:sync-exchange-rates` runs daily for the last two days; the manual fetch needs `integrations.manage`,
+which is deliberately outside the administrator role because it reaches beyond one company.
+
 ## 8. Intelligence (Phase 7)
 
 ✅ `AiProvider` (7.1: interface with `NullAiProvider` — the default whenever the switch is off or no key is set —

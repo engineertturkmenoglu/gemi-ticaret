@@ -30,18 +30,25 @@ class DemoFleetSeeder extends Seeder
         $atlas = Company::query()->where('slug', 'atlas-commodities')->sole();
 
         $tenant->runForCompany($atlas, function () use ($saveVessel, $saveProfile): void {
+            // Fictional ships with structurally real identifiers: IMO check digits compute, MMSI carries the
+            // flag's own MID (Malta 249, Panama 371, Türkiye 271) and the call sign matches the flag's series.
             $saveVessel(new VesselData(
                 name: 'MV Aurora', type: VesselType::BulkCarrier, imo: ImoNumber::fromString('9074729'),
-                flagCountryCode: 'MT', callSign: '9HA4512', yearBuilt: 2012,
+                flagCountryCode: 'MT', mmsi: '249876000', callSign: '9HA4512', yearBuilt: 2012,
                 deadweight: Quantity::of('56500', UnitOfMeasure::MetricTonne), grossTonnage: 32987,
+                notes: 'Supramax, 4 × 30 t cranes with grabs. Self-discharging at Iskenderun.',
             ));
             $saveVessel(new VesselData(
                 name: 'MV Levant Star', type: VesselType::BulkCarrier, imo: ImoNumber::fromString('9321483'),
-                flagCountryCode: 'PA', yearBuilt: 2008, deadweight: Quantity::of('32400', UnitOfMeasure::MetricTonne),
+                flagCountryCode: 'PA', mmsi: '371450000', callSign: '3EPQ7', yearBuilt: 2008,
+                deadweight: Quantity::of('32400', UnitOfMeasure::MetricTonne), grossTonnage: 19814,
+                notes: 'Handysize, 4 × 30 t cranes. Regular on the Black Sea – East Mediterranean run.',
             ));
             $saveVessel(new VesselData(
-                name: 'MV Ege Trader', type: VesselType::GeneralCargo, flagCountryCode: 'TR', yearBuilt: 2004,
-                deadweight: Quantity::of('8750', UnitOfMeasure::MetricTonne),
+                name: 'MV Ege Trader', type: VesselType::GeneralCargo, imo: ImoNumber::fromString('9302152'),
+                flagCountryCode: 'TR', mmsi: '271043210', callSign: 'TCAB7', yearBuilt: 2004,
+                deadweight: Quantity::of('8750', UnitOfMeasure::MetricTonne), grossTonnage: 5210,
+                notes: 'Single-deck general cargo, box holds. Coastal and short-sea work.',
             ));
 
             (new Port([

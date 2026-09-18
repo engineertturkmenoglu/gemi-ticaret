@@ -34,6 +34,19 @@ the carrier's own tariff.
 **MV Ege Trader — OP-2026-0004, completed.** A finished voyage with a demurrage claim of $3,500 against the
 owners, for the claims and time-bar story.
 
+## The identifiers are real in shape, not in fact
+
+The ships and companies are invented; their identifiers are not sloppy. Every IMO number carries a correct
+check digit (`9074729`, `9321483`, `9302152`), every MMSI opens with the flag's own country code (Malta 249,
+Panama 371, Türkiye 271), call signs match each flag's series, Turkish tax numbers are ten digits and MERSİS
+numbers sixteen, and every counterparty has a legal name, address, telephone and a named contact.
+
+They stay invented on purpose: this demo hangs a demurrage claim, a sanctions match and an overbilled invoice on
+these names, and none of that belongs on a real ship or a real owner.
+
+**Three blanks are deliberate**, because they are what puts an operation on the attention list: the wheat spot
+cargo has no vessel, no ETA and no port agent — nobody has fixed it yet. Everything else is filled.
+
 ## A walkthrough that works
 
 1. **Executive view** (`executive@`) — the portfolio in one screen: what is under way, open exceptions,

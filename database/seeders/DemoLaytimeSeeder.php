@@ -68,13 +68,18 @@ class DemoLaytimeSeeder extends Seeder
 
             $ege = app(SaveOperation::class)($operations, new OperationData(
                 commodity: $coal, loadPort: $taranto, dischargePort: $iskenderun, vessel: Vessel::query()->where('name', 'MV Ege Trader')->sole(),
-                buyer: $buyer, blQuantityValue: '12000', blQuantityUnit: UnitOfMeasure::MetricTonne, blDate: $nor->subDays(8)->startOfDay(),
+                supplier: Counterparty::query()->where('name', 'Mediterranean Coal Trading')->sole(),
+                buyer: $buyer, agent: Counterparty::query()->where('name', 'Hatay Port Agency')->sole(),
+                blQuantityValue: '12000', blQuantityUnit: UnitOfMeasure::MetricTonne, blDate: $nor->subDays(8)->startOfDay(),
+                laycanStart: $nor->subDays(11)->startOfDay(), laycanEnd: $nor->subDays(6)->startOfDay(),
                 etaDischarge: $nor->subHours(2), title: 'MV Ege Trader — steam coal Q2',
             ));
 
             $contract = app(SaveContract::class)(new ContractData(
                 type: ContractType::Sales, reference: 'ATL-ISC-2026-064', status: ContractStatus::Fulfilled, counterparty: $buyer, commodity: $coal,
                 contractDate: $nor->subDays(40)->startOfDay(), incoterm: Incoterm::CFR, loadPort: $taranto, dischargePort: $iskenderun,
+                laycanStart: $nor->subDays(11)->startOfDay(), laycanEnd: $nor->subDays(6)->startOfDay(),
+                notes: 'CFR Iskenderun. Laytime 48 hours SHINC, demurrage 21,000 USD per day pro rata, claims within 90 days of completion.',
                 quantity: '12000', quantityUnit: UnitOfMeasure::MetricTonne, quantityTolerancePct: '10',
                 priceBasis: PriceBasis::Fixed, unitPrice: '128.0000', priceCurrency: 'USD', priceUnit: UnitOfMeasure::MetricTonne,
                 dischargeRate: '6000', dischargeRateUnit: UnitOfMeasure::MetricTonne, laytimeBasis: LaytimeBasis::Shinc, noticeTimeHours: 12,

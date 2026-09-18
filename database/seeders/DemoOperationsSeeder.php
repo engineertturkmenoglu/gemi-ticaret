@@ -52,20 +52,26 @@ class DemoOperationsSeeder extends Seeder
                 $transition($operationsManager, $aurora, $status);
             }
 
-            // Requires attention: ETA passed, arrival not reported.
+            // Requires attention: ETA passed, arrival not reported. Everything else about her is on file.
             $levant = $save($operationsManager, new OperationData(
                 commodity: $coal, loadPort: $taranto, dischargePort: $iskenderun, vessel: $vessel('MV Levant Star'),
                 supplier: $party('Mediterranean Coal Trading'), buyer: $party('Iskenderun Steel Works'),
+                agent: $party('Hatay Port Agency'),
                 blQuantityValue: '30250', blQuantityUnit: UnitOfMeasure::MetricTonne,
+                blDate: $now->subDays(6)->startOfDay(),
+                laycanStart: $now->subDays(9)->startOfDay(), laycanEnd: $now->subDays(5)->startOfDay(),
                 etaDischarge: $now->subHours(10), title: 'MV Levant Star — steam coal',
             ));
             $transition($operationsManager, $levant, OperationStatus::Planned);
             $transition($operationsManager, $levant, OperationStatus::Nominated);
 
-            // Requires attention: planned without ETA.
+            // Requires attention: planned without an ETA. The vessel, the ETA and the port agent stay empty on
+            // purpose — a spot cargo nobody has fixed yet has none of them, and that is what puts it on the list.
             $wheatOperation = $save($operationsManager, new OperationData(
                 commodity: $wheat, loadPort: $novorossiysk, dischargePort: $mersin,
-                supplier: null, buyer: null, blQuantityValue: '8500', blQuantityUnit: UnitOfMeasure::MetricTonne,
+                supplier: $party('Mediterranean Coal Trading'), buyer: $party('Iskenderun Steel Works'),
+                blQuantityValue: '8500', blQuantityUnit: UnitOfMeasure::MetricTonne,
+                laycanStart: $now->addDays(9)->startOfDay(), laycanEnd: $now->addDays(16)->startOfDay(),
                 title: 'Wheat spot cargo',
             ));
             $transition($operationsManager, $wheatOperation, OperationStatus::Planned);

@@ -8,9 +8,12 @@ use App\Domain\Anomaly\Services\AnomalyDetectionTrigger;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Integrations\Contracts\ExchangeRateFeed;
 use App\Domain\Integrations\Contracts\SanctionsList;
+use App\Domain\Integrations\Contracts\VesselPositionProvider;
 use App\Domain\Integrations\Providers\FileSanctionsList;
+use App\Domain\Integrations\Providers\HttpVesselPositionProvider;
 use App\Domain\Integrations\Providers\NullExchangeRateFeed;
 use App\Domain\Integrations\Providers\NullSanctionsList;
+use App\Domain\Integrations\Providers\NullVesselPositionProvider;
 use App\Domain\Integrations\Providers\TcmbExchangeRateFeed;
 use App\Domain\Integrations\Services\NameMatcher;
 use App\Domain\Intelligence\Contracts\AiProvider;
@@ -62,6 +65,7 @@ use App\Models\TransportAsset;
 use App\Models\TransportLeg;
 use App\Models\User;
 use App\Models\Vessel;
+use App\Models\VesselPositionReport;
 use App\View\Composers\AppLayoutComposer;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -88,6 +92,19 @@ class AppServiceProvider extends ServiceProvider
 
         // AI is a provider behind an interface: no key (or the switch off) means the null provider,
         // and every feature has to cope with that.
+        $this->app->bind(VesselPositionProvider::class, function ($app): VesselPositionProvider {
+            $url = (string) config('cargoflow.integrations.position_url', '');
+            if (trim($url) === '') {
+                return new NullVesselPositionProvider;
+            }
+
+            return new HttpVesselPositionProvider(
+                $app->make(Http::class), $url,
+                array_filter((array) config('cargoflow.integrations.position_fields', [])),
+                array_filter((array) config('cargoflow.integrations.position_headers', [])),
+            );
+        });
+
         $this->app->bind(SanctionsList::class, function ($app): SanctionsList {
             $path = (string) config('cargoflow.integrations.sanctions_list', '');
 
@@ -168,6 +185,7 @@ class AppServiceProvider extends ServiceProvider
             'ai_interaction' => AiInteraction::class,
             'integration_call' => IntegrationCall::class,
             'sanctions_screening' => SanctionsScreening::class,
+            'vessel_position' => VesselPositionReport::class,
             'ai_interpretation' => AiInterpretation::class,
             'ai_proposal' => AiProposal::class,
             'ai_proposal_field' => AiProposalField::class,

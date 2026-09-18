@@ -34,7 +34,8 @@ each deploy — trip imports, anomaly detection and AI work run as queued jobs, 
 provider never delays operations work. The scheduler (`php artisan schedule:work` or cron
 `schedule:run`) runs `cargoflow:detect-anomalies` hourly for time-based exceptions, `cargoflow:time-bar-alerts` daily (claim deadline
 notifications by mail and in-app), `cargoflow:sync-exchange-rates` daily (when a rate feed is configured),
-`cargoflow:screen-sanctions` weekly (when a list is configured) and the daily audit check. Mail must be configured for alerts to leave the system.
+`cargoflow:screen-sanctions` weekly (when a list is configured), `cargoflow:refresh-positions` hourly (when an
+AIS provider is configured) and the daily audit check. Mail must be configured for alerts to leave the system.
 
 Integrations are off until configured: `EXCHANGE_RATE_FEED=tcmb` pulls the Turkish central bank's daily bulletin
 into the platform exchange rates (scheduled daily at 06:20, or `php artisan cargoflow:sync-exchange-rates`), and a
@@ -45,6 +46,11 @@ its last runs.
 `name,list,identifier,programme` columns; counterparties and vessels are then screened on demand and weekly
 (`cargoflow:screen-sanctions`). A match blocks nothing: it is recorded with the list's digest as its version and
 raised as an exception on the operations that party is on, for a person to clear with a reason.
+
+`AIS_POSITION_URL` points at any vendor that answers a URL with JSON (`{imo}` and `{mmsi}` are substituted,
+`AIS_AUTH_HEADER` and the `AIS_FIELD_*` mappings do the rest); positions are then fetched hourly for vessels on
+operations under way (`cargoflow:refresh-positions`) and shown with their age. They locate a ship and feed no
+laytime, quantity or money figure.
 
 AI is off unless `AI_ENABLED=true` and `ANTHROPIC_API_KEY` are set; every screen works without it, and
 `Settings → AI` shows the provider, a connection test and the spend to date against `AI_MONTHLY_BUDGET_USD`.

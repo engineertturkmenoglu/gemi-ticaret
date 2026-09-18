@@ -28,6 +28,21 @@ return [
         'tcmb_base_url' => env('TCMB_BASE_URL', 'https://www.tcmb.gov.tr'),
         // A CSV export to screen names and identifiers against (OFAC SDN, the EU consolidated list, an own list).
         'sanctions_list' => env('SANCTIONS_LIST_PATH', ''),
+        // Vessel positions (AIS): any vendor answering a URL with JSON. {imo} and {mmsi} are substituted.
+        'position_url' => env('AIS_POSITION_URL', ''),
+        'position_headers' => ['Authorization' => env('AIS_AUTH_HEADER', '')],
+        'position_fields' => [
+            'latitude' => env('AIS_FIELD_LATITUDE', 'latitude'),
+            'longitude' => env('AIS_FIELD_LONGITUDE', 'longitude'),
+            'reported_at' => env('AIS_FIELD_REPORTED_AT', 'timestamp'),
+            'speed_knots' => env('AIS_FIELD_SPEED', 'speed'),
+            'course_degrees' => env('AIS_FIELD_COURSE', 'course'),
+            'destination' => env('AIS_FIELD_DESTINATION', 'destination'),
+            'eta' => env('AIS_FIELD_ETA', 'eta'),
+            'navigational_status' => env('AIS_FIELD_STATUS', 'status'),
+        ],
+        // A sighting older than this is shown as stale rather than as current.
+        'position_stale_minutes' => (int) env('AIS_STALE_MINUTES', 360),
     ],
 
     /*

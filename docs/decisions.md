@@ -952,3 +952,24 @@ reconciliation; a repeated import doubles quantities.
   nothing and says so, rather than implying a clean result.
 - Screening and clearing need `integrations.manage`, which is deliberately outside the administrator role.
 
+## ADR-060 — A position is third-party data, and it is labelled as such everywhere
+
+**Decision.**
+- A sighting is stored with **the provider's own timestamp**, not ours, and every screen that shows a position
+  shows its age beside it. Past `integrations.position_stale_minutes` (six hours) it is shown as stale rather
+  than as current. A position is only as good as its age, so the age is not an optional detail.
+- Positions feed **nothing**: no laytime, no quantity, no money, and they are deliberately left out of the AI
+  fact packs. The reported destination and ETA are what a vessel broadcast, not an agreed term, and the screen
+  says so in those words. Laytime is decided by the statement of facts, as it always was.
+- Sightings are kept as history rather than overwritten, keyed by vessel, provider and reported time — so
+  polling twice is not two sightings, and "where did we think she was when we made that decision" stays
+  answerable.
+- A position at exactly 0°, 0° or one without a timestamp is treated as no position at all, because that is
+  what those answers mean in practice.
+- The vendor is configuration, not code: a URL template with `{imo}` and `{mmsi}`, an auth header, and a map
+  from our field names to the vendor's JSON paths. This system is not one vendor's client, and adding a vendor
+  does not touch the domain.
+- The stored columns are DECIMAL like every other number in this database. Coordinates are floats in memory
+  because that is what a provider sends and what a map needs, but nothing here relaxes the rule that no column
+  is binary floating point.
+

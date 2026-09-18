@@ -275,6 +275,17 @@ operation that party is on (vessel, supplier, buyer, carriers) until someone cle
 `cargoflow:screen-sanctions` re-screens weekly, because a clean result from last week is not a clean result today.
 Screening and clearing both need `integrations.manage`.
 
+✅ `VesselPositionProvider` (8.3: interface with `NullVesselPositionProvider` — the default, which tracks nothing
+and says so — and `HttpVesselPositionProvider`, which reads any vendor answering a URL with JSON: the URL template
+(`{imo}`, `{mmsi}`), the auth header and the field map are configuration, so adding a vendor is not a code change).
+✅ `RefreshVesselPosition` stores each sighting as ✅ `VesselPositionReport` (coordinates, speed, course, reported
+destination and ETA, navigational status, the provider's own `reported_at` and our `fetched_at`), keyed by vessel,
+provider and `reported_at` so polling twice is not two sightings while a later sighting is kept as history.
+`ageMinutes()` and `isStale()` (`integrations.position_stale_minutes`, 6 h) travel with the position everywhere it
+is shown. Positions are **not** in any AI fact pack and feed no laytime, quantity or money figure.
+`cargoflow:refresh-positions` runs hourly for vessels on operations that are under way; fetching needs
+`integrations.manage`.
+
 ## 8. Intelligence (Phase 7)
 
 ✅ `AiProvider` (7.1: interface with `NullAiProvider` — the default whenever the switch is off or no key is set —

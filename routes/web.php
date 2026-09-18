@@ -14,6 +14,7 @@ use App\Http\Controllers\Finance\ExchangeRateController;
 use App\Http\Controllers\Finance\PnlController;
 use App\Http\Controllers\Imports\TripImportController;
 use App\Http\Controllers\Integrations\SanctionsController;
+use App\Http\Controllers\Integrations\VesselPositionController;
 use App\Http\Controllers\Intelligence\AiSettingsController;
 use App\Http\Controllers\Intelligence\ClaimLetterController;
 use App\Http\Controllers\Intelligence\ContractProposalController;
@@ -177,6 +178,7 @@ Route::middleware(['auth'])->group(function (): void {
         Route::resource('vessels', VesselController::class)->except('destroy');
         Route::post('counterparties/{counterparty}/screen', [SanctionsController::class, 'counterparty'])->middleware('throttle:20,1')->name('counterparties.screen');
         Route::post('vessels/{vessel}/screen', [SanctionsController::class, 'vessel'])->middleware('throttle:20,1')->name('vessels.screen');
+        Route::post('vessels/{vessel}/position', [VesselPositionController::class, 'refresh'])->middleware('throttle:30,1')->name('vessels.position');
         Route::post('sanctions-screenings/{screening}/clear', [SanctionsController::class, 'clear'])->name('sanctions-screenings.clear');
         Route::post('vessels/{vessel}/fetch-particulars', [VesselController::class, 'fetchParticulars'])->middleware('throttle:10,1')->name('vessels.fetch-particulars');
         Route::post('counterparties/{counterparty}/contacts/{contact}/anonymize', [CounterpartyContactController::class, 'anonymize'])->name('counterparties.contacts.anonymize');

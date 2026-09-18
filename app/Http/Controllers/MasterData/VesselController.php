@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\MasterData;
 
 use App\Domain\Integrations\Contracts\SanctionsList;
+use App\Domain\Integrations\Contracts\VesselPositionProvider;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Vessel\Actions\EnrichVesselParticulars;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\MasterData\VesselRequest;
 use App\Models\SanctionsScreening;
 use App\Models\Vessel;
+use App\Models\VesselPositionReport;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -61,7 +63,7 @@ final class VesselController extends Controller
         return redirect()->route('vessels.show', $vessel)->with('status', __('vessels.flash.saved'));
     }
 
-    public function show(Vessel $vessel, VesselDataProviderInterface $provider, SanctionsList $list): View
+    public function show(Vessel $vessel, VesselDataProviderInterface $provider, SanctionsList $list, VesselPositionProvider $positions): View
     {
         Gate::authorize('view', $vessel);
 
@@ -74,6 +76,8 @@ final class VesselController extends Controller
             'screening' => SanctionsScreening::query()->where('subject_type', $vessel->getMorphClass())
                 ->where('subject_id', $vessel->id)->with('clearedBy:id,name')->latest('screened_at')->first(),
             'listConfigured' => $list->isConfigured(),
+            'position' => VesselPositionReport::query()->where('vessel_id', $vessel->id)->latest('reported_at')->first(),
+            'providerConfigured' => $positions->isConfigured(),
         ]);
     }
 

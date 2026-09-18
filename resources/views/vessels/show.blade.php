@@ -39,5 +39,7 @@
         @endif
     </x-card>
 
+    @include('integrations.position', ['vessel' => $vessel])
+
     @include('integrations.screening', ['subject' => $vessel, 'screenRoute' => route('vessels.screen', $vessel)])
 </x-layouts.app>

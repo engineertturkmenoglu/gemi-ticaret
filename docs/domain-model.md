@@ -297,6 +297,16 @@ person picks the operation and document type or discards it with a note. A provi
 rather than silently dropped. `InboundMessagePolicy` follows document rights (`documents.view` to see the queue,
 `documents.upload` to file), and the webhook itself is authenticated only by `integrations.inbound_secret`.
 
+✅ `PrepareErpExport` (8.5: settled records only — invoices issued, approved or paid; cost lines confirmed or
+settled — serialised deterministically (ordered, money as the decimal strings they are stored as, dates ISO) into a
+batch on the `exports` disk with its SHA-256 digest and an HMAC signature over exactly those bytes) →
+✅ `ErpExport` + ✅ `ErpExportItem`, whose unique `(company, subject_type, subject_id)` is what makes a record leave
+**once**: two people preparing at the same time cannot send the same invoice twice, and a period with nothing left
+raises `NothingToExport` rather than sending an empty batch. ✅ `DeliverErpExport` posts the stored bytes with
+`X-Cargoflow-Export`, `X-Cargoflow-Signature` and `X-Cargoflow-Checksum`; re-sending sends the same bytes and
+exports nothing again, and a failure is recorded on the batch with its reason. Seeing batches needs `finance.view`;
+preparing and sending need `integrations.manage`.
+
 ## 8. Intelligence (Phase 7)
 
 ✅ `AiProvider` (7.1: interface with `NullAiProvider` — the default whenever the switch is off or no key is set —

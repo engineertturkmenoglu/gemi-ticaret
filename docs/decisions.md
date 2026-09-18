@@ -996,3 +996,25 @@ reconciliation; a repeated import doubles quantities.
   saying which address it arrived from. Inventing a system user to sign for it would be a lie in the audit
   trail.
 
+## ADR-062 — A record leaves for accounting once, and the batch is kept as it was sent
+
+**Decision.**
+- Only settled facts leave: invoices that were issued, approved or paid, and cost lines that are confirmed or
+  settled. A draft invoice is not a fact an accounting system should be told about.
+- Idempotency is a **unique row**, not a flag or a timestamp comparison: `erp_export_items` is unique on
+  (company, subject type, subject id), so two people preparing a batch at the same moment cannot send the same
+  invoice twice. A period with nothing left to send raises `NothingToExport` — sending an empty batch would
+  only teach a receiving system to ignore us.
+- The payload is deterministic (ordered, money as the decimal strings it is stored as, dates ISO, one format
+  version), so the same records always produce the same bytes and the digest means something. The batch file is
+  **kept**, so a dispute about what we sent is settled by reading it rather than by rebuilding it from records
+  that have moved on since.
+- Re-sending posts **the same bytes with the same signature**, and exports nothing again. A receiver can dedupe
+  on the export id and digest, and a failed delivery keeps its reason on the batch so a retry is a decision
+  rather than a guess.
+- With no endpoint configured the batch is downloaded and carried across by hand — the same work, done the way
+  it was done before this existed. With no signing secret the screen says plainly that the signature proves
+  nothing, instead of implying security it does not have.
+- Seeing what went to accounting is finance work (`finance.view`); sending it is an integration
+  (`integrations.manage`).
+

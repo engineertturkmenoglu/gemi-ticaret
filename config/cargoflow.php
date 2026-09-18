@@ -48,6 +48,9 @@ return [
         'inbound_domain' => env('INBOUND_MAIL_DOMAIN', ''),
         'inbound_secret' => env('INBOUND_MAIL_SECRET', ''),
         'inbound_max_attachment_bytes' => (int) env('INBOUND_MAX_ATTACHMENT_BYTES', 26214400),
+        // ERP export: the secret batches are signed with, and where to post them (empty = download only).
+        'erp_secret' => env('ERP_EXPORT_SECRET', ''),
+        'erp_endpoint' => env('ERP_EXPORT_ENDPOINT', ''),
     ],
 
     /*

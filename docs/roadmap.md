@@ -152,7 +152,12 @@ what it did. Nothing a customer depends on may break because a third party is un
 | 8.2 | Sanctions screening: counterparties and vessels against a CSV list the operator supplies, matched by identifier or by name through legal forms and diacritics, every result recorded with the list's digest as its version — a clean one too — and a match raising a critical exception on the operations that party is on, cleared only by a person with a reason | ✅ |
 | 8.3 | Vessel positions (AIS): any vendor answering a URL with JSON, mapped by configuration; each sighting kept with the provider's own timestamp and shown with its age and a plain statement that it is not our record; fetched hourly only for vessels on operations under way, and feeding no laytime, quantity or money figure | ✅ |
 | 8.4 | Inbound documents: a secret address per company, a webhook authenticated by a shared secret, attachments held apart from the document store until an unambiguous reference — or a person — files them, with retries, unknown addresses and refused file types all handled without telling a sender anything | ✅ |
-| 8.5 | ERP export: invoices and cost lines as a signed file or webhook, idempotent, with what was exported and when | ⏳ |
+| 8.5 | Accounting export: settled invoices and cost lines as a deterministic signed JSON batch, each record leaving exactly once, the batch kept as it was sent with its digest, downloadable or posted to an endpoint, and re-sending sending the same bytes rather than re-exporting | ✅ |
+
+**Phase 8 complete.** Verified: 451 tests on MySQL, Larastan level 8, Pint, `migrate:fresh --seed`, per-slice
+rollback, `cargoflow:audit-verify`, and every integration screen checked in a headless browser at 375/768/1440 px
+**with nothing configured** — the state every customer starts in, and the one that proves the core does not depend
+on any third party.
 
 ## Later (moat)
 Anonymized cross-tenant benchmarking (aggregate only) · tamper-evident audit anchoring

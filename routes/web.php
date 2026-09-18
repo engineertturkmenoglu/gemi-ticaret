@@ -13,6 +13,7 @@ use App\Http\Controllers\Finance\CostController;
 use App\Http\Controllers\Finance\ExchangeRateController;
 use App\Http\Controllers\Finance\PnlController;
 use App\Http\Controllers\Imports\TripImportController;
+use App\Http\Controllers\Integrations\ErpExportController;
 use App\Http\Controllers\Integrations\InboundMailController;
 use App\Http\Controllers\Integrations\SanctionsController;
 use App\Http\Controllers\Integrations\VesselPositionController;
@@ -179,6 +180,10 @@ Route::middleware(['auth'])->group(function (): void {
         Route::resource('vessels', VesselController::class)->except('destroy');
         Route::post('counterparties/{counterparty}/screen', [SanctionsController::class, 'counterparty'])->middleware('throttle:20,1')->name('counterparties.screen');
         Route::post('vessels/{vessel}/screen', [SanctionsController::class, 'vessel'])->middleware('throttle:20,1')->name('vessels.screen');
+        Route::get('erp-exports', [ErpExportController::class, 'index'])->name('erp-exports.index');
+        Route::post('erp-exports', [ErpExportController::class, 'store'])->middleware('throttle:20,1')->name('erp-exports.store');
+        Route::get('erp-exports/{export}/download', [ErpExportController::class, 'download'])->name('erp-exports.download');
+        Route::post('erp-exports/{export}/deliver', [ErpExportController::class, 'deliver'])->middleware('throttle:20,1')->name('erp-exports.deliver');
         Route::get('inbound-mail', [InboundMailController::class, 'index'])->name('inbound-mail.index');
         Route::post('inbound-mail/{message}/file', [InboundMailController::class, 'file'])->name('inbound-mail.file');
         Route::post('inbound-mail/{message}/discard', [InboundMailController::class, 'discard'])->name('inbound-mail.discard');

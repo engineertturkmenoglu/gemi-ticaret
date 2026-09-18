@@ -45,7 +45,10 @@ use App\Models\CounterpartyContact;
 use App\Models\CurrencyRate;
 use App\Models\Document;
 use App\Models\Driver;
+use App\Models\ErpExport;
 use App\Models\ImportBatch;
+use App\Models\InboundAttachment;
+use App\Models\InboundMessage;
 use App\Models\IntegrationCall;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
@@ -186,6 +189,9 @@ class AppServiceProvider extends ServiceProvider
             'integration_call' => IntegrationCall::class,
             'sanctions_screening' => SanctionsScreening::class,
             'vessel_position' => VesselPositionReport::class,
+            'erp_export' => ErpExport::class,
+            'inbound_message' => InboundMessage::class,
+            'inbound_attachment' => InboundAttachment::class,
             'ai_interpretation' => AiInterpretation::class,
             'ai_proposal' => AiProposal::class,
             'ai_proposal_field' => AiProposalField::class,

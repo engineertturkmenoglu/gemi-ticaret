@@ -39,6 +39,7 @@ return [
         'roles' => 'Roller ve yetkiler',
         'exchange_rates' => 'Kurlar',
         'sof_event_types' => 'SOF olay tipleri',
+        'erp_exports' => 'Muhasebe aktarımı',
         'inbound_mail' => 'E-postayla gelen belgeler',
         'ai' => 'Yapay zekâ',
         'audit' => 'Denetim kaydı',

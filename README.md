@@ -57,6 +57,10 @@ laytime, quantity or money figure.
 `X-Cargoflow-Secret`, and attachments are filed against the operation the message names — everything else waits in
 `Documents by e-mail` for a person. With no secret set the webhook refuses everything.
 
+`ERP_EXPORT_SECRET` signs accounting batches (`Accounting export`); `ERP_EXPORT_ENDPOINT` posts them, and without
+it they are downloaded and carried across by hand. Each invoice or cost line leaves once, the batch is kept exactly
+as it was sent, and re-sending sends the same bytes with the same signature.
+
 AI is off unless `AI_ENABLED=true` and `ANTHROPIC_API_KEY` are set; every screen works without it, and
 `Settings → AI` shows the provider, a connection test and the spend to date against `AI_MONTHLY_BUDGET_USD`.
 

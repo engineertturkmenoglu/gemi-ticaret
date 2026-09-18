@@ -51,6 +51,16 @@ return [
             'report' => true,
         ],
 
+        // Batches sent to accounting systems, kept exactly as they were sent.
+        'exports' => [
+            'driver' => env('EXPORTS_DISK_DRIVER', 'local'),
+            'root' => storage_path('app/private/exports'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => true,
+        ],
+
         // Files that arrived by e-mail and are not documents yet: held apart until someone files them.
         'inbound' => [
             'driver' => env('INBOUND_DISK_DRIVER', 'local'),

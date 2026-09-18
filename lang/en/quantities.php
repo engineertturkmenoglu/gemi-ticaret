@@ -27,6 +27,7 @@ return [
         'ship_figure_discharge' => 'Ship\'s figure at discharge',
     ],
     'fields' => [
+        'vessel' => 'Vessel',
         'damaged' => 'Damaged units',
         'kind' => 'Figure',
         'quantity' => 'Quantity',
@@ -43,8 +44,12 @@ return [
         'damaged' => 'Tallies only: units found damaged, included in the quantity.',
         'measured_at' => 'Local time at the port where the figure was established.',
         'moisture' => 'Wet basis. Used to compare dry quantities.',
+        'vessel' => 'Whose figure this is. Each ship on the operation has her own.',
     ],
     'errors' => [
+        'vessel_required' => 'This operation carries several vessels: choose whose figure this is.',
+        'vessel_not_on_operation' => 'That vessel is not on this operation.',
+        'vessel_mismatch' => 'A correction stays with the vessel the figure was measured on.',
         'whole_units' => 'Counts must be whole units.',
         'damaged_only_tally' => 'Damaged units can only be recorded on a tally.',
         'damaged_range' => 'Damaged units must be a whole number between 0 and the tallied quantity.',

@@ -11,6 +11,7 @@ use App\Domain\Logistics\Enums\LegStatus;
 use App\Domain\Logistics\Exceptions\InvalidTrip;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
+use App\Domain\Operation\Services\OperationVesselRegistry;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Trips\CaptureArrivalRequest;
 use App\Http\Requests\Trips\CaptureLoadRequest;
@@ -18,6 +19,7 @@ use App\Models\Counterparty;
 use App\Models\Driver;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
+use App\Models\OperationVessel;
 use App\Models\TransportAsset;
 use App\Models\TransportLeg;
 use App\Models\User;
@@ -32,7 +34,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class CaptureApiController extends Controller
 {
-    public function bootstrap(Operation $operation, TenantContext $tenant): JsonResponse
+    public function bootstrap(Operation $operation, TenantContext $tenant, OperationVesselRegistry $vessels): JsonResponse
     {
         Gate::authorize('capture', [TransportLeg::class, $operation]);
         $operation->loadMissing(['dischargePort', 'vessel']);
@@ -45,6 +47,8 @@ final class CaptureApiController extends Controller
                 'port' => $operation->dischargePort->name,
                 'timezone' => $operation->dischargePort->timezone,
             ],
+            // The vessels a truck can be loaded from; the field is compulsory offline too once there are two.
+            'vessels' => $vessels->all($operation)->map(fn (OperationVessel $parcel) => ['id' => $parcel->ulid, 'name' => $parcel->vessel->name])->values()->all(),
             'default_unit' => $tenant->requireCompany()->mass_unit->value,
             'units' => UnitOfMeasure::options(Dimension::Mass),
             'carriers' => Counterparty::query()->active()->ofType(CounterpartyType::Carrier)->orderBy('name')->limit(200)->get(['ulid', 'name'])->map(fn ($c) => ['id' => $c->ulid, 'name' => $c->name])->all(),

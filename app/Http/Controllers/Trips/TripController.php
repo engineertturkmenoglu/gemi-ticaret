@@ -13,11 +13,13 @@ use App\Domain\Logistics\Actions\RecordTruckLoad;
 use App\Domain\Logistics\Actions\SupersedeMeasurement;
 use App\Domain\Logistics\Enums\LegStatus;
 use App\Domain\Logistics\Exceptions\InvalidTrip;
+use App\Domain\Logistics\Services\CargoChainReport;
 use App\Domain\Logistics\Services\IdentifierNormalizer;
 use App\Domain\Logistics\Services\TripSummary;
 use App\Domain\Logistics\ValueObjects\WeighbridgeReading;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
+use App\Domain\Operation\Services\OperationVesselRegistry;
 use App\Domain\Reconciliation\Enums\DataConfidence;
 use App\Domain\Reconciliation\Enums\MeasurementPoint;
 use App\Http\Controllers\Controller;
@@ -41,17 +43,19 @@ use Illuminate\Validation\Rule;
 
 final class TripController extends Controller
 {
-    public function index(Request $request, Operation $operation, TripSummary $summary, IdentifierNormalizer $normalizer, TenantContext $tenant): View
+    public function index(Request $request, Operation $operation, TripSummary $summary, IdentifierNormalizer $normalizer, TenantContext $tenant, OperationVesselRegistry $vessels, CargoChainReport $chain): View
     {
         Gate::authorize('viewAny', [TransportLeg::class, $operation]);
 
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:60'],
             'status' => ['nullable', Rule::enum(LegStatus::class)],
+            'vessel' => ['nullable', 'ulid'],
         ]);
 
         $legs = $operation->transportLegs()
-            ->with(['measurements' => fn ($q) => $q->orderBy('id'), 'measurements.photoEvidence.document', 'carrier:id,name', 'driver:id,full_name,anonymized_at'])
+            ->with(['measurements' => fn ($q) => $q->orderBy('id'), 'measurements.photoEvidence.document', 'carrier:id,name', 'driver:id,full_name,anonymized_at', 'operationVessel.vessel:id,ulid,name'])
+            ->when($filters['vessel'] ?? null, fn ($q, string $ulid) => $q->whereHas('operationVessel', fn ($v) => $v->where('ulid', $ulid)))
             ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where(fn ($w) => $w
                 ->where('vehicle_identifier', 'like', '%'.$normalizer->normalize($term).'%')
                 ->orWhere('waybill_number', $term)
@@ -64,13 +68,15 @@ final class TripController extends Controller
             'operation' => $operation->loadMissing(['dischargePort', 'vessel']),
             'legs' => $legs,
             'summary' => $summary->for($operation),
+            'chain' => $chain->for($operation),
+            'vessels' => $vessels->options($operation),
             'filters' => $filters,
             'zone' => $operation->dischargePort->zone(),
             'unit' => $tenant->requireCompany()->mass_unit,
         ]);
     }
 
-    public function capture(Request $request, Operation $operation, IdentifierNormalizer $normalizer, TenantContext $tenant): View
+    public function capture(Request $request, Operation $operation, IdentifierNormalizer $normalizer, TenantContext $tenant, OperationVesselRegistry $vessels): View
     {
         Gate::authorize('capture', [TransportLeg::class, $operation]);
 
@@ -85,6 +91,8 @@ final class TripController extends Controller
             'plates' => TransportAsset::query()->active()->where('kind', 'truck')->orderBy('identifier')->limit(500)->pluck('display_identifier')->all(),
             'units' => UnitOfMeasure::options(Dimension::Mass),
             'unit' => $tenant->requireCompany()->mass_unit->value,
+            // Which ship the truck is loaded from; compulsory as soon as the operation has two.
+            'vessels' => $vessels->options($operation),
             'inTransit' => $operation->transportLegs()->where('status', LegStatus::InTransit)
                 ->when($search !== '', fn ($q) => $q->where('vehicle_identifier', 'like', '%'.$normalizer->normalize($search).'%'))
                 ->with(['measurements' => fn ($q) => $q->current()])

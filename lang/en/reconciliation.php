@@ -91,6 +91,8 @@ return [
         'no_contract_price' => 'No fixed contract price per weight unit: financial exposure is not valued.',
         'valued_at_sales_price' => 'Valued at the sales contract price: the purchase contract has no fixed price per weight unit.',
         'formula_price_not_valued' => 'A formula-priced contract cannot be valued automatically.',
+        'figures_per_vessel' => 'The operation carries several vessels; each ship\'s own figure is added up.',
+        'moisture_not_summed' => 'The ships report different moisture, so no single moisture is used for the total.',
         'several_figures_bill_of_lading' => 'Several BL figures are current; the strongest and latest is used.',
         'several_figures_load_draft_survey' => 'Several load draft surveys are current; the strongest and latest is used.',
         'several_figures_discharge_draft_survey' => 'Several discharge draft surveys are current; the strongest and latest is used.',

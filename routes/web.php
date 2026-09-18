@@ -37,6 +37,7 @@ use App\Http\Controllers\MasterData\ToleranceProfileController;
 use App\Http\Controllers\MasterData\VesselController;
 use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Operations\OperationController;
+use App\Http\Controllers\Operations\OperationVesselController;
 use App\Http\Controllers\Quantities\VesselFigureController;
 use App\Http\Controllers\Reconciliation\ReconciliationController;
 use App\Http\Controllers\Reporting\ExecutiveDashboardController;
@@ -81,6 +82,9 @@ Route::middleware(['auth'])->group(function (): void {
         Route::delete('contracts/{contract}/operations/{operation}', [ContractController::class, 'unlink'])->name('contracts.operations.unlink');
 
         Route::resource('operations', OperationController::class)->except('destroy');
+        // A cargo can come off several ships: the vessels of one operation, each with her own parcel.
+        Route::post('operations/{operation}/vessels', [OperationVesselController::class, 'store'])->name('operations.vessels.store');
+        Route::delete('operations/{operation}/vessels/{parcel}', [OperationVesselController::class, 'destroy'])->name('operations.vessels.destroy');
         Route::get('operations/{operation}/sof', [SofEventController::class, 'index'])->name('operations.sof.index');
         Route::post('operations/{operation}/sof', [SofEventController::class, 'store'])->name('operations.sof.store');
         Route::put('sof-events/{event}', [SofEventController::class, 'update'])->name('sof-events.update');

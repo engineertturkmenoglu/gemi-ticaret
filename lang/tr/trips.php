@@ -17,11 +17,13 @@ return [
         'difference' => 'Teslim edilen seferlerde fark',
     ],
     'search' => 'Plaka, irsaliye veya fiş ara',
+    'all_vessels' => 'Tüm gemiler',
     'all_statuses' => 'Tüm durumlar',
     'empty' => 'Henüz sefer kaydedilmedi.',
     'load' => [
         'title' => 'Kamyon limanda yüklendi',
         'help' => 'Liman kantar fişi. Zamanlar :port yerel saatiyle.',
+        'help_vessel' => ':vessel gemisinden liman kantar fişi. Zamanlar :port yerel saatiyle.',
         'submit' => 'Yüklenen kamyonu kaydet',
     ],
     'arrival' => [
@@ -41,6 +43,7 @@ return [
     'superseded' => 'Düzeltildi: :reason',
     'seals' => 'Mühürler: :seals',
     'fields' => [
+        'vessel' => 'Gemi',
         'vehicle' => 'Kamyon plakası',
         'trailer' => 'Dorse plakası',
         'carrier' => 'Taşıyıcı',
@@ -60,6 +63,7 @@ return [
     ],
     'hints' => [
         'weights' => 'Brüt ve darayı girin (net hesaplanır) ya da yalnızca net ağırlığı.',
+        'vessel' => 'Bu kamyonun hangi gemiden yüklendiği.',
         'seals' => 'Birden fazla mührü boşluk veya virgülle ayırın.',
     ],
     'statuses' => [
@@ -81,6 +85,8 @@ return [
         'reason_required' => 'Lütfen bir gerekçe girin (en az 5 karakter).',
         'already_superseded' => 'Bu ölçüm zaten düzeltilmiş.',
         'cannot_cancel' => 'Teslim edilmiş veya iptal edilmiş seferler iptal edilemez.',
+        'vessel_required' => 'Bu operasyonda birden fazla gemi var: kamyonun hangi gemiden yüklendiğini seçin.',
+        'vessel_not_on_operation' => 'Bu gemi bu operasyona ait değil.',
     ],
     'offline' => [
         'title' => 'Çevrimdışı kayıt',
@@ -98,6 +104,7 @@ return [
         'queue_load' => 'Yüklenen aracı kaydet',
         'queue_arrival' => 'Varışı kaydet',
         'pick_truck' => 'Yoldaki bir araç seçin',
+        'pick_vessel' => 'Gemiyi seçin',
         'queued' => 'Bu cihaza kaydedildi.',
         'incomplete' => 'Aracı ve brüt ile darayı ya da net ağırlığı girin.',
         'on_device' => 'bu cihazda kaydedildi',

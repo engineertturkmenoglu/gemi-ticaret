@@ -33,11 +33,18 @@
         </div>
     </dl>
 
-    <form method="GET" action="{{ route('operations.trips.index', $operation) }}" class="grid gap-2 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+    <form method="GET" action="{{ route('operations.trips.index', $operation) }}" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_12rem_auto] lg:items-end">
         <x-input name="q" type="search" :label="__('trips.search')" :value="$filters['q'] ?? null" />
         <x-select name="status" :label="__('operations.fields.status')" :options="collect(App\Domain\Logistics\Enums\LegStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()" :selected="$filters['status'] ?? null" :placeholder="__('trips.all_statuses')" />
+        @if (count($vessels) > 1)
+            <x-select name="vessel" :label="__('trips.fields.vessel')" :options="$vessels" :selected="$filters['vessel'] ?? null" :placeholder="__('trips.all_vessels')" />
+        @endif
         <x-button variant="secondary">{{ __('ui.filter') }}</x-button>
     </form>
+
+    @if ($chain->hasSeveralVessels() || $chain->hasUnassigned())
+        @include('operations.partials.vessels', ['chain' => $chain, 'vesselOptions' => []])
+    @endif
 
     @error('photo')
         <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
@@ -60,6 +67,7 @@
                         </p>
                         <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{{ $leg->status->label() }}</span>
                     </div>
+                    @if ($leg->operationVessel)<p class="text-xs text-slate-600" data-leg-vessel="{{ $leg->operationVessel->vessel->ulid }}">{{ $leg->operationVessel->vessel->name }}</p>@endif
                     <p class="text-xs text-slate-500">{{ $leg->carrier?->name }} @if ($leg->driver) · {{ $leg->driver->displayName() }} @endif @if ($leg->seal_numbers) · {{ __('trips.seals', ['seals' => implode(', ', $leg->seal_numbers)]) }} @endif</p>
                     <dl class="mt-2 grid grid-cols-3 gap-2 text-sm">
                         <div><dt class="text-xs text-slate-500">{{ __('trips.port') }}</dt><dd class="font-medium">{{ $out ? $quantities->format($out->quantity(), scale: 3) : '—' }}</dd>@if ($out)<dd class="text-xs text-slate-500">{{ $out->measured_at->setTimezone($zone)->format('d.m H:i') }}</dd>@endif</div>

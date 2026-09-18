@@ -91,6 +91,8 @@ return [
         'no_contract_price' => 'Ağırlık birimi başına sabit sözleşme fiyatı yok: finansal etki hesaplanmadı.',
         'valued_at_sales_price' => 'Satış sözleşmesi fiyatıyla değerlendi: alış sözleşmesinde ağırlık birimi başına sabit fiyat yok.',
         'formula_price_not_valued' => 'Formül fiyatlı sözleşme otomatik değerlenemez.',
+        'figures_per_vessel' => 'Operasyonda birden fazla gemi var; her geminin kendi rakamı toplanır.',
+        'moisture_not_summed' => 'Gemilerin nem oranları farklı; toplam için tek bir nem kullanılmaz.',
         'several_figures_bill_of_lading' => 'Birden fazla geçerli konşimento rakamı var; en güçlü ve en yenisi kullanıldı.',
         'several_figures_load_draft_survey' => 'Birden fazla geçerli yükleme draft survey var; en güçlü ve en yenisi kullanıldı.',
         'several_figures_discharge_draft_survey' => 'Birden fazla geçerli tahliye draft survey var; en güçlü ve en yenisi kullanıldı.',

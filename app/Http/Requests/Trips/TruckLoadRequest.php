@@ -32,6 +32,8 @@ class TruckLoadRequest extends FormRequest
         return [
             ...$this->weighbridgeRules(),
             'vehicle' => ['required', 'string', 'max:40'],
+            // The vessel the truck was loaded from, as a parcel of this operation.
+            'vessel' => ['nullable', 'ulid', $this->onOperation()],
             'trailer' => ['nullable', 'string', 'max:40'],
             'carrier' => ['nullable', 'ulid', $this->visible(Counterparty::class)],
             'driver' => ['nullable', 'ulid', $this->visible(Driver::class)],
@@ -39,6 +41,20 @@ class TruckLoadRequest extends FormRequest
             'destination' => ['nullable', 'string', 'max:150'],
             'seals' => ['nullable', 'string', 'max:500'],
         ];
+    }
+
+    /**
+     * The vessel must be one of this operation's: a parcel of another operation, or of another
+     * company, fails validation like an unknown one.
+     */
+    private function onOperation(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $operation = $this->route('operation');
+            if (is_string($value) && (! $operation instanceof Operation || ! $operation->operationVessels()->where('ulid', $value)->exists())) {
+                $fail(__('validation.exists', ['attribute' => __('trips.fields.vessel')]));
+            }
+        };
     }
 
     /**
@@ -67,6 +83,7 @@ class TruckLoadRequest extends FormRequest
             confidence: $this->confidence(),
             trailer: $this->filled('trailer') ? (string) $this->input('trailer') : null,
             carrier: $carrier,
+            operationVessel: $this->filled('vessel') ? $operation->operationVessels()->where('ulid', (string) $this->input('vessel'))->first() : null,
             driver: $driver,
             ticketNumber: $this->filled('ticket_number') ? trim((string) $this->input('ticket_number')) : null,
             waybillNumber: $this->filled('waybill_number') ? trim((string) $this->input('waybill_number')) : null,

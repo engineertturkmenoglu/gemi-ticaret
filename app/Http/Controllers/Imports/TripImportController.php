@@ -13,6 +13,7 @@ use App\Domain\Import\Exceptions\ImportRejected;
 use App\Domain\Import\Services\CellParser;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
+use App\Domain\Operation\Services\OperationVesselRegistry;
 use App\Http\Controllers\Controller;
 use App\Models\ImportBatch;
 use App\Models\ImportRow;
@@ -51,7 +52,7 @@ final class TripImportController extends Controller
         return redirect()->route('trip-imports.show', $batch);
     }
 
-    public function show(Request $request, ImportBatch $batch): View
+    public function show(Request $request, ImportBatch $batch, OperationVesselRegistry $vessels): View
     {
         Gate::authorize('view', $batch);
 
@@ -63,6 +64,7 @@ final class TripImportController extends Controller
             'units' => UnitOfMeasure::options(Dimension::Mass),
             'dateFormats' => CellParser::DATE_FORMATS,
             'rowFilter' => $status,
+            'vessels' => $vessels->options($batch->operation),
             'rows' => $batch->rows()->when($status, fn ($q, ImportRowStatus $s) => $q->where('status', $s))->orderBy('row_number')->paginate(50)->withQueryString(),
         ]);
     }
@@ -77,10 +79,11 @@ final class TripImportController extends Controller
             'unit' => ['required', Rule::in(array_map(fn (UnitOfMeasure $u) => $u->value, UnitOfMeasure::forDimension(Dimension::Mass)))],
             'date_format' => ['required', Rule::in(array_keys(CellParser::DATE_FORMATS))],
             'decimal_separator' => ['required', Rule::in(['.', ','])],
+            'vessel' => ['nullable', 'ulid'],
         ]);
 
         try {
-            $validate($batch, $input['mapping'], UnitOfMeasure::from($input['unit']), $input['date_format'], $input['decimal_separator']);
+            $validate($batch, $input['mapping'], UnitOfMeasure::from($input['unit']), $input['date_format'], $input['decimal_separator'], $input['vessel'] ?? null);
         } catch (ImportRejected $e) {
             return back()->withInput()->withErrors([$e->field => __($e->translationKey, $e->replace)]);
         }

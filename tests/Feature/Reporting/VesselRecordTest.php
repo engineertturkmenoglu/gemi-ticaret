@@ -11,6 +11,7 @@ use App\Domain\Logistics\DTOs\TruckLoadData;
 use App\Domain\Logistics\ValueObjects\WeighbridgeReading;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Measurement\Services\QuantityFormatter;
+use App\Domain\Operation\Actions\AttachVesselToOperation;
 use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Reconciliation\Actions\RecordVesselFigure;
 use App\Domain\Reconciliation\DTOs\VesselFigureData;
@@ -73,6 +74,8 @@ final class VesselRecordTest extends TestCase
             $voyage = function (Vessel $vessel, string $reference, OperationStatus $status, string $bl) use ($coal, $taranto, $iskenderun, $carrier): Operation {
                 $operation = new Operation(['commodity_id' => $coal->id, 'load_port_id' => $taranto->id, 'discharge_port_id' => $iskenderun->id]);
                 $operation->forceFill(['reference' => $reference, 'vessel_id' => $vessel->id, 'status' => $status, 'status_changed_at' => now()])->save();
+                // She is on the operation as a parcel, which is what makes it one of her voyages.
+                app(AttachVesselToOperation::class)($this->owner, $operation, $vessel);
 
                 app(RecordVesselFigure::class)($this->owner, $operation, new VesselFigureData(
                     VesselFigureKind::BillOfLading, $bl, UnitOfMeasure::MetricTonne,

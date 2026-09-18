@@ -51,6 +51,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property string|null $notes
  * @property-read Commodity $commodity
  * @property-read Vessel|null $vessel
+ * @property-read Collection<int, OperationVessel> $operationVessels
  * @property-read Port $loadPort
  * @property-read Port $dischargePort
  * @property-read Counterparty|null $supplier
@@ -125,6 +126,16 @@ class Operation extends Model implements HasDocuments, ReconciliationSubject
     public function vessel(): BelongsTo
     {
         return $this->belongsTo(Vessel::class);
+    }
+
+    /**
+     * The vessels on this operation, lead first. Authoritative: `vessel_id` is derived from it.
+     *
+     * @return HasMany<OperationVessel, $this>
+     */
+    public function operationVessels(): HasMany
+    {
+        return $this->hasMany(OperationVessel::class)->orderBy('sequence');
     }
 
     /**

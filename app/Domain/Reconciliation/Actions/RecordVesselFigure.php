@@ -14,6 +14,7 @@ use App\Domain\Reconciliation\Enums\VesselFigureKind;
 use App\Domain\Reconciliation\Exceptions\InvalidVesselFigure;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
+use App\Models\OperationVessel;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -35,12 +36,13 @@ final readonly class RecordVesselFigure
     public function __invoke(User $actor, Operation $operation, VesselFigureData $data, ?MeasurementEvent $replaces = null, ?string $reason = null): MeasurementEvent
     {
         $this->assertValid($operation, $data);
+        $parcel = $this->vessel($operation, $data->operationVessel);
 
         if ($replaces !== null && mb_strlen(trim((string) $reason)) < 5) {
             throw new InvalidVesselFigure('reason', 'trips.errors.reason_required');
         }
 
-        return $this->db->transaction(function () use ($actor, $operation, $data, $replaces, $reason): MeasurementEvent {
+        return $this->db->transaction(function () use ($actor, $operation, $data, $replaces, $reason, $parcel): MeasurementEvent {
             $locked = null;
             if ($replaces !== null) {
                 $locked = MeasurementEvent::query()->whereKey($replaces->id)->lockForUpdate()->firstOrFail();
@@ -48,12 +50,17 @@ final readonly class RecordVesselFigure
                 if ($locked->superseded_at !== null || $locked->transport_leg_id !== null || $locked->operation_id !== $operation->id || $kind !== $data->kind) {
                     throw new InvalidVesselFigure('measurement', 'trips.errors.already_superseded');
                 }
+                // A correction stays with the ship it was measured on.
+                if ($locked->operation_vessel_id !== $parcel?->id) {
+                    throw new InvalidVesselFigure('vessel', 'quantities.errors.vessel_mismatch');
+                }
             }
 
             $quantity = Quantity::of($data->quantity, $data->unit);
             $figure = new MeasurementEvent;
             $figure->forceFill([
                 'operation_id' => $operation->id,
+                'operation_vessel_id' => $parcel?->id,
                 'port_side' => $data->kind->side(),
                 'point' => $data->kind->point(),
                 'method' => $data->kind->method(),
@@ -87,6 +94,28 @@ final readonly class RecordVesselFigure
 
             return $figure;
         });
+    }
+
+    /**
+     * Whose figure this is. With one vessel on the operation it can only be hers; with three, a
+     * bill of lading that names no ship cannot be reconciled against her trucks.
+     */
+    private function vessel(Operation $operation, ?OperationVessel $given): ?OperationVessel
+    {
+        if ($given !== null) {
+            if ($given->operation_id !== $operation->id) {
+                throw new InvalidVesselFigure('vessel', 'quantities.errors.vessel_not_on_operation');
+            }
+
+            return $given;
+        }
+
+        $parcels = $operation->operationVessels()->orderBy('sequence')->get();
+        if ($parcels->count() > 1) {
+            throw new InvalidVesselFigure('vessel', 'quantities.errors.vessel_required');
+        }
+
+        return $parcels->first();
     }
 
     private function assertValid(Operation $operation, VesselFigureData $data): void

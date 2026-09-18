@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property list<string> $headers
  * @property list<list<string>> $sample
  * @property array<string, int>|null $mapping
- * @property array{unit?: string, date_format?: string, decimal_separator?: string}|null $options
+ * @property array{unit?: string, date_format?: string, decimal_separator?: string, vessel?: string|null}|null $options
  * @property int $total_rows
  * @property int $valid_rows
  * @property int $invalid_rows

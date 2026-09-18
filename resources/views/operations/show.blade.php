@@ -79,6 +79,8 @@
         <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
     @enderror
 
+    @include('operations.partials.vessels', ['chain' => $chain, 'vesselOptions' => $vesselOptions])
+
     @can('transition', $operation)
         @if ($transitions !== [])
             <x-card :title="__('operations.next_steps')">
@@ -139,6 +141,7 @@
                 <div><dt class="text-slate-500">{{ __('operations.fields.bl_date') }}</dt><dd class="font-medium text-slate-800">{{ $operation->bl_date?->isoFormat('D MMM YYYY') ?? '—' }}</dd></div>
                 <div><dt class="text-slate-500">{{ __('operations.fields.vessel') }}</dt><dd class="font-medium text-slate-800">
                     @if ($operation->vessel)<a class="text-brand-600 hover:underline" href="{{ route('vessels.show', $operation->vessel) }}">{{ $operation->vessel->name }}</a>@else — @endif
+                    @if ($chain->hasSeveralVessels())<span class="block text-xs font-normal text-slate-500">{{ __('operations.vessels.lead_of', ['count' => count($chain->links)]) }}</span>@endif
                 </dd></div>
             </dl>
         </x-card>

@@ -14,7 +14,7 @@ function localNow(timeZone) {
 }
 
 export function offlineCapture(config) {
-    const emptyLoad = () => ({ vehicle: '', carrier: '', driver: '', gross: '', tare: '', net: '', unit: '', ticket_number: '', seals: '', measured_at: '' });
+    const emptyLoad = () => ({ vessel: '', vehicle: '', carrier: '', driver: '', gross: '', tare: '', net: '', unit: '', ticket_number: '', seals: '', measured_at: '' });
     const emptyArrival = () => ({ leg: '', gross: '', tare: '', net: '', unit: '', ticket_number: '', measured_at: '' });
 
     return {
@@ -78,13 +78,21 @@ export function offlineCapture(config) {
         resetForms() {
             const unit = this.boot?.default_unit || 't';
             const tz = this.boot?.operation?.timezone || config.timezone;
-            this.load = { ...emptyLoad(), unit, measured_at: localNow(tz) };
+            // One ship on the operation needs no choosing; the field only appears when there are two.
+            const vessels = this.boot?.vessels || [];
+            this.load = { ...emptyLoad(), unit, measured_at: localNow(tz), vessel: vessels.length === 1 ? vessels[0].id : '' };
             this.arrival = { ...emptyArrival(), unit, measured_at: localNow(tz) };
         },
+
+        get vessels() { return this.boot?.vessels || []; },
 
         async queueLoad() {
             if (!this.load.vehicle || (!this.load.net && !(this.load.gross && this.load.tare))) {
                 this.notice = config.messages.incomplete;
+                return;
+            }
+            if (this.vessels.length > 1 && !this.load.vessel) {
+                this.notice = config.messages.vesselRequired;
                 return;
             }
             const id = uuid();

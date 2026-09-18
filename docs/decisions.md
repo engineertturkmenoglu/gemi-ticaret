@@ -1032,3 +1032,31 @@ reconciliation; a repeated import doubles quantities.
 - The vendor stays configuration: MarineTraffic's paid API is one URL template and a field map away, and so is
   any other. This system is nobody's client, and no page scrapes a provider's website.
 
+
+## ADR-064 — A vessel on an operation is a parcel, and every truck says which ship it came off
+
+**Context.** A sale is not always one ship. Three vessels can discharge the same cargo into the same yard
+for the same buyer, and the question the trader actually asks is *which ship came up short*. Until now an
+operation had a single `vessel_id` and a trip knew only its operation, so ship → truck → destination could
+only be followed for the whole operation. Putting the logistics "inside the vessel" instead was the other
+option, but a truck belongs to a delivery, not to a ship's particulars: the sale, the buyer, the discharge
+port and the contract are the operation's, and only the parcel is the ship's.
+
+**Decision.**
+- `operation_vessels` is the authoritative list of vessels on an operation. Each row is a **parcel**: her
+  sequence at the berth (1 is the lead), a note, her own bill of lading and draft surveys, her own trucks.
+- `operations.vessel_id` stays, **derived** from the parcels as the lead vessel, so the port call, the
+  statement of facts, laytime and every single-vessel screen keep working unchanged. It is never written
+  independently; the actions that add or remove a parcel keep it in line.
+- `transport_legs.operation_vessel_id` says which ship a truck was loaded from. Naming it is optional only
+  while the operation has one vessel (then it is filled in automatically) and **refused outright once it has
+  two** — in the form, in the offline capture app and in a spreadsheet import, where the ship is chosen once
+  for the file rather than guessed from a column of names.
+- A parcel cannot be taken off an operation once a trip or a figure has been recorded against her: the
+  evidence would lose the ship it came from.
+- The operation's own vessel figure of a kind becomes the **sum** of each ship's figure of that kind, with the
+  weakest confidence of them and every measurement kept as evidence — two bills of lading are 18,500 t, not a
+  choice between 12,000 and 6,500. Moisture is not averaged: when the ships report different moisture the
+  total carries none, and says so.
+- A vessel's record counts the operations she is a parcel of, and on a shared one only her own tonnage. Her
+  discharge rate is left out there rather than inferred from a berth she shared.

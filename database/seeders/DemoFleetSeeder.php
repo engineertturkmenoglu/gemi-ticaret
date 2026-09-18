@@ -51,6 +51,20 @@ class DemoFleetSeeder extends Seeder
                 notes: 'Single-deck general cargo, box holds. Coastal and short-sea work.',
             ));
 
+            // The two ships of the split cargo: one sale delivered by two vessels.
+            $saveVessel(new VesselData(
+                name: 'MV Toros', type: VesselType::BulkCarrier, imo: ImoNumber::fromString('9345128'),
+                flagCountryCode: 'TR', mmsi: '271045678', callSign: 'TCAB8', yearBuilt: 2010,
+                deadweight: Quantity::of('28900', UnitOfMeasure::MetricTonne), grossTonnage: 17512,
+                notes: 'Handysize, 4 × 25 t cranes. First ship on the split coal cargo.',
+            ));
+            $saveVessel(new VesselData(
+                name: 'MV Kilikya', type: VesselType::BulkCarrier, imo: ImoNumber::fromString('9256042'),
+                flagCountryCode: 'MT', mmsi: '249881234', callSign: '9HA4620', yearBuilt: 2006,
+                deadweight: Quantity::of('21300', UnitOfMeasure::MetricTonne), grossTonnage: 13108,
+                notes: 'Handysize, grabs only. Second ship on the split coal cargo.',
+            ));
+
             (new Port([
                 'name' => 'Iskenderun Steel Works Jetty',
                 'country_code' => 'TR',

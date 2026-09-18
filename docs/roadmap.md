@@ -163,6 +163,12 @@ rollback, `cargoflow:audit-verify`, and every integration screen checked in a he
 **with nothing configured** — the state every customer starts in, and the one that proves the core does not depend
 on any third party.
 
+## Phase 9 — the cargo chain per vessel
+
+| # | Slice | Status |
+|---|---|---|
+| 9.1 | Per-vessel logistics: an operation carries several vessels, each with her own bill of lading and her own trucks; a trip names the ship it was loaded from (compulsory once there are two, in the form, offline and in a spreadsheet import), ship → truck → destination and both differences are followed per vessel and still add up to the operation, and the operation's own figure becomes every ship's papers added up | ✅ |
+
 ## Later (moat)
 Anonymized cross-tenant benchmarking (aggregate only) · tamper-evident audit anchoring
 (external timestamping).
@@ -170,4 +176,5 @@ Anonymized cross-tenant benchmarking (aggregate only) · tamper-evident audit an
 ## Demo seed target (grows each phase)
 Atlas Commodities · MV Aurora, Italy → Iskenderun, ~18,500 MT · contract · BL · SOF · carriers &
 trucks · hundreds of trips · port & destination measurements · intentional anomalies · invoice
-mismatch · demurrage scenario · claim approaching time-bar.
+mismatch · demurrage scenario · claim approaching time-bar · **a split cargo off two ships**
+(MV Toros 14,000 t + MV Kilikya 9,000 t, fourteen trucks, a visible shortfall on one of them).

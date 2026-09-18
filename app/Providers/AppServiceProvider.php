@@ -56,6 +56,7 @@ use App\Models\LaytimeCalculation;
 use App\Models\LaytimeOverride;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
+use App\Models\OperationVessel;
 use App\Models\PhotoEvidence;
 use App\Models\Port;
 use App\Models\ReconciliationRun;
@@ -164,6 +165,7 @@ class AppServiceProvider extends ServiceProvider
             'commodity' => Commodity::class,
             'tolerance_profile' => ToleranceProfile::class,
             'operation' => Operation::class,
+            'operation_vessel' => OperationVessel::class,
             'document' => Document::class,
             'contract' => Contract::class,
             'sof_event' => SofEvent::class,

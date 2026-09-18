@@ -38,10 +38,19 @@ Company ──< AuditLog (hash chain) ── AuditChainHead
 | ✅ `Commodity` | cargo definition: `CargoType`, `PrimaryMeasure`, `secondary_measures[]`, `quality_tracked`, `moisture_governed` (only dry bulk/bagged by weight), default unit; global templates + tenant-defined (`SharedOrTenantOwned`) |
 | ✅ `ToleranceProfile` | tenant-owned; commodity/load port/discharge port (NULL = any), scope leg/operation, expected loss %, tolerance %, minimum tolerance in base unit; most specific match wins (commodity 4, discharge 2, load 1) |
 | ✅ `Operation` | commodity from load port to discharge port; vessel, supplier/buyer/agent (type-checked); BL quantity in base unit + as captured; laycan; ETA (UTC, entered/shown in discharge port tz); `OP-YYYY-NNNN` per-company gapless reference; implements `ReconciliationSubject` |
+| ✅ `OperationVessel` | a vessel on an operation — her parcel of the cargo: sequence (1 = lead), note, her own bill of lading and draft surveys (`measurement_events.operation_vessel_id`) and her own trucks (`transport_legs.operation_vessel_id`); one row per vessel per operation; `operations.vessel_id` is **derived** from it (the lead vessel), never a second truth |
 | ✅ `OperationStatusChange` | status history: from, to, reason, user, microsecond timestamp |
 | ✅ `CompanySequence` | per-company gapless counters, drawn inside the using transaction |
 | ✅ `Contract` | sales / purchase / voyage charter / COA / logistics; counterparty type checked per contract type; quantity ± tolerance (base unit + as captured); fixed price (original currency, 4 dp) or index-linked formula; incoterm; laycan; discharge rate + laytime basis + notice time; demurrage/despatch per day with currency; claim time-bar days (required with demurrage); signed original attached as `Document`; linked to operations (same commodity) |
 | ✅ `Document` | polymorphic (operation, contract); typed (BL, charter party, SOF, draft survey, weighbridge ticket, invoice…); private disk path `{company}/{yyyy}/{mm}/{ulid}.bin`; MIME sniffed from bytes; SHA-256 verified on every download; soft delete keeps the file; downloads audited |
+
+One operation can carry **several vessels** (a cargo split over three ships is one sale, one buyer, one
+discharge port). Each is an `OperationVessel`; every truck names the one it was loaded from, which is optional
+only while the operation has a single vessel and refused outright once it has two. A vessel's figures and her
+trips stay hers, so ship → truck → destination is followed per parcel (`CargoChainReport`) while the operation's
+own figure is every ship's paperwork **added up** (`VesselFigureSelector`), never a choice between them. A parcel
+cannot be removed once a trip or a figure has been recorded against her. What stays once per operation is the
+port call: the statement of facts and the laytime calculation belong to the lead vessel.
 
 `Operation` status: `draft → planned → nominated → arrived → berthed → discharging → completed →
 reconciled → closed`, `cancelled` (with reason) from any status before discharging ends; transitions
@@ -115,12 +124,12 @@ HMAC fingerprint + last 4; anonymizable).
 
 ## 3c. Transport legs & measurements (Phase 3.2)
 
-✅ `TransportLeg` (operation, per-operation sequence, `TransportMode`, `LegStatus` in_transit/delivered/cancelled,
+✅ `TransportLeg` (operation, **the operation's vessel the cargo came off** (`operation_vessel_id`), per-operation sequence, `TransportMode`, `LegStatus` in_transit/delivered/cancelled,
 carrier, matched asset/trailer/driver, vehicle identifier as captured, waybill, destination, seals, departed/arrived
 UTC, cancellation reason, `client_uuid` idempotency key), ✅ `MeasurementEvent` (point, method, dimension, net
 `quantity_base`, weighbridge gross/tare, original value + unit, moisture %, confidence, measured_at UTC, ticket
 number, source document, coordinates, `client_uuid` of the capturing device; corrections supersede with reason — old rows remain), `TripSummary`
-(SQL aggregates over current, non-cancelled figures), ✅ `PhotoEvidence` (ticket photo of a measurement: operation
+(SQL aggregates over current, non-cancelled figures, whole-operation and split per vessel in two grouped queries), ✅ `PhotoEvidence` (ticket photo of a measurement: operation
 document + SHA-256, EXIF capture time UTC with offset-known flag, GPS, camera/software, reference location and source
 device/port, distance to reference and to the port, time delta to the weighing, `PhotoVerificationStatus`
 consistent/partial/review and `PhotoFlag` list; written once, never edits the measurement), ✅ `ImportBatch`

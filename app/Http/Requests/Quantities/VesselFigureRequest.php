@@ -45,6 +45,8 @@ final class VesselFigureRequest extends FormRequest
 
         return [
             'kind' => ['required', Rule::enum(VesselFigureKind::class)],
+            // Whose figure it is; required by the action once the operation carries several vessels.
+            'vessel' => ['nullable', 'ulid', $this->onOperation()],
             'quantity' => ['required', 'decimal:0,6', 'gt:0', 'max:99999999999'],
             'unit' => ['required', Rule::in(array_map(fn (UnitOfMeasure $u) => $u->value, array_merge(...array_map(fn ($d) => UnitOfMeasure::forDimension($d), $dimensions))))],
             'damaged' => ['nullable', 'integer', 'min:0'],
@@ -57,6 +59,18 @@ final class VesselFigureRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:2000'],
             'reason' => [$this->route('measurement') instanceof MeasurementEvent ? 'required' : 'nullable', 'string', 'min:5', 'max:2000'],
         ];
+    }
+
+    /**
+     * Only a vessel of this operation may own one of its figures.
+     */
+    private function onOperation(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if (is_string($value) && ! $this->operation()->operationVessels()->where('ulid', $value)->exists()) {
+                $fail(__('validation.exists', ['attribute' => __('quantities.fields.vessel')]));
+            }
+        };
     }
 
     /**
@@ -85,6 +99,7 @@ final class VesselFigureRequest extends FormRequest
             measuredAt: ($local ?: CarbonImmutable::now($zone))->utc(),
             confidence: DataConfidence::from((string) $this->input('confidence')),
             moisturePct: $this->filled('moisture_pct') ? (string) $this->input('moisture_pct') : null,
+            operationVessel: $this->filled('vessel') ? $this->operation()->operationVessels()->where('ulid', (string) $this->input('vessel'))->first() : null,
             surveyor: $this->filled('surveyor') ? Counterparty::query()->where('ulid', (string) $this->input('surveyor'))->first() : null,
             sourceDocument: $this->filled('source_document') ? Document::query()->where('ulid', (string) $this->input('source_document'))->first() : null,
             reference: $this->filled('reference') ? trim((string) $this->input('reference')) : null,

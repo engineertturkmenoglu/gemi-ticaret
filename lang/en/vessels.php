@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'record' => [
+        'shared' => 'shared with another vessel',
         'title' => 'Her record with us',
         'help' => 'Her voyages, how fast she discharged and what her laytime cost — each figure read from the operation it belongs to.',
         'none' => 'She has not carried anything for us yet.',

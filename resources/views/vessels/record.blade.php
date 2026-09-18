@@ -66,7 +66,7 @@
                         <tr data-voyage="{{ $voyage['reference'] }}">
                             <td class="px-2 py-1">
                                 <a href="{{ route('operations.show', $voyage['ulid']) }}" class="font-medium text-brand-600 hover:underline">{{ $voyage['reference'] }}</a>
-                                <span class="block text-xs text-slate-500">{{ $voyage['route'] }} · {{ $voyage['cargo'] }}</span>
+                                <span class="block text-xs text-slate-500">{{ $voyage['route'] }} · {{ $voyage['cargo'] }}@if ($voyage['shared']) · <span data-voyage-shared>{{ __('vessels.record.shared') }}</span>@endif</span>
                             </td>
                             <td class="whitespace-nowrap px-2 py-1 text-slate-600">{{ $voyage['statusLabel'] }}</td>
                             <td class="whitespace-nowrap px-2 py-1 text-right tabular-nums">{{ $voyage['quantity'] ? $quantities->format($voyage['quantity']) : '—' }}</td>

@@ -17,6 +17,7 @@ return [
     'uploaded_by' => ':name · :time',
     'batch_title' => 'Import :file',
     'mapping' => [
+        'vessel_help' => 'Every trip in this file was loaded from this ship.',
         'title' => 'Map columns',
         'help' => 'Columns were matched by their headers where possible. Check every field, then validate. Nothing is imported yet.',
         'unit' => 'Weight unit in the file',

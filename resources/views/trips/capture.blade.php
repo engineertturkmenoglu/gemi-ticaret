@@ -7,10 +7,15 @@
         </span>
     </div>
 
-    <x-card :title="__('trips.load.title')" :description="__('trips.load.help', ['port' => $operation->dischargePort->name])">
+    <x-card :title="__('trips.load.title')" :description="count($vessels) === 1 ? __('trips.load.help_vessel', ['port' => $operation->dischargePort->name, 'vessel' => reset($vessels)]) : __('trips.load.help', ['port' => $operation->dischargePort->name])">
         <form method="POST" action="{{ route('operations.trips.store', $operation) }}" enctype="multipart/form-data" class="space-y-3">
             @csrf
             <div class="grid gap-3 sm:grid-cols-2">
+                @if (count($vessels) > 1)
+                    <x-select id="load-vessel" name="vessel" :label="__('trips.fields.vessel')" :options="$vessels" :placeholder="''" :hint="__('trips.hints.vessel')" required />
+                @elseif (count($vessels) === 1)
+                    <input type="hidden" name="vessel" value="{{ array_key_first($vessels) }}">
+                @endif
                 <x-input id="load-vehicle" name="vehicle" :label="__('trips.fields.vehicle')" list="known-plates" autocapitalize="characters" autocomplete="off" required />
                 <x-input id="load-trailer" name="trailer" :label="__('trips.fields.trailer')" autocapitalize="characters" optional />
                 <x-select id="load-carrier" name="carrier" :label="__('trips.fields.carrier')" :options="$carriers" :placeholder="__('ui.none')" />

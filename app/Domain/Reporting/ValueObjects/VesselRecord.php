@@ -21,7 +21,7 @@ final readonly class VesselRecord
      * @param  list<array{
      *     reference: string, ulid: string, title: string|null, route: string, cargo: string,
      *     status: string, statusLabel: string, quantity: Quantity|null, discharged: Quantity|null,
-     *     perDay: Quantity|null, demurrage: Money|null, despatch: Money|null, result: Money|null,
+     *     perDay: Quantity|null, shared: bool, demurrage: Money|null, despatch: Money|null, result: Money|null,
      *     exceptions: int, startedOn: CarbonImmutable|null
      * }>  $voyages
      * @param  list<string>  $gaps

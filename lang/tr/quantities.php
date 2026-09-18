@@ -27,6 +27,7 @@ return [
         'ship_figure_discharge' => 'Tahliyede gemi rakamı',
     ],
     'fields' => [
+        'vessel' => 'Gemi',
         'damaged' => 'Hasarlı adet',
         'kind' => 'Rakam',
         'quantity' => 'Miktar',
@@ -43,8 +44,12 @@ return [
         'damaged' => 'Yalnızca tally: hasarlı bulunan adet, miktara dahildir.',
         'measured_at' => 'Rakamın belirlendiği limanın yerel saati.',
         'moisture' => 'Yaş baz. Kuru miktarların karşılaştırılmasında kullanılır.',
+        'vessel' => 'Bu rakam hangi gemiye ait. Operasyondaki her geminin kendi rakamı olur.',
     ],
     'errors' => [
+        'vessel_required' => 'Bu operasyonda birden fazla gemi var: rakamın hangi gemiye ait olduğunu seçin.',
+        'vessel_not_on_operation' => 'Bu gemi bu operasyona ait değil.',
+        'vessel_mismatch' => 'Düzeltme, rakamın ölçüldüğü gemide kalır.',
         'whole_units' => 'Adetler tam sayı olmalıdır.',
         'damaged_only_tally' => 'Hasarlı adet yalnızca tally kaydına girilebilir.',
         'damaged_range' => 'Hasarlı adet 0 ile sayılan miktar arasında tam sayı olmalıdır.',

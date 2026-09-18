@@ -18,10 +18,12 @@ return [
     ],
     'search' => 'Search plate, waybill or ticket',
     'all_statuses' => 'All statuses',
+    'all_vessels' => 'All vessels',
     'empty' => 'No trips recorded yet.',
     'load' => [
         'title' => 'Truck loaded at port',
         'help' => 'Weighbridge ticket at the port. Times in :port local time.',
+        'help_vessel' => 'Weighbridge ticket at the port, off :vessel. Times in :port local time.',
         'submit' => 'Record loaded truck',
     ],
     'arrival' => [
@@ -41,6 +43,7 @@ return [
     'superseded' => 'Corrected: :reason',
     'seals' => 'Seals: :seals',
     'fields' => [
+        'vessel' => 'Vessel',
         'vehicle' => 'Truck plate',
         'trailer' => 'Trailer plate',
         'carrier' => 'Carrier',
@@ -61,6 +64,7 @@ return [
     'hints' => [
         'weights' => 'Enter gross and tare (net is calculated), or the net weight only.',
         'seals' => 'Separate several seals with spaces or commas.',
+        'vessel' => 'Which ship this truck was loaded from.',
     ],
     'statuses' => [
         'planned' => 'Planned',
@@ -81,6 +85,8 @@ return [
         'reason_required' => 'Please give a reason (at least 5 characters).',
         'already_superseded' => 'This measurement has already been corrected.',
         'cannot_cancel' => 'Delivered or cancelled trips cannot be cancelled.',
+        'vessel_required' => 'This operation carries several vessels: choose the one this truck was loaded from.',
+        'vessel_not_on_operation' => 'That vessel is not on this operation.',
     ],
     'offline' => [
         'title' => 'Offline capture',
@@ -98,6 +104,7 @@ return [
         'queue_load' => 'Save loaded truck',
         'queue_arrival' => 'Save arrival',
         'pick_truck' => 'Select a truck in transit',
+        'pick_vessel' => 'Select the vessel',
         'queued' => 'Saved on this device.',
         'incomplete' => 'Enter the truck and either gross and tare or the net weight.',
         'on_device' => 'captured on this device',

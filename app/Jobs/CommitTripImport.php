@@ -23,6 +23,7 @@ use App\Models\Driver;
 use App\Models\ImportBatch;
 use App\Models\ImportRow;
 use App\Models\Operation;
+use App\Models\OperationVessel;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -63,12 +64,16 @@ final class CommitTripImport implements ShouldQueue
 
         $operation = $batch->operation;
         $unit = UnitOfMeasure::from((string) ($batch->options['unit'] ?? 'kg'));
+        // Every trip in the file came off the ship chosen when the mapping was validated.
+        $parcel = isset($batch->options['vessel'])
+            ? $operation->operationVessels()->where('ulid', (string) $batch->options['vessel'])->first()
+            : null;
 
         // One anomaly detection for the whole batch, not one per imported trip.
-        AnomalyDetectionTrigger::paused(fn () => $batch->rows()->where('status', ImportRowStatus::Valid)->orderBy('id')->chunkById(200, function ($rows) use ($load, $arrive, $actor, $operation, $unit): void {
+        AnomalyDetectionTrigger::paused(fn () => $batch->rows()->where('status', ImportRowStatus::Valid)->orderBy('id')->chunkById(200, function ($rows) use ($load, $arrive, $actor, $operation, $unit, $parcel): void {
             /** @var ImportRow $row */
             foreach ($rows as $row) {
-                $this->importRow($row, $load, $arrive, $actor, $operation, $unit);
+                $this->importRow($row, $load, $arrive, $actor, $operation, $unit, $parcel);
             }
         }));
         AnomalyDetectionTrigger::operationChanged($operation->id);
@@ -89,7 +94,7 @@ final class CommitTripImport implements ShouldQueue
         ], actor: $actor);
     }
 
-    private function importRow(ImportRow $row, RecordTruckLoad $load, RecordTruckArrival $arrive, User $actor, Operation $operation, UnitOfMeasure $unit): void
+    private function importRow(ImportRow $row, RecordTruckLoad $load, RecordTruckArrival $arrive, User $actor, Operation $operation, UnitOfMeasure $unit, ?OperationVessel $parcel): void
     {
         $d = $row->data;
         $value = fn (string $key): ?string => isset($d[$key]) && $d[$key] !== '' ? (string) $d[$key] : null;
@@ -102,6 +107,7 @@ final class CommitTripImport implements ShouldQueue
                 confidence: DataConfidence::Imported,
                 trailer: $value('trailer'),
                 carrier: $value('carrier') !== null ? Counterparty::query()->where('ulid', $value('carrier'))->first() : null,
+                operationVessel: $parcel,
                 driver: $value('driver') !== null ? Driver::query()->where('ulid', $value('driver'))->first() : null,
                 ticketNumber: $value('port_ticket'),
                 waybillNumber: $value('waybill_number'),

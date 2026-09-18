@@ -44,7 +44,7 @@ final readonly class ValidateTripImport
     /**
      * @param  array<string, int|string|null>  $mapping  field => column index (empty = not mapped)
      */
-    public function __invoke(ImportBatch $batch, array $mapping, UnitOfMeasure $unit, string $dateFormat, string $decimalSeparator): ImportBatch
+    public function __invoke(ImportBatch $batch, array $mapping, UnitOfMeasure $unit, string $dateFormat, string $decimalSeparator, ?string $vesselUlid = null): ImportBatch
     {
         if (! $batch->status->isEditable()) {
             throw new ImportRejected('mapping', 'imports.errors.not_editable');
@@ -58,6 +58,18 @@ final readonly class ValidateTripImport
         }
 
         $operation = $batch->operation()->with('dischargePort')->firstOrFail();
+
+        // A spreadsheet of trucks belongs to one ship's discharge; which one is chosen here, not guessed
+        // from a column of names that may or may not match the fleet register.
+        $parcels = $operation->operationVessels()->orderBy('sequence')->get();
+        $parcel = $vesselUlid !== null ? $parcels->firstWhere('ulid', $vesselUlid) : ($parcels->count() === 1 ? $parcels->first() : null);
+        if ($vesselUlid !== null && $parcel === null) {
+            throw new ImportRejected('vessel', 'trips.errors.vessel_not_on_operation');
+        }
+        if ($parcel === null && $parcels->count() > 1) {
+            throw new ImportRejected('vessel', 'trips.errors.vessel_required');
+        }
+
         $carriers = Counterparty::query()->active()->ofType(CounterpartyType::Carrier)->get(['ulid', 'name'])
             ->mapWithKeys(fn (Counterparty $c) => [mb_strtolower($c->name) => $c->ulid])->all();
         $drivers = Driver::query()->active()->whereNull('anonymized_at')->get(['ulid', 'full_name'])
@@ -67,7 +79,7 @@ final readonly class ValidateTripImport
         $companyId = $this->tenant->requireCompany()->id;
         $now = CarbonImmutable::now('UTC')->format('Y-m-d H:i:s');
 
-        return $this->db->transaction(function () use ($batch, $document, $mapping, $unit, $dateFormat, $decimalSeparator, $operation, $carriers, $drivers, $companyId, $now): ImportBatch {
+        return $this->db->transaction(function () use ($batch, $document, $mapping, $unit, $dateFormat, $decimalSeparator, $operation, $carriers, $drivers, $companyId, $now, $parcel): ImportBatch {
             $batch->rows()->delete();
 
             $counts = $this->files->withLocalCopy($document, function (string $path) use ($document, $mapping, $unit, $dateFormat, $decimalSeparator, $operation, $carriers, $drivers, $companyId, $batch, $now): array {
@@ -129,7 +141,7 @@ final readonly class ValidateTripImport
             $batch->forceFill([
                 'status' => ImportStatus::Validated,
                 'mapping' => $mapping,
-                'options' => ['unit' => $unit->value, 'date_format' => $dateFormat, 'decimal_separator' => $decimalSeparator],
+                'options' => ['unit' => $unit->value, 'date_format' => $dateFormat, 'decimal_separator' => $decimalSeparator, 'vessel' => $parcel?->ulid],
                 'total_rows' => $counts['total'],
                 'valid_rows' => $counts['valid'],
                 'invalid_rows' => $counts['invalid'],

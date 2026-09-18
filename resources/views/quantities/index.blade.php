@@ -13,7 +13,7 @@
         <p class="mt-1 text-sm text-slate-600">{{ __('quantities.subtitle', ['commodity' => $operation->commodity->name, 'load' => $operation->loadPort->name, 'discharge' => $operation->dischargePort->name]) }}</p>
     </div>
 
-    @foreach (['quantity', 'unit', 'measured_at', 'moisture_pct', 'surveyor', 'source_document', 'confidence', 'reason', 'measurement', 'kind'] as $key)
+    @foreach (['quantity', 'unit', 'measured_at', 'moisture_pct', 'surveyor', 'source_document', 'confidence', 'reason', 'measurement', 'kind', 'vessel'] as $key)
         @error($key)<div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
     @endforeach
 
@@ -40,6 +40,7 @@
                                     <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{{ $figure->confidence->label() }}</span>
                                 </div>
                                 <p class="text-xs text-slate-500">
+                                    @if ($figure->operationVessel && count($vessels) > 1)<span class="font-medium text-slate-700" data-figure-vessel="{{ $figure->operationVessel->vessel->ulid }}">{{ $figure->operationVessel->vessel->name }}</span> · @endif
                                     {{ $figure->measured_at->setTimezone($port->zone())->format('d.m.Y H:i') }}
                                     @if ($figure->damaged_base !== null) · {{ __('quantities.damaged_value', ['count' => (int) $figure->damaged_base]) }} @endif
                                     · {{ __('quantities.as_captured', ['value' => rtrim(rtrim($figure->original_value, '0'), '.'), 'unit' => $figure->original_unit]) }}
@@ -57,6 +58,7 @@
                                         <form x-cloak x-show="correcting" method="POST" action="{{ route('vessel-figures.correct', $figure) }}" class="mt-2 grid gap-2 border-t border-slate-100 pt-2 sm:grid-cols-2">
                                             @csrf
                                             <input type="hidden" name="kind" value="{{ $kind->value }}">
+                                            @if ($figure->operationVessel)<input type="hidden" name="vessel" value="{{ $figure->operationVessel->ulid }}">@endif
                                             <input type="hidden" name="confidence" value="{{ $figure->confidence->value }}">
                                             <input type="hidden" name="measured_at" value="{{ $figure->measured_at->setTimezone($port->zone())->format('Y-m-d\TH:i') }}">
                                             @if ($figure->surveyor)<input type="hidden" name="surveyor" value="{{ $figure->surveyor->ulid }}">@endif
@@ -88,6 +90,9 @@
             <form method="POST" action="{{ route('operations.quantities.store', $operation) }}" class="space-y-3">
                 @csrf
                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    @if (count($vessels) > 1)
+                        <x-select name="vessel" :label="__('quantities.fields.vessel')" :options="$vessels" :selected="old('vessel')" :placeholder="''" :hint="__('quantities.hints.vessel')" required />
+                    @endif
                     <x-select name="kind" :label="__('quantities.fields.kind')" :options="collect($kinds)->mapWithKeys(fn ($k) => [$k->value => $k->label().' · '.$operation->portFor($k->side())->name])->all()" :selected="old('kind')" />
                     <x-input name="quantity" inputmode="decimal" :label="__('quantities.fields.quantity')" required />
                     <x-select name="unit" :label="__('quantities.fields.unit')" :options="$units" :selected="old('unit', $defaultUnit)" />

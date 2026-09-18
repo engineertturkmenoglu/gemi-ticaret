@@ -1,0 +1,90 @@
+{{-- The vessels of an operation and each one's chain: ship → truck → destination, with both differences. --}}
+@inject('quantities', 'App\Domain\Measurement\Services\QuantityFormatter')
+<x-card :title="__('operations.vessels.title')" :description="__('operations.vessels.help')">
+    @error('vessel')<div role="alert" class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
+
+    @if ($chain->isEmpty())
+        <p class="text-sm text-slate-500" data-chain-empty>{{ __('operations.vessels.none') }}</p>
+    @else
+        <ul class="divide-y divide-slate-100">
+            @foreach ($chain->links as $link)
+                <li class="py-3" data-chain-row="{{ $link->parcelUlid ?? 'unassigned' }}">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <p class="font-semibold text-slate-900">
+                            <span class="text-xs font-normal text-slate-400">{{ $link->sequence }}.</span>
+                            @if ($link->vesselUlid)
+                                <a class="text-brand-700 hover:underline" href="{{ route('vessels.show', $link->vesselUlid) }}">{{ $link->vesselName }}</a>
+                            @else
+                                <span class="text-amber-800">{{ __('operations.vessels.unassigned') }}</span>
+                            @endif
+                        </p>
+                        <p class="text-xs text-slate-500">
+                            {{ __('operations.vessels.trips', ['count' => $link->legs]) }}
+                            @if ($link->inTransit > 0) · {{ __('trips.summary.in_transit') }}: {{ $link->inTransit }}@endif
+                        </p>
+                    </div>
+
+                    <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm lg:grid-cols-5">
+                        <div>
+                            <dt class="text-xs text-slate-500">{{ $link->referenceKind?->label() ?? __('operations.vessels.reference') }}</dt>
+                            <dd class="font-medium text-slate-800" data-chain-reference>{{ $link->reference ? $quantities->format($link->reference, scale: 3) : '—' }}</dd>
+                            @if ($link->reference)<dd class="text-xs text-slate-500">{{ $link->referenceConfidence->label() }}</dd>@endif
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-500">{{ __('trips.summary.port_net') }}</dt>
+                            <dd class="font-medium text-slate-800" data-chain-port>{{ $quantities->format($link->portNet, scale: 3) }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-500">{{ __('operations.vessels.ship_to_truck') }}</dt>
+                            <dd @class(['font-medium', 'text-amber-700' => $link->shipToTruck()?->base->isNegative(), 'text-slate-800' => ! $link->shipToTruck()?->base->isNegative()]) data-chain-ship-truck>
+                                {{ $link->shipToTruck() ? $quantities->format($link->shipToTruck(), scale: 3) : '—' }}
+                            </dd>
+                            @if ($link->shipToTruckPct() !== null)<dd class="text-xs text-slate-500">{{ $link->shipToTruckPct() }} %</dd>@endif
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-500">{{ __('trips.summary.destination_net') }}</dt>
+                            <dd class="font-medium text-slate-800" data-chain-destination>{{ $quantities->format($link->destinationNetDelivered, scale: 3) }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-500">{{ __('operations.vessels.truck_to_site') }}</dt>
+                            <dd @class(['font-medium', 'text-amber-700' => $link->truckToSite()->base->isNegative(), 'text-slate-800' => ! $link->truckToSite()->base->isNegative()]) data-chain-truck-site>
+                                {{ $quantities->format($link->truckToSite(), scale: 3) }}
+                            </dd>
+                            @if ($link->truckToSitePct() !== null)<dd class="text-xs text-slate-500">{{ $link->truckToSitePct() }} %</dd>@endif
+                        </div>
+                    </dl>
+
+                    @can('update', $operation)
+                        @if ($link->parcelUlid && $link->legs === 0)
+                            <form method="POST" action="{{ route('operations.vessels.destroy', [$operation, $link->parcelUlid]) }}" class="mt-2">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="min-h-11 text-xs text-red-700 hover:underline">{{ __('operations.vessels.detach') }}</button>
+                            </form>
+                        @endif
+                    @endcan
+                </li>
+            @endforeach
+        </ul>
+
+        @if ($chain->hasSeveralVessels())
+            <dl class="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-sm lg:grid-cols-4">
+                <div><dt class="text-xs text-slate-500">{{ __('operations.vessels.total_reference') }}</dt><dd class="font-semibold text-slate-900" data-chain-total-reference>{{ $chain->reference() ? $quantities->format($chain->reference(), scale: 3) : '—' }}</dd></div>
+                <div><dt class="text-xs text-slate-500">{{ __('trips.summary.port_net') }}</dt><dd class="font-semibold text-slate-900" data-chain-total-port>{{ $quantities->format($chain->portNet(), scale: 3) }}</dd></div>
+                <div><dt class="text-xs text-slate-500">{{ __('trips.summary.destination_net') }}</dt><dd class="font-semibold text-slate-900" data-chain-total-destination>{{ $quantities->format($chain->destinationNetDelivered(), scale: 3) }}</dd></div>
+                <div><dt class="text-xs text-slate-500">{{ __('operations.vessels.truck_to_site') }}</dt><dd @class(['font-semibold', 'text-amber-700' => $chain->truckToSite()->base->isNegative(), 'text-slate-900' => ! $chain->truckToSite()->base->isNegative()]) data-chain-total-truck-site>{{ $quantities->format($chain->truckToSite(), scale: 3) }}</dd></div>
+            </dl>
+        @endif
+    @endif
+
+    @can('update', $operation)
+        @if ($vesselOptions !== [])
+            <form method="POST" action="{{ route('operations.vessels.store', $operation) }}" class="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                @csrf
+                <x-select id="attach-vessel" name="vessel" :label="__('operations.vessels.add')" :options="$vesselOptions" :placeholder="''" required />
+                <x-input id="attach-notes" name="notes" :label="__('operations.vessels.notes')" optional />
+                <x-button variant="secondary">{{ __('operations.vessels.attach') }}</x-button>
+            </form>
+        @endif
+    @endcan
+</x-card>

@@ -16,6 +16,7 @@ use App\Domain\Operation\Services\CompanySequenceGenerator;
 use App\Domain\Reconciliation\Enums\MeasurementPoint;
 use App\Domain\Reconciliation\Enums\TransportMode;
 use App\Models\Operation;
+use App\Models\OperationVessel;
 use App\Models\TransportAsset;
 use App\Models\TransportLeg;
 use App\Models\User;
@@ -74,7 +75,9 @@ final readonly class RecordTruckLoad
             throw new InvalidTrip('driver', 'logistics.errors.driver_anonymized');
         }
 
-        return $this->db->transaction(function () use ($actor, $operation, $data, $vehicle): TransportLeg {
+        $parcel = $this->vessel($operation, $data->operationVessel);
+
+        return $this->db->transaction(function () use ($actor, $operation, $data, $vehicle, $parcel): TransportLeg {
             $asset = TransportAsset::query()->where('kind', AssetKind::Truck)->where('identifier', $vehicle)->first();
             $trailer = $data->trailer !== null
                 ? TransportAsset::query()->where('kind', AssetKind::Trailer)->where('identifier', $this->normalizer->normalize($data->trailer))->first()
@@ -83,6 +86,7 @@ final readonly class RecordTruckLoad
             $leg = new TransportLeg;
             $leg->forceFill([
                 'operation_id' => $operation->id,
+                'operation_vessel_id' => $parcel?->id,
                 'sequence' => $this->sequences->next('transport_leg:'.$operation->id),
                 'mode' => TransportMode::Truck,
                 'status' => LegStatus::InTransit,
@@ -105,5 +109,27 @@ final readonly class RecordTruckLoad
 
             return $leg;
         });
+    }
+
+    /**
+     * Which ship the truck came off. One vessel on the operation needs no saying; three do, and a
+     * trip that could have come off any of them is worse than no trip at all.
+     */
+    private function vessel(Operation $operation, ?OperationVessel $given): ?OperationVessel
+    {
+        if ($given !== null) {
+            if ($given->operation_id !== $operation->id) {
+                throw new InvalidTrip('vessel', 'trips.errors.vessel_not_on_operation');
+            }
+
+            return $given;
+        }
+
+        $parcels = $operation->operationVessels()->orderBy('sequence')->get();
+        if ($parcels->count() > 1) {
+            throw new InvalidTrip('vessel', 'trips.errors.vessel_required');
+        }
+
+        return $parcels->first();
     }
 }

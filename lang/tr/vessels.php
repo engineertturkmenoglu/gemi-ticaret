@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'record' => [
+        'shared' => 'başka gemiyle paylaşıldı',
         'title' => 'Gemi karnesi',
         'help' => 'Seferleri, tahliye hızı ve staryasının bize maliyeti — her rakam ait olduğu operasyondan okunur.',
         'none' => 'Bizim için henüz yük taşımadı.',

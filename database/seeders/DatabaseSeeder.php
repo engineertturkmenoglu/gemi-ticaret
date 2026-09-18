@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
 
         if (! app()->isProduction()) {
             // Detect anomalies once for the finished demo data instead of after every seeded record.
-            AnomalyDetectionTrigger::paused(fn () => $this->call([DemoCompanySeeder::class, DemoCounterpartiesSeeder::class, DemoFleetSeeder::class, DemoOperationsSeeder::class, DemoContractsSeeder::class, DemoSofSeeder::class, DemoQuantitiesSeeder::class, DemoLogisticsSeeder::class, DemoTripsSeeder::class, DemoLaytimeSeeder::class]));
+            AnomalyDetectionTrigger::paused(fn () => $this->call([DemoCompanySeeder::class, DemoCounterpartiesSeeder::class, DemoFleetSeeder::class, DemoOperationsSeeder::class, DemoContractsSeeder::class, DemoSofSeeder::class, DemoQuantitiesSeeder::class, DemoLogisticsSeeder::class, DemoTripsSeeder::class, DemoSplitCargoSeeder::class, DemoLaytimeSeeder::class]));
             Artisan::call('cargoflow:detect-anomalies');
             $this->call(DemoCasesSeeder::class);
             // Finance data last: it reads the claims and tariffs, and its own exceptions are detected afterwards.

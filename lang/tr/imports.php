@@ -17,6 +17,7 @@ return [
     'uploaded_by' => ':name · :time',
     'batch_title' => 'İçe aktarma: :file',
     'mapping' => [
+        'vessel_help' => 'Bu dosyadaki her sefer bu gemiden yüklenmiştir.',
         'title' => 'Sütunları eşle',
         'help' => 'Sütunlar mümkün olduğunca başlıklarına göre eşlendi. Her alanı kontrol edip doğrulayın. Henüz hiçbir şey aktarılmadı.',
         'unit' => 'Dosyadaki ağırlık birimi',

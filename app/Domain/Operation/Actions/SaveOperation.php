@@ -9,10 +9,12 @@ use App\Domain\Operation\DTOs\OperationData;
 use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Operation\Exceptions\InvalidOperation;
 use App\Domain\Operation\Services\CompanySequenceGenerator;
+use App\Domain\Operation\Services\OperationVesselRegistry;
 use App\Models\Counterparty;
 use App\Models\Operation;
 use App\Models\OperationStatusChange;
 use App\Models\User;
+use App\Models\Vessel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 
@@ -26,6 +28,9 @@ final readonly class SaveOperation
     public function __construct(
         private ConnectionInterface $db,
         private CompanySequenceGenerator $sequences,
+        private OperationVesselRegistry $registry,
+        private AttachVesselToOperation $attach,
+        private DetachVesselFromOperation $detach,
     ) {}
 
     public function __invoke(User $actor, OperationData $data, ?Operation $operation = null): Operation
@@ -75,6 +80,7 @@ final readonly class SaveOperation
             }
 
             $operation->save();
+            $this->syncLeadVessel($actor, $operation, $data->vessel);
 
             if ($isNew) {
                 $change = new OperationStatusChange;
@@ -89,6 +95,45 @@ final readonly class SaveOperation
 
             return $operation;
         });
+    }
+
+    /**
+     * The vessel field of the operation form is the lead vessel — the first parcel. Additional
+     * vessels are put on the operation one by one on its own screen, so this only ever adds, swaps
+     * or removes the first one, and never while something has already been measured against her.
+     */
+    private function syncLeadVessel(User $actor, Operation $operation, ?Vessel $vessel): void
+    {
+        $lead = $this->registry->lead($operation);
+
+        if ($lead?->vessel_id === $vessel?->id) {
+            return;
+        }
+
+        if ($lead !== null && ($lead->transportLegs()->exists() || $lead->figures()->exists())) {
+            throw new InvalidOperation('vessel', 'operations.errors.vessel_has_trips');
+        }
+
+        if ($vessel === null) {
+            if ($lead !== null) {
+                ($this->detach)($actor, $lead);
+            }
+
+            return;
+        }
+
+        if ($this->registry->all($operation)->contains('vessel_id', $vessel->id)) {
+            throw new InvalidOperation('vessel', 'operations.errors.vessel_already_on_operation');
+        }
+
+        if ($lead === null) {
+            ($this->attach)($actor, $operation, $vessel);
+
+            return;
+        }
+
+        $lead->forceFill(['vessel_id' => $vessel->id])->save();
+        $this->registry->syncLead($operation);
     }
 
     private function assertValid(OperationData $data): void

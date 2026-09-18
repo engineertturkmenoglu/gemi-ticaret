@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Operations;
 
 use App\Domain\Counterparty\Enums\CounterpartyType;
+use App\Domain\Logistics\Services\CargoChainReport;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Operation\Actions\SaveOperation;
 use App\Domain\Operation\Actions\TransitionOperation;
@@ -13,6 +14,7 @@ use App\Domain\Operation\Exceptions\InvalidOperation;
 use App\Domain\Operation\Services\OperationAttention;
 use App\Domain\Operation\Services\OperationProgressReport;
 use App\Domain\Operation\Services\OperationStateMachine;
+use App\Domain\Operation\Services\OperationVesselRegistry;
 use App\Domain\Sof\Enums\PortSide;
 use App\Domain\Sof\Services\PortCallProgress;
 use App\Domain\Sof\Services\StatusSuggestion;
@@ -78,7 +80,7 @@ final class OperationController extends Controller
         return redirect()->route('operations.show', $operation)->with('status', __('operations.flash.created', ['reference' => $operation->reference]));
     }
 
-    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention, PortCallProgress $progress, StatusSuggestion $suggestion, OperationProgressReport $report): View
+    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention, PortCallProgress $progress, StatusSuggestion $suggestion, OperationProgressReport $report, CargoChainReport $chain, OperationVesselRegistry $vessels): View
     {
         Gate::authorize('view', $operation);
 
@@ -105,6 +107,12 @@ final class OperationController extends Controller
             'suggestion' => $suggestion->next($operation, $discharge),
             'suggestionEvidence' => $suggestion->evidence($discharge),
             'progress' => $report->for($operation),
+            'chain' => $chain->for($operation),
+            // Ships not already on the operation; a vessel appears on it once.
+            'vesselOptions' => Vessel::query()->whereNull('archived_at')
+                ->whereNotIn('id', $vessels->all($operation)->pluck('vessel_id')->all())
+                ->orderBy('name')->limit(500)->get(['ulid', 'name', 'imo_number'])
+                ->mapWithKeys(fn (Vessel $v) => [$v->ulid => $v->name.($v->imo_number !== null ? ' · IMO '.$v->imo_number : '')])->all(),
         ]);
     }
 

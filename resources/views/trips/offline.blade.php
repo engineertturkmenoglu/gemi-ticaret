@@ -12,6 +12,7 @@
             'incomplete' => __('trips.offline.incomplete'),
             'onDevice' => __('trips.offline.on_device'),
             'loadBlocked' => __('trips.offline.load_failed'),
+            'vesselRequired' => __('trips.errors.vessel_required'),
         ],
     ];
 @endphp
@@ -48,6 +49,13 @@
         <x-card :title="__('trips.load.title')" :description="__('trips.offline.load_help', ['port' => $operation->dischargePort->name, 'zone' => $operation->dischargePort->timezone])">
             <form class="space-y-3" @submit.prevent="queueLoad()">
                 <div class="grid gap-3 sm:grid-cols-2">
+                    <div x-cloak x-show="vessels.length > 1">
+                        <label for="off-vessel" class="{{ $label }}">{{ __('trips.fields.vessel') }}</label>
+                        <select id="off-vessel" x-model="load.vessel" class="{{ $field }}">
+                            <option value="">{{ __('trips.offline.pick_vessel') }}</option>
+                            <template x-for="v in vessels" :key="v.id"><option :value="v.id" x-text="v.name"></option></template>
+                        </select>
+                    </div>
                     <div>
                         <label for="off-vehicle" class="{{ $label }}">{{ __('trips.fields.vehicle') }}</label>
                         <input id="off-vehicle" x-model="load.vehicle" list="off-plates" autocapitalize="characters" autocomplete="off" required maxlength="40" class="{{ $field }}">

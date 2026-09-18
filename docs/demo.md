@@ -31,6 +31,12 @@ the carrier's own tariff.
 
 **MV Levant Star — OP-2026-0002, nominated**, and a planned wheat cargo — the pipeline.
 
+**A split cargo off two ships — 23,000 t of steam coal, discharging.** One sale, two vessels: the MV Toros
+with 14,000 t on her bill of lading and the MV Kilikya with 9,000 t. Fourteen trucks, each recorded against the
+ship it was loaded from, so the operation screen shows ship → truck → destination for each vessel and where the
+shortfall sits — noticeable on the Toros, almost nothing on the Kilikya. Try adding a trip here: the form will
+not let you record one without saying which ship it came off.
+
 **MV Ege Trader — OP-2026-0004, completed.** A finished voyage with a demurrage claim of $3,500 against the
 owners, for the claims and time-bar story.
 
@@ -54,22 +60,25 @@ cargo has no vessel, no ETA and no port agent — nobody has fixed it yet. Every
    figures below it. Scroll to the fact list: the ids the reading cites are highlighted.
 2. **Operation → MV Aurora** (`operations@`) — live progress from weighbridge evidence, the exception list, the
    trip history. Open **Explain this operation** to see the same discipline at operation level.
-3. **Exceptions** — a photo reused on two weighings, a truck over capacity, an edited photo, a stuck trip. Open
+3. **Vessels and the tonnage chain** — open the split cargo operation: two ships on one sale, each with her own
+   bill of lading, her own trucks and her own two differences. The rows always add up to the operation's totals,
+   and the operation's own BL figure is the two ships' papers added up rather than one of them.
+4. **Exceptions** — a photo reused on two weighings, a truck over capacity, an edited photo, a stuck trip. Open
    one and turn it into a claim: the draft arrives with the amount, counterparty and evidence already filled in.
-4. **Laytime** (`commercial@`) — the SOF timeline, the periods that count and the ones excepted, "once on
+5. **Laytime** (`commercial@`) — the SOF timeline, the periods that count and the ones excepted, "once on
    demurrage always on demurrage", and the money that falls out of it. Change an override and watch the
    calculation and its audit trail follow.
-5. **Invoices** (`finance@`) — open `AL-2026-1184`: expected versus billed per category, the tariff it was
+6. **Invoices** (`finance@`) — open `AL-2026-1184`: expected versus billed per category, the tariff it was
    measured against, and the refusal to approve it without a written reason.
-6. **Result (P&L)** — revenue, costs, the explicit FX gain/loss line, and the lines that have no stored rate
+7. **Result (P&L)** — revenue, costs, the explicit FX gain/loss line, and the lines that have no stored rate
    listed rather than silently dropped.
-7. **Contracts → charter party** (`commercial@`) — a proposal from the charter party waiting for confirmation:
+8. **Contracts → charter party** (`commercial@`) — a proposal from the charter party waiting for confirmation:
    five terms, each with the sentence it was read from, each accepted, edited or rejected on its own.
-8. **Settings → AI** (`owner@`) — what AI has been used for, what it cost, and the calls that failed.
-9. **Integrations** — `Documents by e-mail` (one filed, one waiting), `Accounting export` (one delivered batch
+9. **Settings → AI** (`owner@`) — what AI has been used for, what it cost, and the calls that failed.
+10. **Integrations** — `Documents by e-mail` (one filed, one waiting), `Accounting export` (one delivered batch
    and one prepared), a counterparty's sanctions panel with a match somebody cleared and their reason, and a
    vessel's position with its age.
-10. **Audit log** (`auditor@`) — every state change, hash-chained. `php artisan cargoflow:audit-verify` proves
+11. **Audit log** (`auditor@`) — every state change, hash-chained. `php artisan cargoflow:audit-verify` proves
     it has not been edited.
 
 ## Turning the switches on

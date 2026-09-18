@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $ulid
  * @property int $company_id
  * @property int $operation_id
+ * @property int|null $operation_vessel_id
  * @property int $sequence
  * @property TransportMode $mode
  * @property LegStatus $status
@@ -43,6 +44,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $cancellation_reason
  * @property string|null $client_uuid
  * @property-read Operation $operation
+ * @property-read OperationVessel|null $operationVessel
  * @property-read Counterparty|null $carrier
  * @property-read TransportAsset|null $asset
  * @property-read Driver|null $driver
@@ -96,6 +98,16 @@ class TransportLeg extends Model
     public function operation(): BelongsTo
     {
         return $this->belongsTo(Operation::class);
+    }
+
+    /**
+     * The vessel this truck was loaded from, as a parcel of the operation.
+     *
+     * @return BelongsTo<OperationVessel, $this>
+     */
+    public function operationVessel(): BelongsTo
+    {
+        return $this->belongsTo(OperationVessel::class);
     }
 
     /**

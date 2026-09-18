@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $company_id
  * @property int $operation_id
  * @property int|null $transport_leg_id
+ * @property int|null $operation_vessel_id
  * @property PortSide|null $port_side
  * @property MeasurementPoint $point
  * @property MeasurementMethod $method
@@ -54,6 +55,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $supersede_reason
  * @property-read TransportLeg|null $leg
  * @property-read Operation $operation
+ * @property-read OperationVessel|null $operationVessel
  * @property-read User|null $recordedBy
  * @property-read Counterparty|null $surveyor
  * @property-read Document|null $sourceDocument
@@ -141,6 +143,17 @@ class MeasurementEvent extends Model
     public function sourceDocument(): BelongsTo
     {
         return $this->belongsTo(Document::class, 'source_document_id');
+    }
+
+    /**
+     * The vessel a vessel-level figure belongs to; null on a truck weighing, which carries its ship
+     * through its leg.
+     *
+     * @return BelongsTo<OperationVessel, $this>
+     */
+    public function operationVessel(): BelongsTo
+    {
+        return $this->belongsTo(OperationVessel::class);
     }
 
     /**

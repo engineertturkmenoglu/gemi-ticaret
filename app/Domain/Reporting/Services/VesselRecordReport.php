@@ -6,6 +6,8 @@ namespace App\Domain\Reporting\Services;
 
 use App\Domain\Cases\Enums\CaseStatus;
 use App\Domain\Finance\Services\OperationPnl;
+use App\Domain\Logistics\Services\CargoChainReport;
+use App\Domain\Logistics\ValueObjects\CargoChainLink;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Money\Services\MoneyConverter;
@@ -37,6 +39,7 @@ final readonly class VesselRecordReport
 
     public function __construct(
         private OperationProgressReport $progress,
+        private CargoChainReport $chain,
         private OperationPnl $pnl,
         private MoneyConverter $converter,
         private TenantContext $tenant,
@@ -64,8 +67,10 @@ final readonly class VesselRecordReport
             return $converted->converted;
         };
 
-        $operations = Operation::query()->where('vessel_id', $vessel->id)
-            ->with(['commodity', 'loadPort', 'dischargePort'])
+        // Her voyages are the operations she is a parcel of — including those she shares with another ship.
+        $operations = Operation::query()
+            ->whereHas('operationVessels', fn ($query) => $query->where('vessel_id', $vessel->id))
+            ->with(['commodity', 'loadPort', 'dischargePort', 'operationVessels'])
             ->orderByDesc('id')->limit(self::VOYAGE_LIMIT)->get();
 
         $voyages = [];
@@ -76,12 +81,20 @@ final readonly class VesselRecordReport
 
         foreach ($operations as $operation) {
             $progress = $this->progress->for($operation, $now);
-            $reference = $progress->reference;
+
+            // On a shared operation only her own parcel counts: her papers, her trucks, her rate is
+            // not knowable from a berth she shared, so it is left out rather than guessed.
+            $shared = $operation->operationVessels->count() > 1;
+            $link = $shared ? $this->linkFor($operation, $vessel->id) : null;
+            $reference = $shared ? $link?->reference : $progress->reference;
+            $discharged = $shared && $link !== null ? $link->portNet : $progress->discharged;
+            $perDay = $shared ? null : $progress->averagePerDay;
+
             if ($reference !== null && ($cargo === null || $cargo->dimension === $reference->dimension)) {
                 $cargo = $cargo === null ? $reference : $cargo->plus($reference);
             }
-            if ($progress->averagePerDay !== null && $progress->averagePerDay->base->isPositive()) {
-                $rates[] = $progress->averagePerDay;
+            if ($perDay !== null && $perDay->base->isPositive()) {
+                $rates[] = $perDay;
             }
 
             $exceptions = $progress->exceptionCount();
@@ -121,8 +134,9 @@ final readonly class VesselRecordReport
                 'status' => $operation->status->value,
                 'statusLabel' => $operation->status->label(),
                 'quantity' => $reference,
-                'discharged' => $progress->discharged,
-                'perDay' => $progress->averagePerDay,
+                'discharged' => $discharged,
+                'perDay' => $perDay,
+                'shared' => $shared,
                 'demurrage' => $voyageDemurrage,
                 'despatch' => $voyageDespatch,
                 'result' => $voyageResult,
@@ -175,6 +189,25 @@ final readonly class VesselRecordReport
             showsMoney: $withMoney,
             gaps: $gaps,
         );
+    }
+
+    /**
+     * Her link in the operation's chain, when she is one of several ships on it.
+     */
+    private function linkFor(Operation $operation, int $vesselId): ?CargoChainLink
+    {
+        $parcel = $operation->operationVessels->firstWhere('vessel_id', $vesselId);
+        if ($parcel === null) {
+            return null;
+        }
+
+        foreach ($this->chain->for($operation)->links as $link) {
+            if ($link->parcelUlid === $parcel->ulid) {
+                return $link;
+            }
+        }
+
+        return null;
     }
 
     /**

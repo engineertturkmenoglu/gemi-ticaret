@@ -15,7 +15,7 @@
     </div>
     <p class="text-sm text-slate-600">{{ $batch->document->original_filename }} · {{ __('imports.uploaded_by', ['name' => $batch->createdBy?->name ?? '—', 'time' => $time->format($batch->created_at ?? now())]) }}</p>
 
-    @foreach (['file', 'batch', 'mapping', 'unit', 'date_format'] as $key)
+    @foreach (['file', 'batch', 'mapping', 'unit', 'date_format', 'vessel'] as $key)
         @error($key)<div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
     @endforeach
 
@@ -61,6 +61,9 @@
                     @endforeach
                 </div>
                 <div class="grid gap-3 sm:grid-cols-3">
+                    @if (count($vessels) > 1)
+                        <x-select name="vessel" :label="__('trips.fields.vessel')" :options="$vessels" :selected="$options['vessel'] ?? null" :placeholder="''" :hint="__('imports.mapping.vessel_help')" required />
+                    @endif
                     <x-select name="unit" :label="__('imports.mapping.unit')" :options="$units" :selected="$options['unit'] ?? null" />
                     <x-select name="date_format" :label="__('imports.mapping.date_format')" :options="$dateFormats" :selected="$options['date_format'] ?? null" />
                     <x-select name="decimal_separator" :label="__('imports.mapping.decimal_separator')" :options="['.' => __('imports.mapping.decimal_point'), ',' => __('imports.mapping.decimal_comma')]" :selected="$options['decimal_separator'] ?? '.'" />

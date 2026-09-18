@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Quantities;
 
 use App\Domain\Counterparty\Enums\CounterpartyType;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
+use App\Domain\Operation\Services\OperationVesselRegistry;
 use App\Domain\Reconciliation\Actions\RecordVesselFigure;
 use App\Domain\Reconciliation\Enums\MeasurementPoint;
 use App\Domain\Reconciliation\Enums\VesselFigureKind;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\Gate;
 
 final class VesselFigureController extends Controller
 {
-    public function index(Operation $operation): View
+    public function index(Operation $operation, OperationVesselRegistry $vessels): View
     {
         Gate::authorize('viewVesselFigures', [MeasurementEvent::class, $operation]);
         $operation->loadMissing(['commodity', 'loadPort', 'dischargePort', 'vessel']);
@@ -30,7 +31,7 @@ final class VesselFigureController extends Controller
         $figures = $operation->measurements()
             ->whereNull('transport_leg_id')
             ->whereIn('point', [MeasurementPoint::Origin, MeasurementPoint::DraftSurvey, MeasurementPoint::ShipFigure, MeasurementPoint::PieceCount])
-            ->with(['surveyor:id,ulid,name', 'sourceDocument:id,ulid,title', 'recordedBy:id,name'])
+            ->with(['surveyor:id,ulid,name', 'sourceDocument:id,ulid,title', 'recordedBy:id,name', 'operationVessel.vessel:id,ulid,name'])
             ->orderBy('measured_at')->orderBy('id')
             ->get();
 
@@ -47,6 +48,8 @@ final class VesselFigureController extends Controller
             'units' => array_merge(...array_map(fn ($d) => UnitOfMeasure::options($d), $operation->commodity->measuredDimensions())),
             'surveyors' => Counterparty::query()->active()->ofType(CounterpartyType::Surveyor)->orderBy('name')->limit(200)->pluck('name', 'ulid')->all(),
             'documents' => $operation->documents()->latest('id')->limit(100)->pluck('title', 'ulid')->all(),
+            // Each ship's papers are her own: a figure names the vessel once an operation carries several.
+            'vessels' => $vessels->options($operation),
         ]);
     }
 

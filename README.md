@@ -47,9 +47,10 @@ its last runs.
 (`cargoflow:screen-sanctions`). A match blocks nothing: it is recorded with the list's digest as its version and
 raised as an exception on the operations that party is on, for a person to clear with a reason.
 
-`AIS_POSITION_URL` points at any vendor that answers a URL with JSON (`{imo}` and `{mmsi}` are substituted,
-`AIS_AUTH_HEADER` and the `AIS_FIELD_*` mappings do the rest); positions are then fetched hourly for vessels on
-operations under way (`cargoflow:refresh-positions`) and shown with their age. They locate a ship and feed no
+`AIS_POSITION_URL` points at any vendor that answers a URL with JSON (MarineTraffic's paid API among them) (`{imo}` and `{mmsi}` are substituted,
+`AIS_AUTH_HEADER` and the `AIS_FIELD_*` mappings do the rest); positions are then fetched when an IMO or MMSI is
+first recorded, hourly for vessels on operations under way (`cargoflow:refresh-positions`), and shown on a map
+with their age and recent track (map tiles from OpenStreetMap). They locate a ship and feed no
 laytime, quantity or money figure.
 
 `INBOUND_MAIL_DOMAIN` and `INBOUND_MAIL_SECRET` switch on documents by e-mail: each company gets an address

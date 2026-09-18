@@ -33,6 +33,17 @@
             @endif
         </dl>
 
+        @if (($track ?? []) !== [])
+            <div
+                class="mt-4 h-72 w-full overflow-hidden rounded-lg border border-slate-200"
+                data-vessel-map
+                data-track="{{ json_encode($track) }}"
+                data-label="{{ $vessel->name.' · '.$position->coordinates() }}"
+                role="img"
+                aria-label="{{ __('integrations.position.map_alt', ['vessel' => $vessel->name, 'coordinates' => $position->coordinates()]) }}"
+            ></div>
+        @endif
+
         <p class="mt-3 text-xs text-slate-500" data-not-evidence>{{ __('integrations.position.not_evidence') }}</p>
     @endif
 

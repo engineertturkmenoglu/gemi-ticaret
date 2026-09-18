@@ -12,6 +12,7 @@ use App\Domain\Integrations\Exceptions\IntegrationUnavailable;
 use App\Domain\Integrations\Providers\HttpVesselPositionProvider;
 use App\Domain\Integrations\Providers\NullVesselPositionProvider;
 use App\Domain\Vessel\Enums\VesselType;
+use App\Jobs\RefreshVesselPosition as RefreshVesselPositionJob;
 use App\Models\Company;
 use App\Models\IntegrationCall;
 use App\Models\User;
@@ -21,6 +22,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory as Http;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -46,7 +48,7 @@ final class VesselPositionTest extends TestCase
         $this->atlas = Company::factory()->create();
         $this->owner = $this->memberWithRole($this->atlas, SystemRole::Owner);
         $this->vessel = $this->tenant()->runForCompany($this->atlas, fn () => Vessel::query()->create([
-            'name' => 'MV Aurora', 'vessel_type' => VesselType::BulkCarrier, 'imo_number' => '9123456', 'mmsi' => '271000123',
+            'name' => 'MV Aurora', 'vessel_type' => VesselType::BulkCarrier, 'imo_number' => '9123453', 'mmsi' => '271000123',
         ]));
     }
 
@@ -110,7 +112,7 @@ final class VesselPositionTest extends TestCase
         $this->assertFalse($position->isStale());
         $this->assertSame(['TRISK', '2026-09-18 06:00'], [$position->destination, $position->eta?->format('Y-m-d H:i')]);
 
-        $http->assertSent(fn (Request $request): bool => $request->url() === 'https://ais.test/v1/vessels/9123456?mmsi=271000123'
+        $http->assertSent(fn (Request $request): bool => $request->url() === 'https://ais.test/v1/vessels/9123453?mmsi=271000123'
             && $request->hasHeader('Authorization', 'Bearer test-key'));
 
         $call = $this->tenant()->runForCompany($this->atlas, fn () => IntegrationCall::query()->sole());
@@ -160,6 +162,46 @@ final class VesselPositionTest extends TestCase
         } catch (IntegrationUnavailable $failure) {
             $this->assertSame('integrations.errors.transport', $failure->reasonKey);
         }
+    }
+
+    #[Test]
+    public function recording_an_imo_asks_where_she_is_without_making_anyone_wait(): void
+    {
+        Queue::fake();
+        $this->useProvider($this->sighting());
+
+        $this->actingAs($this->owner)->from('/vessels/create')->post('/vessels', [
+            'name' => 'MV Levant Star', 'vessel_type' => 'bulk_carrier', 'imo_number' => '9111113',
+        ])->assertSessionHasNoErrors();
+
+        Queue::assertPushed(RefreshVesselPositionJob::class);
+
+        // Editing something that is not an identifier asks nobody anything.
+        Queue::fake();
+        $this->actingAs($this->owner)->from("/vessels/{$this->vessel->ulid}/edit")->put("/vessels/{$this->vessel->ulid}", [
+            'name' => 'MV Aurora', 'vessel_type' => 'bulk_carrier', 'imo_number' => '9123453', 'mmsi' => '271000123',
+            'year_built' => '2016',
+        ])->assertSessionHasNoErrors();
+        Queue::assertNothingPushed();
+    }
+
+    #[Test]
+    public function the_map_is_drawn_from_the_sightings_we_have(): void
+    {
+        $this->useProvider($this->sighting('2026-09-17T10:00:00Z'));
+        $this->refresh();
+        $this->useProvider($this->sighting('2026-09-17T11:20:00Z'));
+        $this->refresh();
+
+        $response = $this->actingAs($this->owner)->get("/vessels/{$this->vessel->ulid}")->assertOk();
+        $response->assertSee('data-vessel-map', false);
+
+        // Oldest first, so the track is drawn in the order she sailed it.
+        // The attribute is HTML-escaped, so take the attribute first and decode only that.
+        preg_match('/data-track="([^"]*)"/', (string) $response->getContent(), $matches);
+        $track = json_decode(html_entity_decode($matches[1] ?? ''), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(['2026-09-17T10:00:00+00:00', '2026-09-17T11:20:00+00:00'], array_column($track, 'reported'));
+        $this->assertSame([36.5901, 36.1731], [$track[0]['lat'], $track[0]['lon']]);
     }
 
     #[Test]

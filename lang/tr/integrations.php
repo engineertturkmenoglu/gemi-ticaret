@@ -92,6 +92,7 @@ return [
         'status' => 'Seyir durumu',
         'knots' => ':value kn',
         'degrees' => ':value°',
+        'map_alt' => ':vessel gemisini :coordinates konumunda gösteren harita',
         'not_evidence' => 'Üçüncü taraf verisi. Bildirilen varış ve ETA geminin yayınladığı bilgidir, mutabık kalınmış bir şart değil.',
     ],
     'screening' => [

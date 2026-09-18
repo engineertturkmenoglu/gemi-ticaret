@@ -1018,3 +1018,17 @@ reconciliation; a repeated import doubles quantities.
 - Seeing what went to accounting is finance work (`finance.view`); sending it is an integration
   (`integrations.manage`).
 
+## ADR-063 — The map is a picture of third-party data, and the fetch stays off the request
+
+**Decision.**
+- Recording an IMO or MMSI dispatches a queued position fetch. Nobody waits for a third party while saving a
+  form, and a vendor being slow or down cannot fail a vessel edit. Changing anything else on the vessel asks
+  nobody anything — identifiers are what a position is looked up by.
+- The map draws the **last known position plus the recent track** (up to twelve sightings, oldest first) from
+  the sightings already stored; it makes no call of its own. Tiles come from OpenStreetMap with attribution,
+  and the map is bundled (Leaflet through Vite), not pulled from a CDN at page load.
+- The map changes nothing about what a position *is*: its age is still shown beside it, it still feeds no
+  laytime, quantity or money figure, and with no provider configured there is no map — not an empty one.
+- The vendor stays configuration: MarineTraffic's paid API is one URL template and a field map away, and so is
+  any other. This system is nobody's client, and no page scrapes a provider's website.
+

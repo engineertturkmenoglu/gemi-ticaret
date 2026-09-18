@@ -77,6 +77,13 @@ final class VesselController extends Controller
                 ->where('subject_id', $vessel->id)->with('clearedBy:id,name')->latest('screened_at')->first(),
             'listConfigured' => $list->isConfigured(),
             'position' => VesselPositionReport::query()->where('vessel_id', $vessel->id)->latest('reported_at')->first(),
+            'track' => VesselPositionReport::query()->where('vessel_id', $vessel->id)
+                ->latest('reported_at')->limit(12)->get()->reverse()->values()
+                ->map(fn (VesselPositionReport $point) => [
+                    'lat' => (float) $point->latitude,
+                    'lon' => (float) $point->longitude,
+                    'reported' => $point->reported_at->toIso8601String(),
+                ])->all(),
             'providerConfigured' => $positions->isConfigured(),
         ]);
     }

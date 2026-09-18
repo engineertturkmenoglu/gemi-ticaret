@@ -92,6 +92,7 @@ return [
         'status' => 'Navigational status',
         'knots' => ':value kn',
         'degrees' => ':value°',
+        'map_alt' => 'Map showing :vessel at :coordinates',
         'not_evidence' => 'Third-party data. The reported destination and ETA are what the vessel broadcast, not an agreed term.',
     ],
     'screening' => [

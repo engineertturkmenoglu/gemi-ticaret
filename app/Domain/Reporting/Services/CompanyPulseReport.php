@@ -228,7 +228,12 @@ final readonly class CompanyPulseReport
 
         $invoiced = $zero;
         foreach (Invoice::query()->where('status', InvoiceStatus::Received)->get() as $invoice) {
-            $amount = $convert($invoice->money(), $invoice->invoice_date ?? $now);
+            // An invoice booked at a rate is converted at that rate, not at today's.
+            $booked = $this->converter->tryConvertBooked($invoice->money(), $invoice->bookedRate(), $currency, $invoice->issue_date);
+            $amount = $booked?->converted;
+            if ($booked === null) {
+                $unconverted++;
+            }
             $invoiced = $amount instanceof Money ? $invoiced->plus($amount) : $invoiced;
         }
 

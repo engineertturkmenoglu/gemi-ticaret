@@ -25,5 +25,7 @@ final readonly class InvoiceData
         public ?Document $document = null,
         public ?string $taxAmount = null,
         public ?string $notes = null,
+        /** The rate a person chose at the moment of the transaction; null falls back to the stored rate. */
+        public ?string $exchangeRate = null,
     ) {}
 }

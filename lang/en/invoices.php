@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'booked_at' => 'Booked at :rate :currency (:source)',
+
     'title' => 'Invoices',
     'open' => 'Invoices',
     'subtitle' => 'Invoices we issue and invoices we receive, per operation, provisional or final.',
@@ -77,6 +79,7 @@ return [
         ],
     ],
     'fields' => [
+        'exchange_rate' => 'Exchange rate to :currency',
         'operation' => 'Operation',
         'direction' => 'Direction',
         'stage' => 'Stage',
@@ -99,11 +102,13 @@ return [
         'reason' => 'Reason',
     ],
     'hints' => [
+        'exchange_rate' => 'The rate this invoice is converted at. Leave it empty to use the rate stored for its date.',
         'number' => 'Leave empty for a receivable: we number it.',
         'adjustment' => 'For formula prices, describe the settlement (index, period, adjustment).',
         'reason' => 'Required to reject or cancel.',
     ],
     'errors' => [
+        'exchange_rate' => 'The exchange rate must be a positive number.',
         'not_editable' => 'This invoice can no longer be edited.',
         'currency' => 'Unknown currency.',
         'tax' => 'Tax cannot be negative.',

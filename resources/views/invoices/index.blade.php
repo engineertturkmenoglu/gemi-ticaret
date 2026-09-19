@@ -45,6 +45,7 @@
                         <x-input name="issue_date" type="date" :label="__('invoices.fields.issue_date')" :value="$today" required />
                         <x-input name="due_date" type="date" :label="__('invoices.fields.due_date')" optional />
                         <x-input name="currency" :label="__('invoices.fields.currency')" :value="$currency" maxlength="3" required autocapitalize="characters" />
+                        <x-input name="exchange_rate" inputmode="decimal" :label="__('invoices.fields.exchange_rate', ['currency' => $currency])" :hint="__('invoices.hints.exchange_rate')" optional />
                         <x-input name="tax_amount" inputmode="decimal" :label="__('invoices.fields.tax')" optional />
                     </div>
                     <x-button variant="secondary">{{ __('invoices.record') }}</x-button>

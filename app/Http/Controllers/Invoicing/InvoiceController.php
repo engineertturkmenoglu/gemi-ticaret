@@ -95,6 +95,8 @@ final class InvoiceController extends Controller
             'contract' => ['nullable', 'ulid'],
             'document' => ['nullable', 'ulid'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            // The rate this invoice is booked at; left empty, the rate stored for its date is used.
+            'exchange_rate' => ['nullable', 'decimal:0,10', 'gt:0'],
         ]);
 
         $counterparty = Counterparty::query()->where('ulid', $input['counterparty'])->first();
@@ -116,6 +118,7 @@ final class InvoiceController extends Controller
                 document: isset($input['document']) ? Document::query()->where('ulid', $input['document'])->first() : null,
                 taxAmount: $input['tax_amount'] ?? null,
                 notes: $input['notes'] ?? null,
+                exchangeRate: $input['exchange_rate'] ?? null,
             ));
         } catch (InvalidInvoice $e) {
             return back()->withInput()->withErrors([$e->field => __($e->translationKey)]);

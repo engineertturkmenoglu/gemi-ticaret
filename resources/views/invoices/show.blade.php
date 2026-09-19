@@ -16,6 +16,9 @@
                 {{ $invoice->direction->label() }} · {{ $invoice->stage->label() }} ·
                 <a class="text-brand-600 hover:underline" href="{{ route('operations.show', $invoice->operation) }}">{{ $invoice->operation->reference }}</a>
                 @if ($invoice->contract) · {{ $invoice->contract->reference }} @endif
+                @if ($invoice->exchange_rate !== null && $invoice->exchange_rate_to !== null)
+                    · <span data-booked-rate="{{ $invoice->exchange_rate_source }}">{{ __('invoices.booked_at', ['rate' => rtrim(rtrim($invoice->exchange_rate, '0'), '.'), 'currency' => $invoice->exchange_rate_to, 'source' => $invoice->exchange_rate_source]) }}</span>
+                @endif
             </p>
         </div>
         <span class="self-start rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white" data-invoice-status="{{ $invoice->status->value }}">{{ $invoice->status->label() }}</span>

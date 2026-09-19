@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 return [
+    'stored_rates' => 'Bugünkü kayıtlı kurlar:',
+    'booked_at' => ':rate :currency kuruyla işlendi (:source)',
+
     'costs_title' => 'Maliyetler',
     'costs_open' => 'Maliyetler',
     'costs_subtitle' => 'Bu operasyonun kendi para birimindeki maliyet ve alacakları, günün kuruyla :currency para birimine çevrilir.',
@@ -96,6 +99,7 @@ return [
             'credit' => 'Alacaklar',
         ],
         'fields' => [
+            'exchange_rate' => ':currency kuru',
             'line' => 'Kalem',
             'at_own_rate' => 'Kendi tarihiyle',
             'at_report_rate' => 'Rapor tarihiyle',
@@ -153,10 +157,12 @@ return [
         'scope' => 'Giriş kaynağı',
     ],
     'hints' => [
+        'exchange_rate' => 'Bu işlemin gerçekte çevrildiği kur — bankanın, gümrüğün ya da anlaşılan kur. Boş bırakırsanız o güne kayıtlı kur kullanılır.',
         'destination' => 'Seferlerde kaydedilen varış yeri adıyla birebir aynı.',
         'source' => 'ör. TCMB, ECB, banka kotasyonu',
     ],
     'errors' => [
+        'exchange_rate' => 'Kur pozitif bir sayı olmalıdır.',
         'derived_cost' => 'Türetilen kalemler kaynağını izler; laytime hesabını, talebi veya tarifeyi değiştirin.',
         'validity' => 'Tarife başladıktan sonra bitmelidir.',
         'description' => 'Maliyeti açıklayın.',

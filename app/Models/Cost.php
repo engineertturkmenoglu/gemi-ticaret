@@ -9,6 +9,8 @@ use App\Domain\Finance\Enums\CostSource;
 use App\Domain\Finance\Enums\CostStatus;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\ValueObjects\Quantity;
+use App\Domain\Money\Services\TransactionRate;
+use App\Domain\Money\ValueObjects\ExchangeRate;
 use App\Domain\Money\ValueObjects\Money;
 use App\Support\Audit\Auditable;
 use App\Support\Database\HasPublicUlid;
@@ -37,6 +39,9 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property string $description
  * @property string $amount
  * @property string $currency
+ * @property string|null $exchange_rate
+ * @property string|null $exchange_rate_to
+ * @property string|null $exchange_rate_source
  * @property Dimension|null $dimension
  * @property string|null $quantity_base
  * @property string|null $unit_rate
@@ -64,10 +69,27 @@ class Cost extends Model
             'source' => CostSource::class,
             'dimension' => Dimension::class,
             'amount' => 'decimal:4',
+            'exchange_rate' => 'decimal:10',
             'quantity_base' => 'decimal:3',
             'unit_rate' => 'decimal:4',
             'incurred_on' => 'immutable_date',
         ];
+    }
+
+    /**
+     * The rate this was booked at, when one was recorded with it.
+     */
+    public function bookedRate(): ?ExchangeRate
+    {
+        return $this->exchange_rate !== null && $this->exchange_rate_to !== null
+            ? new ExchangeRate($this->currency, $this->exchange_rate_to, $this->exchange_rate,
+                (string) ($this->exchange_rate_source ?? TransactionRate::STORED), $this->bookedRateDate())
+            : null;
+    }
+
+    private function bookedRateDate(): CarbonImmutable
+    {
+        return $this->incurred_on;
     }
 
     public function money(): Money

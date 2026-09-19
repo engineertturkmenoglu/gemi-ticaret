@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 return [
+    'stored_rates' => 'Stored rates today:',
+    'booked_at' => 'booked at :rate :currency (:source)',
+
     'costs_title' => 'Costs',
     'costs_open' => 'Costs',
     'costs_subtitle' => 'Costs and credits of this operation in their own currency, converted to :currency with the rate of the day.',
@@ -96,6 +99,7 @@ return [
             'credit' => 'Credits',
         ],
         'fields' => [
+            'exchange_rate' => 'Exchange rate to :currency',
             'line' => 'Line',
             'at_own_rate' => 'At its own date',
             'at_report_rate' => 'At the report date',
@@ -153,10 +157,12 @@ return [
         'scope' => 'Source of entry',
     ],
     'hints' => [
+        'exchange_rate' => 'The rate this was actually converted at — the bank\'s, the customs rate, or the one agreed. Leave it empty to use the rate stored for that day.',
         'destination' => 'Exact destination name as captured on trips.',
         'source' => 'e.g. TCMB, ECB, bank quote',
     ],
     'errors' => [
+        'exchange_rate' => 'The exchange rate must be a positive number.',
         'derived_cost' => 'Derived lines follow their source; change the laytime calculation, claim or tariff instead.',
         'validity' => 'The tariff must end after it starts.',
         'description' => 'Describe the cost.',

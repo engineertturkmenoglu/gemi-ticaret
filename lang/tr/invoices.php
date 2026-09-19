@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'booked_at' => ':rate :currency kuruyla işlendi (:source)',
+
     'title' => 'Faturalar',
     'open' => 'Faturalar',
     'subtitle' => 'Kestiğimiz ve aldığımız faturalar; operasyon bazında, geçici veya nihai.',
@@ -77,6 +79,7 @@ return [
         ],
     ],
     'fields' => [
+        'exchange_rate' => ':currency kuru',
         'operation' => 'Operasyon',
         'direction' => 'Yön',
         'stage' => 'Aşama',
@@ -99,11 +102,13 @@ return [
         'reason' => 'Gerekçe',
     ],
     'hints' => [
+        'exchange_rate' => 'Bu faturanın çevrileceği kur. Boş bırakırsanız tarihine kayıtlı kur kullanılır.',
         'number' => 'Alacak faturasında boş bırakın: numarayı biz veririz.',
         'adjustment' => 'Formül fiyatta uzlaşmayı açıklayın (endeks, dönem, düzeltme).',
         'reason' => 'Reddetmek veya iptal etmek için zorunlu.',
     ],
     'errors' => [
+        'exchange_rate' => 'Kur pozitif bir sayı olmalıdır.',
         'not_editable' => 'Bu fatura artık düzenlenemez.',
         'currency' => 'Bilinmeyen para birimi.',
         'tax' => 'Vergi negatif olamaz.',

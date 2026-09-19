@@ -9,11 +9,15 @@ use App\Domain\Invoicing\Enums\InvoiceDirection;
 use App\Domain\Invoicing\Enums\InvoiceStatus;
 use App\Domain\Invoicing\Exceptions\InvalidInvoice;
 use App\Domain\Invoicing\Services\InvoiceTotals;
+use App\Domain\Money\Exceptions\InvalidExchangeRate;
+use App\Domain\Money\Services\TransactionRate;
+use App\Domain\Money\ValueObjects\ExchangeRate;
 use App\Domain\Money\ValueObjects\Money;
 use App\Domain\Operation\Services\CompanySequenceGenerator;
 use App\Models\Invoice;
 use App\Models\Operation;
 use App\Models\User;
+use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Throwable;
@@ -28,6 +32,8 @@ final readonly class SaveInvoice
         private ConnectionInterface $db,
         private CompanySequenceGenerator $sequences,
         private InvoiceTotals $totals,
+        private TransactionRate $rates,
+        private TenantContext $tenant,
     ) {}
 
     public function __invoke(User $actor, Operation $operation, InvoiceData $data, ?Invoice $invoice = null): Invoice
@@ -51,7 +57,14 @@ final readonly class SaveInvoice
             throw new InvalidInvoice('document', 'quantities.errors.document_not_in_operation');
         }
 
-        return $this->db->transaction(function () use ($actor, $operation, $data, $invoice, $tax): Invoice {
+        $reporting = $this->tenant->requireCompany()->reporting_currency;
+        try {
+            $rate = $this->rates->resolve(Money::zero($data->currency)->currency, $reporting, $data->issueDate, $data->exchangeRate);
+        } catch (InvalidExchangeRate) {
+            throw new InvalidInvoice('exchange_rate', 'invoices.errors.exchange_rate');
+        }
+
+        return $this->db->transaction(function () use ($actor, $operation, $data, $invoice, $tax, $rate, $reporting): Invoice {
             $now = CarbonImmutable::now('UTC');
             $number = match (true) {
                 $invoice !== null => $invoice->number,
@@ -71,6 +84,9 @@ final readonly class SaveInvoice
                 'issue_date' => $data->issueDate->toDateString(),
                 'due_date' => $data->dueDate?->toDateString(),
                 'currency' => Money::zero($data->currency)->currency,
+                'exchange_rate' => $rate?->rate->rate->toScale(ExchangeRate::SCALE)->toString(),
+                'exchange_rate_to' => $rate !== null ? $reporting : null,
+                'exchange_rate_source' => $rate?->rate->source,
                 'tax_amount' => $tax?->toStorage(),
                 'document_id' => $data->document?->id,
                 'notes' => $data->notes !== null && trim($data->notes) !== '' ? trim($data->notes) : null,

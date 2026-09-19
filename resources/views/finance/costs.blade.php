@@ -20,7 +20,7 @@
         </div>
     </div>
 
-    @foreach (['amount', 'description', 'cost', 'incurred_on', 'document'] as $key)
+    @foreach (['amount', 'description', 'cost', 'incurred_on', 'document', 'exchange_rate'] as $key)
         @error($key)<div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
     @endforeach
 
@@ -72,6 +72,9 @@
                                 · {{ $cost->incurred_on->format('d.m.Y') }}
                                 @if ($cost->quantity()) · {{ $quantities->format($cost->quantity(), scale: 3) }} @endif
                                 @if ($cost->unit_rate) · {{ $cost->unit_rate }} {{ $cost->currency }}{{ $cost->unit ? '/'.$cost->unit : '' }} @endif
+                                @if ($cost->exchange_rate !== null && $cost->exchange_rate_to !== null)
+                                    · <span data-booked-rate="{{ $cost->exchange_rate_source }}">{{ __('finance.booked_at', ['rate' => rtrim(rtrim($cost->exchange_rate, '0'), '.'), 'currency' => $cost->exchange_rate_to, 'source' => $cost->exchange_rate_source]) }}</span>
+                                @endif
                             </p>
                         </div>
                         <div class="flex items-center gap-3">
@@ -100,10 +103,16 @@
                     <x-input name="amount" inputmode="decimal" :label="__('finance.fields.amount')" :value="old('amount')" required />
                     <x-input name="currency" :label="__('finance.fields.currency')" :value="old('currency', $currency)" maxlength="3" required autocapitalize="characters" />
                     <x-input name="incurred_on" type="date" :label="__('finance.fields.incurred_on')" :value="old('incurred_on', $today)" required />
+                    <x-input name="exchange_rate" inputmode="decimal" :label="__('finance.fields.exchange_rate', ['currency' => $currency])" :value="old('exchange_rate')" :hint="__('finance.hints.exchange_rate')" optional />
                     <x-select name="counterparty" :label="__('finance.fields.counterparty')" :options="$counterparties" :selected="old('counterparty')" :placeholder="__('ui.none')" />
                     <x-select name="contract" :label="__('finance.fields.contract')" :options="$contracts" :selected="old('contract')" :placeholder="__('ui.none')" />
                     <x-select name="document" :label="__('finance.fields.document')" :options="$documents" :selected="old('document')" :placeholder="__('ui.none')" />
                 </div>
+                @if ($suggestedRates !== [])
+                    <p class="text-xs text-slate-500">{{ __('finance.stored_rates') }}
+                        @foreach ($suggestedRates as $code => $rate)<span class="font-medium text-slate-700">{{ $code }} {{ $rate }}</span>@if (! $loop->last) · @endif @endforeach
+                    </p>
+                @endif
                 <x-input name="description" :label="__('finance.fields.description')" :value="old('description')" required />
                 <x-button>{{ __('finance.add_cost') }}</x-button>
             </form>

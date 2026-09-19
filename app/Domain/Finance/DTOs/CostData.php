@@ -27,5 +27,7 @@ final readonly class CostData
         public ?Quantity $quantity = null,
         public ?string $unitRate = null,
         public ?string $unit = null,
+        /** The rate a person chose at the moment of the transaction; null falls back to the stored rate. */
+        public ?string $exchangeRate = null,
     ) {}
 }

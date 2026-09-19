@@ -11,6 +11,7 @@ use App\Domain\Finance\ValueObjects\PnlLine;
 use App\Domain\Invoicing\Enums\InvoiceDirection;
 use App\Domain\Invoicing\Enums\InvoiceStatus;
 use App\Domain\Money\Services\MoneyConverter;
+use App\Domain\Money\ValueObjects\ExchangeRate;
 use App\Domain\Money\ValueObjects\Money;
 use App\Models\Cost;
 use App\Models\Invoice;
@@ -22,8 +23,9 @@ use Carbon\CarbonImmutable;
  * revenue, and the operation's cost lines — derived (cargo, freight, laytime, claims, tariffs, approved
  * invoices) or entered by hand — as costs and credits.
  *
- * Every line is converted twice with stored rates: once with the rate of its own date, which is what the result
- * is built on, and once with the rate of the report date. The difference is reported as a single FX gain/loss
+ * Every line is converted twice: once with the rate it was booked at — the one a person chose at the moment of
+ * the transaction, or failing that the stored rate of its own date — which is what the result is built on, and
+ * once with the stored rate of the report date. The difference is reported as a single FX gain/loss
  * line instead of being blended into the categories, so nobody has to guess whether a swing is trading or
  * currency. A line whose currency has no rate is listed apart and left out of the totals.
  */
@@ -48,6 +50,7 @@ final readonly class OperationPnl
                 $asOf,
                 $invoice->number,
                 $invoice->stage->label(),
+                $invoice->bookedRate(),
             );
         }
 
@@ -63,6 +66,7 @@ final readonly class OperationPnl
                 $asOf,
                 $cost->counterparty?->name,
                 $cost->status->label().' · '.$cost->source->label(),
+                $cost->bookedRate(),
             );
         }
 
@@ -92,6 +96,7 @@ final readonly class OperationPnl
         CarbonImmutable $asOf,
         ?string $reference,
         ?string $note,
+        ?ExchangeRate $booked = null,
     ): PnlLine {
         return new PnlLine(
             section: $section,
@@ -99,7 +104,7 @@ final readonly class OperationPnl
             category: $category,
             original: $original,
             on: $on,
-            historical: $this->converter->tryConvert($original, $reportingCurrency, $on),
+            historical: $this->converter->tryConvertBooked($original, $booked, $reportingCurrency, $on),
             closing: $this->converter->tryConvert($original, $reportingCurrency, $asOf),
             reference: $reference,
             note: $note,

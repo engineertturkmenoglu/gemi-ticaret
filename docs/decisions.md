@@ -1131,3 +1131,25 @@ a few times a year, and there was no way to look something up by the thing in yo
 - **Lists leave as spreadsheets** with their filters applied, through one streamer that quotes any cell
   Excel would read as a formula, and **every screen prints as a document**: the navigation, the bars and
   the forms are left off paper.
+
+## ADR-068 — The rate belongs to the transaction, not to a lookup
+
+**Context.** Every cross-currency figure was converted by looking up a stored rate for the record's date.
+That answers "what was the rate that day", which is not the question accounting asks: what did we
+actually convert this at? A port bill settled at the bank's rate, a customs value at the customs rate and
+an invoice at a rate agreed in the contract are all different numbers on the same day, and the person
+entering them knows which one applies.
+
+**Decision.**
+- A cost and an invoice each carry the rate they were **booked at**: `exchange_rate`, the currency it
+  converts to (`exchange_rate_to`) and where that rate came from (`exchange_rate_source`). A person types
+  it at the moment of the transaction; leaving the field empty books the rate stored for that date, and
+  keeps that rate's own provenance (TCMB, ECB, a bank quote) rather than flattening it to "stored".
+- The quote currency is stored with the rate because a company's reporting currency can change: a booking
+  of EUR→USD says nothing about EUR→TRY, and `tryConvertBooked` falls back to the stored table rather than
+  applying a rate to the wrong pair.
+- The P&L is built on the booked rate as its **historical** value and still values the same line at the
+  stored rate of the report date, so the FX gain/loss line keeps its meaning: it now measures the movement
+  from what we actually converted at, not from what a table said.
+- A rate that is not a positive number is refused by the action, not silently ignored, and the screens
+  state what each figure was booked at so a converted number can always be traced back to its rate.

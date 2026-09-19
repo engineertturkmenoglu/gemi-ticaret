@@ -7,6 +7,8 @@ namespace App\Models;
 use App\Domain\Invoicing\Enums\InvoiceDirection;
 use App\Domain\Invoicing\Enums\InvoiceStage;
 use App\Domain\Invoicing\Enums\InvoiceStatus;
+use App\Domain\Money\Services\TransactionRate;
+use App\Domain\Money\ValueObjects\ExchangeRate;
 use App\Domain\Money\ValueObjects\Money;
 use App\Support\Audit\Auditable;
 use App\Support\Database\HasPublicUlid;
@@ -31,6 +33,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property InvoiceStatus $status
  * @property string $number
  * @property CarbonImmutable $issue_date
+ * @property string|null $exchange_rate
+ * @property string|null $exchange_rate_to
+ * @property string|null $exchange_rate_source
  * @property CarbonImmutable|null $due_date
  * @property string $currency
  * @property string $subtotal
@@ -61,12 +66,24 @@ class Invoice extends Model
             'stage' => InvoiceStage::class,
             'status' => InvoiceStatus::class,
             'issue_date' => 'immutable_date',
+            'exchange_rate' => 'decimal:10',
             'due_date' => 'immutable_date',
             'subtotal' => 'decimal:4',
             'tax_amount' => 'decimal:4',
             'total' => 'decimal:4',
             'status_changed_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * The rate this invoice was booked at, when one was recorded with it.
+     */
+    public function bookedRate(): ?ExchangeRate
+    {
+        return $this->exchange_rate !== null && $this->exchange_rate_to !== null
+            ? new ExchangeRate($this->currency, $this->exchange_rate_to, $this->exchange_rate,
+                (string) ($this->exchange_rate_source ?? TransactionRate::STORED), $this->issue_date)
+            : null;
     }
 
     public function money(): Money

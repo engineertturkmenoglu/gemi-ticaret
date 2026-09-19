@@ -10,7 +10,7 @@
 @endphp
 <x-layouts.app :title="__('imports.batch_title', ['file' => $batch->document->original_filename])">
     <div class="flex flex-wrap items-center justify-between gap-2">
-        <a href="{{ route('operations.trips.imports.create', $operation) }}" class="text-sm text-brand-600 hover:underline">← {{ __('imports.title') }} · {{ $operation->reference }}</a>
+        <a href="{{ route('operations.trips.imports.create', $operation) }}" class="inline-flex min-h-11 items-center text-sm text-brand-600 hover:underline">← {{ __('imports.title') }} · {{ $operation->reference }}</a>
         <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700" data-import-status="{{ $status->value }}">{{ $status->label() }}</span>
     </div>
     <p class="text-sm text-slate-600">{{ $batch->document->original_filename }} · {{ __('imports.uploaded_by', ['name' => $batch->createdBy?->name ?? '—', 'time' => $time->format($batch->created_at ?? now())]) }}</p>
@@ -110,7 +110,7 @@
             </nav>
 
             <div class="mt-3 overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+                <table class="w-full min-w-[34rem] text-left text-sm">
                     <thead class="text-xs text-slate-500">
                         <tr>
                             <th class="px-2 py-1">{{ __('imports.report.row') }}</th>

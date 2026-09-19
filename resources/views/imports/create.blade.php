@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('imports.title').' · '.$operation->reference">
-    <a href="{{ route('operations.trips.index', $operation) }}" class="text-sm text-brand-600 hover:underline">← {{ __('trips.open_trips') }} · {{ $operation->reference }}</a>
+    <x-operation-nav :operation="$operation" current="trips" />
 
     <x-card :title="__('imports.title')" :description="__('imports.intro', ['port' => $operation->dischargePort->name, 'zone' => $operation->dischargePort->timezone])">
         <form method="POST" action="{{ route('operations.trips.imports.store', $operation) }}" enctype="multipart/form-data" class="space-y-3">

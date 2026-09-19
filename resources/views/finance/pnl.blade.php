@@ -46,7 +46,7 @@
 
         @if ($pnl->exposure !== [])
             <div class="mt-4 overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+                <table class="w-full min-w-[34rem] text-left text-sm">
                     <caption class="pb-2 text-left text-xs uppercase tracking-wide text-slate-500">{{ __('finance.pnl.exposure') }}</caption>
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($pnl->exposure as $code => $net)
@@ -79,7 +79,7 @@
         @if ($rows !== [])
             <x-card :title="__('finance.pnl.sections.'.$section)">
                 <div class="overflow-x-auto">
-                    <table class="min-w-full text-left text-sm">
+                    <table class="w-full min-w-[34rem] text-left text-sm">
                         <thead class="text-xs text-slate-500">
                             <tr>
                                 <th class="px-2 py-1">{{ __('finance.pnl.fields.line') }}</th>

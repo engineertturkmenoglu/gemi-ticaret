@@ -140,7 +140,7 @@
 
         <x-card :title="__('laytime.timeline_title')">
             <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+                <table class="w-full min-w-[34rem] text-left text-sm">
                     <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('laytime.from') }}</th><th class="px-2 py-1">{{ __('laytime.to') }}</th><th class="px-2 py-1 text-right">{{ __('laytime.duration_label') }}</th><th class="px-2 py-1">{{ __('laytime.kind') }}</th><th class="px-2 py-1">{{ __('laytime.why') }}</th></tr></thead>
                     <tbody>
                         @foreach ($result->segments as $segment)
@@ -215,7 +215,7 @@
             <p class="text-sm text-slate-500">{{ __('laytime.no_history') }}</p>
         @else
             <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+                <table class="w-full min-w-[34rem] text-left text-sm">
                     <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('reconciliation.run_at') }}</th><th class="px-2 py-1">{{ __('reconciliation.stage') }}</th><th class="px-2 py-1 text-right">{{ __('laytime.used') }}</th><th class="px-2 py-1 text-right">{{ __('laytime.demurrage') }}</th><th class="px-2 py-1 text-right">{{ __('laytime.despatch') }}</th><th class="px-2 py-1">{{ __('reconciliation.fingerprint') }}</th></tr></thead>
                     <tbody>
                         @foreach ($history as $calc)

@@ -1,6 +1,7 @@
 <x-layouts.app :title="__('trips.capture_title').' · '.$operation->reference">
+    <x-operation-nav :operation="$operation" current="trips" />
+
     <div class="flex flex-wrap items-center justify-between gap-2">
-            <x-operation-nav :operation="$operation" current="trips" />
         <span class="flex gap-4">
             <a href="{{ route('operations.trips.offline', $operation) }}" class="text-sm text-brand-600 hover:underline">{{ __('trips.offline.open') }}</a>
             <a href="{{ route('operations.trips.index', $operation) }}" class="text-sm text-brand-600 hover:underline">{{ __('trips.open_trips') }} →</a>

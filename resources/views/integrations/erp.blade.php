@@ -28,7 +28,7 @@
             <p class="text-sm text-slate-500" data-empty>{{ __('integrations.erp.empty') }}</p>
         @else
             <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+                <table class="w-full min-w-[34rem] text-left text-sm">
                     <thead class="text-xs text-slate-500">
                         <tr>
                             <th class="px-2 py-1">{{ __('integrations.erp.kind') }}</th>
@@ -57,7 +57,7 @@
                                     @if ($export->error_detail)<span class="block text-xs text-red-700">{{ $export->error_detail }}</span>@endif
                                 </td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">
-                                    <a href="{{ route('erp-exports.download', $export) }}" class="text-brand-600 hover:underline" data-download>{{ __('integrations.erp.download') }}</a>
+                                    <a href="{{ route('erp-exports.download', $export) }}" class="inline-flex min-h-11 items-center text-brand-600 hover:underline" data-download>{{ __('integrations.erp.download') }}</a>
                                     @can('create', App\Models\ErpExport::class)
                                         @if ($endpointConfigured)
                                             <form method="POST" action="{{ route('erp-exports.deliver', $export) }}" class="mt-1 inline">

@@ -1161,3 +1161,30 @@ entering them knows which one applies.
 - **Editing never re-values silently.** When the rate field is left empty on a record that already carries
   one for the same pair, the booked rate stays; the stored table is only consulted when there is nothing
   booked yet or the currency changed. Correcting a description can never move a figure.
+
+## ADR-069 — Measured, not guessed: a sweep of every screen at 375 and 768 px
+
+**Context.** The theme and the new screens were checked by eye. Eyes miss a page that is 872 px wider
+than the phone it is on, because the browser hides it behind a scrollbar you only find by swiping.
+
+**Decision.** Every screen (42 of them) is walked in a headless browser at 375 and 768 px and measured:
+the document's scroll width against the viewport, every element whose right edge crosses it, every
+control shorter than a thumb, and the console. What that found, and what it changed:
+
+- **The operation bar pushed three pages sideways** (the trip list and the capture screen by up to
+  1,144 px). A `<div>` in a flex row does not shrink below its content unless it is told to, so the
+  chip row set the width of the page instead of scrolling inside it. The component is now
+  `w-full min-w-0`, and the two screens put the bar above their action row rather than inside it.
+- **A trip row was 350 px tall on a phone** because a correction form and two photo-attach disclosures
+  sat open on every one of fifty rows. Those are rare; they now live behind one "Actions" button, and
+  a row is the height of what it says.
+- **A list row was not a target.** On the invoices and claims lists only the reference was a link; the
+  rest of the card did nothing. The whole card is the link now.
+- **Wide tables wrapped every label into a column of single words** rather than scrolling, because
+  `min-w-full` means "at least as wide as the container", not "at least readable". They carry a
+  `min-w-[34rem]` floor inside their scroll container.
+- Standalone actions that were 17–20 px tall (a download, a back link, the dashboard's watch rows) are
+  now at least 44 px.
+
+The markers these fixes hang on are asserted in `tests/Feature/Ui/ResponsiveHooksTest.php`, so the next
+change cannot quietly undo them.

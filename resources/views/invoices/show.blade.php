@@ -44,7 +44,7 @@
             <p class="text-sm text-slate-500">{{ __('invoices.no_lines') }}</p>
         @else
             <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+                <table class="w-full min-w-[34rem] text-left text-sm">
                     <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('invoices.fields.description') }}</th><th class="px-2 py-1">{{ __('invoices.fields.quantity') }}</th><th class="px-2 py-1 text-right">{{ __('invoices.fields.unit_price') }}</th><th class="px-2 py-1 text-right">{{ __('invoices.fields.amount') }}</th><th class="px-2 py-1"></th></tr></thead>
                     <tbody>
                         @foreach ($invoice->lines as $line)

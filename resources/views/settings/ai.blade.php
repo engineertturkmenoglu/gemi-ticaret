@@ -42,7 +42,7 @@
             <p class="text-sm text-slate-500" data-ai-no-usage>{{ __('ai.no_usage') }}</p>
         @else
             <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+                <table class="w-full min-w-[34rem] text-left text-sm">
                     <thead class="text-xs text-slate-500">
                         <tr>
                             <th class="px-2 py-1">{{ __('ai.fields.purpose') }}</th>
@@ -73,7 +73,7 @@
             <p class="text-sm text-slate-500">{{ __('ai.no_usage') }}</p>
         @else
             <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+                <table class="w-full min-w-[34rem] text-left text-sm">
                     <thead class="text-xs text-slate-500">
                         <tr>
                             <th class="px-2 py-1">{{ __('ai.fields.when') }}</th>

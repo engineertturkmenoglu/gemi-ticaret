@@ -53,13 +53,15 @@
     @else
         <ul class="space-y-2">
             @foreach ($cases as $case)
-                <li class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm" data-case="{{ $case->reference }}">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <a href="{{ route('cases.show', $case) }}" class="font-semibold text-brand-700 hover:underline">{{ $case->reference }} · {{ $case->title }}</a>
-                        <span class="flex gap-1"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{{ $case->direction->label() }}</span><span class="rounded-full px-2 py-0.5 text-xs {{ $statusClass($case->status) }}">{{ $case->status->label() }}</span></span>
-                    </div>
-                    <p class="mt-1 text-xs text-slate-500">{{ $case->type->label() }} · {{ $case->operation->reference }}@if ($case->counterparty) · {{ $case->counterparty->name }}@endif @if ($case->owner) · {{ $case->owner->name }}@endif</p>
-                    <p class="mt-1 text-sm">{{ __('cases.amounts_line', ['detected' => $case->detected()?->format() ?? '—', 'claimed' => $case->claimed()?->format() ?? '—', 'recovered' => $case->recovered()->format()]) }}</p>
+                <li data-case="{{ $case->reference }}">
+                    <a href="{{ route('cases.show', $case) }}" class="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.03] transition-colors hover:border-slate-300">
+                        <span class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-semibold text-slate-900">{{ $case->reference }} · {{ $case->title }}</span>
+                            <span class="flex gap-1"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{{ $case->direction->label() }}</span><span class="rounded-full px-2 py-0.5 text-xs {{ $statusClass($case->status) }}">{{ $case->status->label() }}</span></span>
+                        </span>
+                        <span class="mt-1 block text-xs text-slate-500">{{ $case->type->label() }} · {{ $case->operation->reference }}@if ($case->counterparty) · {{ $case->counterparty->name }}@endif @if ($case->owner) · {{ $case->owner->name }}@endif</span>
+                        <span class="mt-1 block text-sm text-slate-700">{{ __('cases.amounts_line', ['detected' => $case->detected()?->format() ?? '—', 'claimed' => $case->claimed()?->format() ?? '—', 'recovered' => $case->recovered()->format()]) }}</span>
+                    </a>
                 </li>
             @endforeach
         </ul>

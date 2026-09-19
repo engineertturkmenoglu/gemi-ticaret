@@ -1,5 +1,5 @@
 {{-- Where you are in an operation, and everything else about it one click away. --}}
-<div class="space-y-2" data-operation-nav="{{ $current ?? '' }}">
+<div class="w-full min-w-0 space-y-2" data-operation-nav="{{ $current ?? '' }}">
     @if ($breadcrumb)
         <nav class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500" aria-label="{{ __('operations.breadcrumb') }}">
             <a href="{{ route('operations.index') }}" class="hover:text-slate-800 hover:underline">{{ __('operations.title') }}</a>

@@ -64,7 +64,7 @@
             <p class="text-sm text-slate-500" data-empty>{{ __('finance.no_rates') }}</p>
         @else
             <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+                <table class="w-full min-w-[34rem] text-left text-sm">
                     <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('finance.fields.pair') }}</th><th class="px-2 py-1 text-right">{{ __('finance.fields.rate') }}</th><th class="px-2 py-1">{{ __('finance.fields.rate_date') }}</th><th class="px-2 py-1">{{ __('finance.fields.source') }}</th><th class="px-2 py-1">{{ __('finance.fields.scope') }}</th><th class="px-2 py-1"></th></tr></thead>
                     <tbody>
                         @foreach ($rates as $rate)

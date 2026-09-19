@@ -32,13 +32,7 @@
         </p>
     </div>
 @endforeach
-@can('capture', [App\Models\TransportLeg::class, $operation])
-    <details class="mt-1 text-xs">
-        <summary class="inline-flex min-h-11 cursor-pointer items-center text-brand-600">{{ __('evidence.attach') }} ({{ $pointLabel }})</summary>
-        <form method="POST" action="{{ route('measurements.photos.store', $measurement) }}" enctype="multipart/form-data" class="flex flex-col gap-2 pb-2 sm:flex-row sm:items-end">
-            @csrf
-            <div class="flex-1"><x-input :id="'photo-'.$measurement->ulid" name="photo" type="file" accept="image/*" capture="environment" :label="__('evidence.photo')" required /></div>
-            <x-button variant="secondary">{{ __('evidence.attach') }}</x-button>
-        </form>
-    </details>
-@endcan
+{{-- On a long list the attach form lives in the row's actions instead; $collapsed says so. --}}
+@unless ($collapsed ?? false)
+    @include('trips.partials.photo-attach', ['measurement' => $measurement, 'leg' => $leg])
+@endunless

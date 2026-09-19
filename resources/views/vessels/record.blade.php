@@ -50,7 +50,7 @@
         @endif
 
         <div class="mt-5 overflow-x-auto">
-            <table class="min-w-full text-left text-sm">
+            <table class="w-full min-w-[34rem] text-left text-sm">
                 <thead class="text-xs text-slate-500">
                     <tr>
                         <th class="px-2 py-1">{{ __('vessels.record.voyage') }}</th>

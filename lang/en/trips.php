@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    'actions' => [
+        'show' => 'Actions',
+        'hide' => 'Hide actions',
+    ],
     'title' => 'Trips',
     'capture_title' => 'Capture trips',
     'open_trips' => 'Trips',

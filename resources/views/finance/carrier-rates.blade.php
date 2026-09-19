@@ -34,7 +34,7 @@
             <p class="text-sm text-slate-500" data-empty>{{ __('finance.no_carrier_rates') }}</p>
         @else
             <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+                <table class="w-full min-w-[34rem] text-left text-sm">
                     <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('finance.fields.carrier') }}</th><th class="px-2 py-1">{{ __('finance.fields.scope_columns') }}</th><th class="px-2 py-1 text-right">{{ __('finance.fields.amount') }}</th><th class="px-2 py-1">{{ __('finance.fields.validity') }}</th><th class="px-2 py-1"></th></tr></thead>
                     <tbody>
                         @foreach ($rates as $rate)

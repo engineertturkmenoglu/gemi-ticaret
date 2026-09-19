@@ -6,11 +6,10 @@
     $pct = $summary['port_net_delivered']->isZero() ? null : $difference->base->multipliedBy(100)->dividedBy($summary['port_net_delivered']->base, 2, Brick\Math\RoundingMode::HalfUp);
 @endphp
 <x-layouts.app :title="__('trips.title').' · '.$operation->reference">
+    <x-operation-nav :operation="$operation" current="trips" />
+
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-            <x-operation-nav :operation="$operation" current="trips" />
-            <p class="mt-1 text-sm text-slate-600">{{ __('trips.subtitle') }}</p>
-        </div>
+        <p class="max-w-xl text-sm text-slate-600">{{ __('trips.subtitle') }}</p>
         @can('capture', [App\Models\TransportLeg::class, $operation])
             <div class="flex flex-wrap gap-2">
                 @can('create', [App\Models\ImportBatch::class, $operation])
@@ -61,7 +60,9 @@
                     $in = $leg->measurementAt($dest);
                     $variance = $leg->variance($port, $dest);
                 @endphp
-                <li class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm" x-data="{ panel: null }">
+                {{-- Correcting a weight or attaching a ticket photo is rare; on a list of hundreds of trips
+                     those controls hide behind one button so a row stays the height of what it says. --}}
+                <li class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm shadow-slate-900/[0.03]" x-data="{ panel: null, actions: false }">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <p><span class="font-mono font-semibold text-slate-900">{{ $leg->vehicle_display }}</span> <span class="text-sm text-slate-500">#{{ $leg->sequence }}</span>
                             @if ($leg->asset_id === null)<span class="ml-1 rounded bg-amber-50 px-1.5 text-xs text-amber-800">{{ __('trips.unmatched_vehicle') }}</span>@endif
@@ -76,12 +77,23 @@
                         <div><dt class="text-xs text-slate-500">{{ __('trips.difference') }}</dt><dd @class(['font-medium', 'text-amber-700' => $variance?->base->isNegative()])>{{ $variance ? $quantities->format($variance, App\Domain\Measurement\Enums\UnitOfMeasure::Kilogram, 0) : '—' }}</dd></div>
                     </dl>
                     @foreach (array_filter([$out, $in]) as $m)
-                        @include('trips.partials.photo-evidence', ['measurement' => $m, 'leg' => $leg])
+                        @include('trips.partials.photo-evidence', ['measurement' => $m, 'leg' => $leg, 'collapsed' => true])
                     @endforeach
                     @foreach ($leg->measurements->whereNotNull('superseded_at') as $old)
                         <p class="mt-1 text-xs text-slate-400 line-through">{{ $old->point->value === 'weighbridge_port' ? __('trips.port') : __('trips.destination') }} {{ $quantities->format($old->quantity(), scale: 3) }}</p>
                         <p class="text-xs text-slate-500">{{ __('trips.superseded', ['reason' => $old->supersede_reason]) }}</p>
                     @endforeach
+
+                    <button type="button" class="mt-1 inline-flex min-h-11 items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800"
+                            @click="actions = !actions" :aria-expanded="actions.toString()" data-trip-actions>
+                        <span x-text="actions ? @js(__('trips.actions.hide')) : @js(__('trips.actions.show'))"></span>
+                        <span aria-hidden="true" x-text="actions ? '▴' : '▾'"></span>
+                    </button>
+
+                    <div x-cloak x-show="actions" class="border-t border-slate-100 pt-2">
+                        @foreach (array_filter([$out, $in]) as $m)
+                            @include('trips.partials.photo-attach', ['measurement' => $m, 'leg' => $leg])
+                        @endforeach
 
                     @can('manage', $leg)
                         <div class="mt-2 flex flex-wrap gap-2">
@@ -109,6 +121,7 @@
                             <x-button variant="danger">{{ __('trips.cancel') }}</x-button>
                         </form>
                     @endcan
+                    </div>
                 </li>
             @endforeach
         </ul>

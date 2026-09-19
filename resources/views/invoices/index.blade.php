@@ -59,15 +59,17 @@
     @else
         <ul class="space-y-2">
             @foreach ($invoices as $invoice)
-                <li class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm" data-invoice="{{ $invoice->number }}">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <a href="{{ route('invoices.show', $invoice) }}" class="font-semibold text-brand-700 hover:underline">{{ $invoice->number }} · {{ $invoice->counterparty->name }}</a>
-                        <span class="flex gap-1">
-                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{{ $invoice->direction->label() }} · {{ $invoice->stage->label() }}</span>
-                            <span class="rounded-full px-2 py-0.5 text-xs {{ $statusClass($invoice->status) }}" data-invoice-status="{{ $invoice->status->value }}">{{ $invoice->status->label() }}</span>
+                <li data-invoice="{{ $invoice->number }}">
+                    <a href="{{ route('invoices.show', $invoice) }}" class="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.03] transition-colors hover:border-slate-300">
+                        <span class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-semibold text-slate-900">{{ $invoice->number }} · {{ $invoice->counterparty->name }}</span>
+                            <span class="flex gap-1">
+                                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{{ $invoice->direction->label() }} · {{ $invoice->stage->label() }}</span>
+                                <span class="rounded-full px-2 py-0.5 text-xs {{ $statusClass($invoice->status) }}" data-invoice-status="{{ $invoice->status->value }}">{{ $invoice->status->label() }}</span>
+                            </span>
                         </span>
-                    </div>
-                    <p class="mt-1 text-sm">{{ $invoice->money()->format() }} · {{ $invoice->operation->reference }} · {{ $invoice->issue_date->format('d.m.Y') }}</p>
+                        <span class="mt-1 block text-sm text-slate-600">{{ $invoice->money()->format() }} · {{ $invoice->operation->reference }} · {{ $invoice->issue_date->format('d.m.Y') }}</span>
+                    </a>
                 </li>
             @endforeach
         </ul>

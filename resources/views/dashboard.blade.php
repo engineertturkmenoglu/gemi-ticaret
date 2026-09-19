@@ -99,21 +99,29 @@
 
             <x-card :title="__('dashboard.watch.title')">
                 <ul class="space-y-2 text-sm">
-                    <li class="flex items-center justify-between gap-3">
-                        <a class="text-slate-700 hover:underline" href="{{ route('anomalies.index') }}">{{ __('dashboard.watch.exceptions') }}</a>
-                        <span @class(['rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums', 'bg-amber-100 text-amber-900' => $pulse->openExceptions > 0, 'bg-slate-100 text-slate-600' => $pulse->openExceptions === 0]) data-pulse="exceptions">{{ $pulse->openExceptions }}</span>
+                    <li>
+                        <a class="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 text-slate-700 hover:bg-slate-50" href="{{ route('anomalies.index') }}">
+                            {{ __('dashboard.watch.exceptions') }}
+                            <span @class(['rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums', 'bg-amber-100 text-amber-900' => $pulse->openExceptions > 0, 'bg-slate-100 text-slate-600' => $pulse->openExceptions === 0]) data-pulse="exceptions">{{ $pulse->openExceptions }}</span>
+                        </a>
                     </li>
-                    <li class="flex items-center justify-between gap-3">
-                        <a class="text-slate-700 hover:underline" href="{{ route('cases.index') }}">{{ __('dashboard.watch.claims') }}</a>
-                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-600" data-pulse="claims">{{ $pulse->openClaims }}</span>
+                    <li>
+                        <a class="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 text-slate-700 hover:bg-slate-50" href="{{ route('cases.index') }}">
+                            {{ __('dashboard.watch.claims') }}
+                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-600" data-pulse="claims">{{ $pulse->openClaims }}</span>
+                        </a>
                     </li>
-                    <li class="flex items-center justify-between gap-3">
-                        <a class="text-slate-700 hover:underline" href="{{ route('cases.index') }}">{{ __('dashboard.watch.time_bars') }}</a>
-                        <span @class(['rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums', 'bg-red-100 text-red-800' => $pulse->timeBarsAtRisk > 0, 'bg-slate-100 text-slate-600' => $pulse->timeBarsAtRisk === 0]) data-pulse="time-bars">{{ $pulse->timeBarsAtRisk }}</span>
+                    <li>
+                        <a class="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 text-slate-700 hover:bg-slate-50" href="{{ route('cases.index') }}">
+                            {{ __('dashboard.watch.time_bars') }}
+                            <span @class(['rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums', 'bg-red-100 text-red-800' => $pulse->timeBarsAtRisk > 0, 'bg-slate-100 text-slate-600' => $pulse->timeBarsAtRisk === 0]) data-pulse="time-bars">{{ $pulse->timeBarsAtRisk }}</span>
+                        </a>
                     </li>
-                    <li class="flex items-center justify-between gap-3">
-                        <a class="text-slate-700 hover:underline" href="{{ route('invoices.index') }}">{{ __('dashboard.watch.invoices') }}</a>
-                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-600" data-pulse="invoices">{{ $pulse->invoicesWaiting }}</span>
+                    <li>
+                        <a class="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 text-slate-700 hover:bg-slate-50" href="{{ route('invoices.index') }}">
+                            {{ __('dashboard.watch.invoices') }}
+                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-600" data-pulse="invoices">{{ $pulse->invoicesWaiting }}</span>
+                        </a>
                     </li>
                 </ul>
 

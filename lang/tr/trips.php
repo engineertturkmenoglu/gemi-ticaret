@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    'actions' => [
+        'show' => 'İşlemler',
+        'hide' => 'İşlemleri gizle',
+    ],
     'title' => 'Seferler',
     'capture_title' => 'Sefer kaydı',
     'open_trips' => 'Seferler',

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Money\Services\TransactionRate;
+use App\Domain\Money\ValueObjects\ExchangeRate;
 use App\Domain\Money\ValueObjects\Money;
 use App\Domain\Reconciliation\Enums\DataConfidence;
 use App\Domain\Reconciliation\Enums\ReconciliationStage;
@@ -39,6 +41,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $demurrage_amount
  * @property string|null $despatch_amount
  * @property string|null $currency
+ * @property string|null $exchange_rate
+ * @property string|null $exchange_rate_to
+ * @property string|null $exchange_rate_source
  * @property DataConfidence $confidence
  * @property array<string, mixed> $inputs
  * @property array<string, mixed> $result
@@ -67,10 +72,22 @@ class LaytimeCalculation extends Model
             'ended_at' => 'immutable_datetime',
             'laytime_expired_at' => 'immutable_datetime',
             'demurrage_amount' => 'decimal:4',
+            'exchange_rate' => 'decimal:10',
             'despatch_amount' => 'decimal:4',
             'inputs' => 'array',
             'result' => 'array',
         ];
+    }
+
+    /**
+     * The rate this calculation's money is valued at, when one was booked with it.
+     */
+    public function bookedRate(): ?ExchangeRate
+    {
+        return $this->exchange_rate !== null && $this->exchange_rate_to !== null && $this->currency !== null
+            ? new ExchangeRate($this->currency, $this->exchange_rate_to, $this->exchange_rate,
+                (string) ($this->exchange_rate_source ?? TransactionRate::STORED), $this->ended_at)
+            : null;
     }
 
     public function demurrage(): ?Money

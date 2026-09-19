@@ -91,6 +91,7 @@ return [
         'run_description' => 'Kaydedilmiş mutabakat (:stage) %:pct fark gösteriyor. Çalıştırma parmak izi :fingerprint.',
     ],
     'fields' => [
+        'exchange_rate' => 'Kur',
         'direction_claim' => 'Yön',
         'amount_agreed' => 'Uzlaşılan',
         'amount_paid' => 'Ödenen',
@@ -117,6 +118,7 @@ return [
         'received_on' => 'Alındığı tarih',
     ],
     'hints' => [
+        'exchange_rate' => 'Bu talebin değerlendiği kur. Boş bırakırsanız tarihine kayıtlı kur kullanılır.',
         'time_bar' => 'Talebin belgeleriyle iletilebileceği son gün.',
         'reason' => 'Silmek veya yeniden açmak için zorunlu.',
     ],
@@ -181,6 +183,7 @@ return [
         'container_tally' => 'Konteyner sayımı',
     ],
     'errors' => [
+        'exchange_rate' => 'Kur pozitif bir sayı olmalıdır.',
         'documents_missing' => 'Talep belgeleri eksik: ekleyin veya belgesiz iletmek için gerekçe yazın.',
         'agreement_status' => 'Uzlaşma, talep iletildikten sonra kaydedilebilir.',
         'title' => 'Lütfen vakaya bir başlık verin.',

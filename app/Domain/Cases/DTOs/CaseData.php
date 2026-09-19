@@ -25,5 +25,7 @@ final readonly class CaseData
         public ?Quantity $quantity = null,
         public ?CarbonImmutable $timeBarOn = null,
         public ClaimDirection $direction = ClaimDirection::Receivable,
+        /** The rate this claim is valued at; null falls back to the rate stored for its date. */
+        public ?string $exchangeRate = null,
     ) {}
 }

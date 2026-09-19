@@ -11,6 +11,7 @@ use App\Domain\Logistics\ValueObjects\CargoChainLink;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Money\Services\MoneyConverter;
+use App\Domain\Money\ValueObjects\ExchangeRate;
 use App\Domain\Money\ValueObjects\Money;
 use App\Domain\Operation\Services\OperationProgressReport;
 use App\Domain\Reporting\ValueObjects\VesselRecord;
@@ -53,11 +54,12 @@ final readonly class VesselRecordReport
         $gaps = [];
         $unconverted = 0;
 
-        $convert = function (Money $money, CarbonImmutable $on) use ($currency, &$unconverted): ?Money {
+        // A figure booked at a rate is converted at that rate; anything else asks the stored table.
+        $convert = function (Money $money, CarbonImmutable $on, ?ExchangeRate $booked = null) use ($currency, &$unconverted): ?Money {
             if ($money->currency === $currency) {
                 return $money;
             }
-            $converted = $this->converter->tryConvert($money, $currency, $on);
+            $converted = $this->converter->tryConvertBooked($money, $booked, $currency, $on);
             if ($converted === null) {
                 $unconverted++;
 
@@ -106,12 +108,12 @@ final readonly class VesselRecordReport
                 $calculation = LaytimeCalculation::query()->where('operation_id', $operation->id)->latest('id')->first();
                 if ($calculation !== null) {
                     $money = $calculation->demurrage();
-                    if ($money !== null && $money->amount->isPositive() && ($converted = $convert($money, $calculation->ended_at)) !== null) {
+                    if ($money !== null && $money->amount->isPositive() && ($converted = $convert($money, $calculation->ended_at, $calculation->bookedRate())) !== null) {
                         $voyageDemurrage = $converted;
                         $demurrage = $demurrage->plus($converted);
                     }
                     $saved = $calculation->despatch();
-                    if ($saved !== null && $saved->amount->isPositive() && ($converted = $convert($saved, $calculation->ended_at)) !== null) {
+                    if ($saved !== null && $saved->amount->isPositive() && ($converted = $convert($saved, $calculation->ended_at, $calculation->bookedRate())) !== null) {
                         $voyageDespatch = $converted;
                         $despatch = $despatch->plus($converted);
                     }
@@ -155,7 +157,7 @@ final readonly class VesselRecordReport
         if ($withMoney) {
             foreach ($claims as $claim) {
                 $money = $claim->claimed();
-                if ($money !== null && ($converted = $convert($money, $claim->submitted_at ?? $claim->created_at ?? $now)) !== null) {
+                if ($money !== null && ($converted = $convert($money, $claim->submitted_at ?? $claim->created_at ?? $now, $claim->bookedRate())) !== null) {
                     $claimed = $claimed->plus($converted);
                 }
             }

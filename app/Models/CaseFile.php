@@ -10,6 +10,8 @@ use App\Domain\Cases\Enums\ClaimDirection;
 use App\Domain\Document\Contracts\HasDocuments;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\ValueObjects\Quantity;
+use App\Domain\Money\Services\TransactionRate;
+use App\Domain\Money\ValueObjects\ExchangeRate;
 use App\Domain\Money\ValueObjects\Money;
 use App\Support\Audit\Auditable;
 use App\Support\Database\HasPublicUlid;
@@ -40,6 +42,9 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property int|null $counterparty_id
  * @property int|null $owner_user_id
  * @property string $currency
+ * @property string|null $exchange_rate
+ * @property string|null $exchange_rate_to
+ * @property string|null $exchange_rate_source
  * @property string|null $amount_detected
  * @property string|null $amount_claimed
  * @property string|null $amount_agreed
@@ -76,6 +81,7 @@ class CaseFile extends Model implements HasDocuments
             'type' => CaseType::class,
             'direction' => ClaimDirection::class,
             'amount_agreed' => 'decimal:4',
+            'exchange_rate' => 'decimal:10',
             'agreed_on' => 'immutable_date',
             'status' => CaseStatus::class,
             'dimension' => Dimension::class,
@@ -87,6 +93,18 @@ class CaseFile extends Model implements HasDocuments
             'submitted_at' => 'immutable_datetime',
             'closed_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * The rate this claim is valued at, when one was booked with it.
+     */
+    public function bookedRate(): ?ExchangeRate
+    {
+        return $this->exchange_rate !== null && $this->exchange_rate_to !== null
+            ? new ExchangeRate($this->currency, $this->exchange_rate_to, $this->exchange_rate,
+                (string) ($this->exchange_rate_source ?? TransactionRate::STORED),
+                $this->agreed_on ?? $this->submitted_at ?? $this->created_at ?? CarbonImmutable::now('UTC'))
+            : null;
     }
 
     public function detected(): ?Money

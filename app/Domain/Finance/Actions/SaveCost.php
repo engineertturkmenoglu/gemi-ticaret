@@ -56,7 +56,7 @@ final class SaveCost
         // rate the table held that day, recorded either way so the conversion can say where it came from.
         $reporting = $this->tenant->requireCompany()->reporting_currency;
         try {
-            $rate = $this->rates->resolve($amount->currency, $reporting, $data->incurredOn, $data->exchangeRate);
+            $rate = $this->rates->resolve($amount->currency, $reporting, $data->incurredOn, $data->exchangeRate, $cost?->bookedRate());
         } catch (InvalidExchangeRate) {
             throw new InvalidFinanceRecord('exchange_rate', 'finance.errors.exchange_rate');
         }

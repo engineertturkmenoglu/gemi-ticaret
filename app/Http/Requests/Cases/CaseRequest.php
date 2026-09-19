@@ -40,6 +40,8 @@ final class CaseRequest extends FormRequest
             }],
             'owner' => ['nullable', 'ulid'],
             'currency' => ['required', 'string', 'size:3'],
+            // The rate this claim is valued at; empty falls back to the rate stored for its date.
+            'exchange_rate' => ['nullable', 'decimal:0,10', 'gt:0'],
             'amount_detected' => ['nullable', 'decimal:0,4', 'min:0', 'max:9999999999999999'],
             'amount_claimed' => ['nullable', 'decimal:0,4', 'min:0', 'max:9999999999999999'],
             'quantity' => ['nullable', 'decimal:0,6', 'min:0'],
@@ -63,6 +65,7 @@ final class CaseRequest extends FormRequest
             type: CaseType::from((string) $this->input('type')),
             title: (string) $this->input('title'),
             currency: strtoupper((string) $this->input('currency')),
+            exchangeRate: $this->filled('exchange_rate') ? (string) $this->input('exchange_rate') : null,
             description: $this->filled('description') ? (string) $this->input('description') : null,
             counterparty: $this->filled('counterparty') ? Counterparty::query()->where('ulid', (string) $this->input('counterparty'))->first() : null,
             owner: $owner,

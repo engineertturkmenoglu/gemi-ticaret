@@ -1,5 +1,7 @@
 {{-- Case details form; $values is a CaseData. --}}
 @php
+    // $values is a CaseData draft; an edit form fills it from the case, so the rate arrives either way.
+    $bookedRate = $values?->exchangeRate;
     $q = $values?->quantity;
     $qUnit = $q ? app(App\Domain\Measurement\Services\QuantityFormatter::class)->preferredUnit($q->dimension) : null;
 @endphp
@@ -10,6 +12,7 @@
     <x-select name="counterparty" :label="__('cases.fields.counterparty')" :options="$counterparties" :selected="old('counterparty', $values?->counterparty?->ulid)" :placeholder="__('ui.none')" />
     <x-select name="owner" :label="__('cases.fields.owner')" :options="$members" :selected="old('owner', $values?->owner?->ulid)" :placeholder="__('ui.none')" />
     <x-input name="currency" :label="__('cases.fields.currency')" :value="old('currency', $values?->currency)" maxlength="3" required autocapitalize="characters" />
+    <x-input name="exchange_rate" inputmode="decimal" :label="__('cases.fields.exchange_rate')" :value="old('exchange_rate', $bookedRate)" :hint="__('cases.hints.exchange_rate')" optional />
     <x-input name="time_bar_on" type="date" :label="__('cases.fields.time_bar_on')" :value="old('time_bar_on', $values?->timeBarOn?->format('Y-m-d'))" :hint="__('cases.hints.time_bar')" optional />
     <x-input name="amount_detected" inputmode="decimal" :label="__('cases.fields.amount_detected')" :value="old('amount_detected', $values?->amountDetected)" optional />
     <x-input name="amount_claimed" inputmode="decimal" :label="__('cases.fields.amount_claimed')" :value="old('amount_claimed', $values?->amountClaimed)" optional />

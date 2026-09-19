@@ -1153,3 +1153,11 @@ entering them knows which one applies.
   from what we actually converted at, not from what a table said.
 - A rate that is not a positive number is refused by the action, not silently ignored, and the screens
   state what each figure was booked at so a converted number can always be traced back to its rate.
+- **Claims and laytime book their rate the same way.** A claim carries the rate it is valued at, chosen
+  when it is opened or edited; a laytime calculation carries the rate its demurrage is valued at, chosen
+  when the calculation is closed (re-running it with identical inputs can re-value it without recomputing
+  anything). A cost derived from either inherits that rate, so the result values the derived line exactly
+  as the claim or calculation it came from.
+- **Editing never re-values silently.** When the rate field is left empty on a record that already carries
+  one for the same pair, the booked rate stays; the stored table is only consulted when there is nothing
+  booked yet or the currency changed. Correcting a description can never move a figure.

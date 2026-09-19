@@ -47,7 +47,11 @@ return [
     'no_history' => 'Henüz kaydedilmiş hesap yok.',
     'manual' => 'Manuel dönem',
     'replaced' => 'Daha yeni bir düzeltmeyle değiştirildi',
+    'hints' => [
+        'exchange_rate' => 'Bu sürastaryanın değerlendiği kur.',
+    ],
     'fields' => [
+        'exchange_rate' => ':currency kuru',
         'effect' => 'Laytime etkisi',
         'field' => 'Girdi',
         'at' => 'Zaman',
@@ -86,6 +90,7 @@ return [
         'nor_or_commencement' => 'Olay tutanağında NOR verildi veya tahliye başladı kaydı',
     ],
     'errors' => [
+        'exchange_rate' => 'Kur pozitif bir sayı olmalıdır.',
         'not_possible' => 'Mevcut olgular ve şartlarla laytime hesaplanamıyor.',
         'reason_required' => 'Lütfen bir gerekçe yazın (en az 5 karakter).',
         'time' => 'Geçerli bir zaman girin.',

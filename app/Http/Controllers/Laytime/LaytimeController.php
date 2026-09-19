@@ -8,6 +8,7 @@ use App\Domain\Laytime\Actions\AddLaytimeOverride;
 use App\Domain\Laytime\Actions\RevokeLaytimeOverride;
 use App\Domain\Laytime\Actions\SaveLaytimeCalculation;
 use App\Domain\Laytime\Enums\LaytimeOverrideField;
+use App\Domain\Laytime\Exceptions\InvalidLaytime;
 use App\Domain\Laytime\Exceptions\InvalidLaytimeOverride;
 use App\Domain\Laytime\Exceptions\LaytimeNotPossible;
 use App\Domain\Laytime\Services\LaytimeWorkbench;
@@ -18,6 +19,7 @@ use App\Models\LaytimeOverride;
 use App\Models\Operation;
 use App\Models\SofEvent;
 use App\Models\User;
+use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -27,13 +29,14 @@ use Illuminate\Validation\Rule;
 
 final class LaytimeController extends Controller
 {
-    public function show(Operation $operation, LaytimeWorkbench $workbench): View
+    public function show(Operation $operation, LaytimeWorkbench $workbench, TenantContext $tenant): View
     {
         Gate::authorize('view', [LaytimeCalculation::class, $operation]);
         $operation->loadMissing(['vessel', 'dischargePort', 'loadPort']);
 
         return view('laytime.show', [
             'operation' => $operation,
+            'reportingCurrency' => $tenant->requireCompany()->reporting_currency,
             'side' => PortSide::Discharge,
             ...$workbench->for($operation, PortSide::Discharge),
             'history' => LaytimeCalculation::query()->where('operation_id', $operation->id)->with('calculatedBy:id,name')->latest('id')->limit(10)->get(),
@@ -45,10 +48,15 @@ final class LaytimeController extends Controller
     {
         Gate::authorize('calculate', [LaytimeCalculation::class, $operation]);
 
+        // The rate the demurrage is valued at, chosen when the calculation is closed.
+        $input = $request->validate(['exchange_rate' => ['nullable', 'decimal:0,10', 'gt:0']]);
+
         try {
-            ['created' => $created] = $save($this->actor($request), $operation, PortSide::Discharge);
+            ['created' => $created] = $save($this->actor($request), $operation, PortSide::Discharge, $input['exchange_rate'] ?? null);
         } catch (LaytimeNotPossible) {
             return back()->withErrors(['laytime' => __('laytime.errors.not_possible')]);
+        } catch (InvalidLaytime $e) {
+            return back()->withErrors([$e->field => __($e->translationKey)]);
         }
 
         return redirect()->route('operations.laytime.show', $operation)->with('status', __($created ? 'laytime.flash.saved' : 'laytime.flash.unchanged'));

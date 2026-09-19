@@ -47,7 +47,11 @@ return [
     'no_history' => 'No calculation saved yet.',
     'manual' => 'Manual period',
     'replaced' => 'Replaced by a newer override',
+    'hints' => [
+        'exchange_rate' => 'The rate this demurrage is valued at.',
+    ],
     'fields' => [
+        'exchange_rate' => 'Rate to :currency',
         'effect' => 'Laytime effect',
         'field' => 'Input',
         'at' => 'Time',
@@ -86,6 +90,7 @@ return [
         'nor_or_commencement' => 'A NOR tendered or commenced cargo event in the statement of facts',
     ],
     'errors' => [
+        'exchange_rate' => 'The exchange rate must be a positive number.',
         'not_possible' => 'Laytime cannot be calculated with the current facts and terms.',
         'reason_required' => 'Please give a reason (at least 5 characters).',
         'time' => 'Enter a valid time.',

@@ -59,7 +59,7 @@ final readonly class SaveInvoice
 
         $reporting = $this->tenant->requireCompany()->reporting_currency;
         try {
-            $rate = $this->rates->resolve(Money::zero($data->currency)->currency, $reporting, $data->issueDate, $data->exchangeRate);
+            $rate = $this->rates->resolve(Money::zero($data->currency)->currency, $reporting, $data->issueDate, $data->exchangeRate, $invoice?->bookedRate());
         } catch (InvalidExchangeRate) {
             throw new InvalidInvoice('exchange_rate', 'invoices.errors.exchange_rate');
         }

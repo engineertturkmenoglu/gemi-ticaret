@@ -38,8 +38,13 @@
         </div>
         @if ($result)
             @can('calculate', [App\Models\LaytimeCalculation::class, $operation])
-                <form method="POST" action="{{ route('operations.laytime.calculate', $operation) }}">
+                <form method="POST" action="{{ route('operations.laytime.calculate', $operation) }}" class="flex flex-wrap items-end gap-2">
                     @csrf
+                    @if ($result->demurrage?->currency !== $reportingCurrency && ($result->demurrage || $result->despatch))
+                        <div class="w-44">
+                            <x-input name="exchange_rate" inputmode="decimal" :label="__('laytime.fields.exchange_rate', ['currency' => $reportingCurrency])" :hint="__('laytime.hints.exchange_rate')" optional />
+                        </div>
+                    @endif
                     <x-button data-save-laytime>{{ __('laytime.save') }}</x-button>
                 </form>
             @endcan

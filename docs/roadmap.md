@@ -175,6 +175,7 @@ on any third party.
 | 10.2 | Fewer doors: daily navigation trimmed to the work, records grouped, and nine configuration screens behind one settings page; one search box for a plate, a reference, an invoice number, a ship or a company, finding only what the person may already open | ✅ |
 | 10.3 | Lists leave as spreadsheets (operations and trips, filters and all, with cells Excel reads as text) and every screen prints as a document | ✅ |
 
+| 10.5 | The same booking for claims and laytime: a claim is valued at the rate chosen when it is opened, a calculation at the rate chosen when it is closed, derived cost lines inherit it, and leaving the field empty on an edit keeps what was already booked rather than quietly re-valuing it | ✅ |
 | 10.4 | The rate is part of the transaction: a cost and an invoice are booked at the rate a person chooses at the moment of entry — the bank's, the customs rate, the one agreed — kept on the record with the currency it converts to and where it came from, used as the historical value in the result, and falling back to the stored rate only when nobody types one | ✅ |
 
 ## Later (moat)

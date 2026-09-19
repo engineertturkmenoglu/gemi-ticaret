@@ -23,6 +23,7 @@ use App\Domain\Logistics\Enums\LegStatus;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Measurement\ValueObjects\Quantity;
+use App\Domain\Money\ValueObjects\ExchangeRate;
 use App\Domain\Money\ValueObjects\Money;
 use App\Domain\Reconciliation\Enums\MeasurementPoint;
 use App\Domain\Reconciliation\Enums\ReconciliationStage;
@@ -119,6 +120,8 @@ final readonly class SyncDerivedCosts
                     'amount' => $money->toStorage(), 'currency' => $money->currency,
                     'dimension' => null, 'quantity_base' => null, 'unit_rate' => null, 'unit' => null,
                     'incurred_on' => $calculation->ended_at->toDateString(),
+                    // The derived line is valued exactly as the calculation it came from.
+                    ...$this->bookedRate($calculation->bookedRate()),
                 ];
             }
         }
@@ -161,6 +164,7 @@ final readonly class SyncDerivedCosts
                 'description' => __('finance.derived.claim', ['reference' => $case->reference, 'title' => $case->title]),
                 'amount' => $amount->toStorage(), 'currency' => $amount->currency,
                 'dimension' => $case->dimension, 'quantity_base' => $case->quantity_base, 'unit_rate' => null, 'unit' => null,
+                ...$this->bookedRate($case->bookedRate()),
                 'incurred_on' => ($case->agreed_on ?? $case->submitted_at ?? $case->created_at ?? CarbonImmutable::now('UTC'))->toDateString(),
             ];
         }
@@ -299,6 +303,21 @@ final readonly class SyncDerivedCosts
             'unit_rate' => $price->toStorage(), 'unit' => $unit->value,
             'incurred_on' => ($operation->bl_date ?? $operation->created_at ?? CarbonImmutable::now('UTC'))->toDateString(),
         ]];
+    }
+
+    /**
+     * A derived line carries the rate its source was booked at, so the result values it exactly as the
+     * claim or the calculation it came from.
+     *
+     * @return array<string, string|null>
+     */
+    private function bookedRate(?ExchangeRate $rate): array
+    {
+        return [
+            'exchange_rate' => $rate?->rate->toScale(ExchangeRate::SCALE)->toString(),
+            'exchange_rate_to' => $rate?->quote,
+            'exchange_rate_source' => $rate?->source,
+        ];
     }
 
     /**

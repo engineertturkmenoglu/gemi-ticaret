@@ -16,6 +16,7 @@ use App\Domain\Logistics\Enums\LegStatus;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Money\Services\MoneyConverter;
+use App\Domain\Money\ValueObjects\ExchangeRate;
 use App\Domain\Money\ValueObjects\Money;
 use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Operation\Services\OperationProgressReport;
@@ -24,6 +25,7 @@ use App\Domain\Reporting\ValueObjects\PortfolioSummary;
 use App\Models\Anomaly;
 use App\Models\CaseFile;
 use App\Models\Invoice;
+use App\Models\LaytimeCalculation;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
 use App\Support\Tenancy\TenantContext;
@@ -66,11 +68,12 @@ final readonly class PortfolioReport
         $gaps = [];
         $unconverted = 0;
 
-        $convert = function (Money $money, CarbonImmutable $on) use ($currency, &$unconverted): ?Money {
+        // A figure booked at a rate is converted at that rate; anything else asks the stored table.
+        $convert = function (Money $money, CarbonImmutable $on, ?ExchangeRate $booked = null) use ($currency, &$unconverted): ?Money {
             if ($money->currency === $currency) {
                 return $money;
             }
-            $converted = $this->converter->tryConvert($money, $currency, $on);
+            $converted = $this->converter->tryConvertBooked($money, $booked, $currency, $on);
             if ($converted === null) {
                 $unconverted++;
 
@@ -106,7 +109,9 @@ final readonly class PortfolioReport
             if ($money === null || ! $money->amount->isPositive()) {
                 continue;
             }
-            $converted = $convert($money, $progress->laytime->endedAt);
+            // Valued at the rate whoever closed the calculation chose, when they chose one.
+            $calculation = LaytimeCalculation::query()->where('operation_id', $operation->id)->latest('id')->first();
+            $converted = $convert($money, $progress->laytime->endedAt, $calculation?->bookedRate());
             if ($converted === null) {
                 continue;
             }
@@ -133,7 +138,7 @@ final readonly class PortfolioReport
         foreach ($claims as $claim) {
             $claimed = $claim->claimed();
             $on = $claim->submitted_at ?? $claim->created_at ?? $asOf;
-            if ($claimed !== null && ($amount = $convert($claimed, $on)) !== null) {
+            if ($claimed !== null && ($amount = $convert($claimed, $on, $claim->bookedRate())) !== null) {
                 $claim->direction === ClaimDirection::Payable
                     ? $claimedPayable = $claimedPayable->plus($amount)
                     : $claimedReceivable = $claimedReceivable->plus($amount);
@@ -141,7 +146,7 @@ final readonly class PortfolioReport
         }
         foreach (CaseFile::query()->get() as $claim) {
             $money = $claim->recovered();
-            if ($money->amount->isPositive() && ($amount = $convert($money, $claim->created_at ?? $asOf)) !== null) {
+            if ($money->amount->isPositive() && ($amount = $convert($money, $claim->created_at ?? $asOf, $claim->bookedRate())) !== null) {
                 $recovered = $recovered->plus($amount);
             }
         }
@@ -159,7 +164,7 @@ final readonly class PortfolioReport
                 'ulid' => $claim->ulid,
                 'due' => $due,
                 'days' => (int) $today->diffInDays($due, false),
-                'amount' => $claimed !== null ? $convert($claimed, $claim->submitted_at ?? $claim->created_at ?? $asOf) : null,
+                'amount' => $claimed !== null ? $convert($claimed, $claim->submitted_at ?? $claim->created_at ?? $asOf, $claim->bookedRate()) : null,
             ];
         }
 

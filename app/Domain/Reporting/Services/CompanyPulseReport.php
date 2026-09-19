@@ -12,6 +12,7 @@ use App\Domain\Logistics\Enums\LegStatus;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\ValueObjects\Quantity;
 use App\Domain\Money\Services\MoneyConverter;
+use App\Domain\Money\ValueObjects\ExchangeRate;
 use App\Domain\Money\ValueObjects\Money;
 use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Reconciliation\Enums\MeasurementPoint;
@@ -203,14 +204,14 @@ final readonly class CompanyPulseReport
     {
         $zero = Money::zero($currency);
         $unconverted = 0;
-        $convert = function (?Money $money, CarbonImmutable $on) use ($currency, &$unconverted): ?Money {
+        $convert = function (?Money $money, CarbonImmutable $on, ?ExchangeRate $booked = null) use ($currency, &$unconverted): ?Money {
             if ($money === null) {
                 return null;
             }
             if ($money->currency === $currency) {
                 return $money;
             }
-            $converted = $this->converter->tryConvert($money, $currency, $on);
+            $converted = $this->converter->tryConvertBooked($money, $booked, $currency, $on);
             if ($converted === null) {
                 $unconverted++;
 
@@ -222,7 +223,7 @@ final readonly class CompanyPulseReport
 
         $claimed = $zero;
         foreach (CaseFile::query()->whereNotIn('status', [CaseStatus::Recovered, CaseStatus::WrittenOff])->get() as $case) {
-            $amount = $convert($case->claimed(), $case->submitted_at ?? $case->created_at ?? $now);
+            $amount = $convert($case->claimed(), $case->submitted_at ?? $case->created_at ?? $now, $case->bookedRate());
             $claimed = $amount instanceof Money ? $claimed->plus($amount) : $claimed;
         }
 

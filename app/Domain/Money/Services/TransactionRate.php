@@ -34,18 +34,25 @@ final readonly class TransactionRate
     }
 
     /**
-     * The rate to store with the record: what the person typed, else what the table holds, else none —
-     * in which case the figure stays in its own currency and says so rather than being invented.
+     * The rate to store with the record: what the person typed, else the rate already booked on it —
+     * editing an unrelated field must never silently re-value a transaction — else what the table
+     * holds, else none, in which case the figure stays in its own currency and says so.
+     *
+     * @param  ExchangeRate|null  $booked  the rate already on the record, if it has one
      *
      * @throws InvalidExchangeRate when a person typed something that is not a positive number
      */
-    public function resolve(string $base, string $quote, CarbonImmutable $on, ?string $typed): ?BookedRate
+    public function resolve(string $base, string $quote, CarbonImmutable $on, ?string $typed, ?ExchangeRate $booked = null): ?BookedRate
     {
         if (strtoupper($base) === strtoupper($quote)) {
             return null;
         }
 
         if ($typed === null || trim($typed) === '') {
+            if ($booked !== null && $booked->base === strtoupper($base) && $booked->quote === strtoupper($quote)) {
+                return new BookedRate($booked, $booked->source);
+            }
+
             $stored = $this->suggest($base, $quote, $on);
 
             return $stored === null ? null : new BookedRate($stored, self::STORED);

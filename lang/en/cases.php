@@ -91,6 +91,7 @@ return [
         'run_description' => 'Saved reconciliation (:stage) shows :pct % variance. Run fingerprint :fingerprint.',
     ],
     'fields' => [
+        'exchange_rate' => 'Exchange rate',
         'direction_claim' => 'Direction',
         'amount_agreed' => 'Agreed',
         'amount_paid' => 'Paid',
@@ -117,6 +118,7 @@ return [
         'received_on' => 'Received on',
     ],
     'hints' => [
+        'exchange_rate' => 'The rate this claim is valued at. Leave it empty to use the rate stored for its date.',
         'time_bar' => 'Last day to submit the claim with documents.',
         'reason' => 'Required to write off or reopen.',
     ],
@@ -181,6 +183,7 @@ return [
         'container_tally' => 'Container tally',
     ],
     'errors' => [
+        'exchange_rate' => 'The exchange rate must be a positive number.',
         'documents_missing' => 'Claim documents are missing: attach them or give a reason to submit without them.',
         'agreement_status' => 'An agreement can be recorded once the claim is submitted.',
         'title' => 'Please give the case a title.',

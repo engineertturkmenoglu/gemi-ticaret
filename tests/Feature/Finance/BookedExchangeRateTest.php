@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Finance;
 
+use App\Domain\Cases\Actions\OpenCase;
+use App\Domain\Cases\DTOs\CaseData;
+use App\Domain\Cases\Enums\CaseType;
 use App\Domain\Finance\Actions\SaveCost;
 use App\Domain\Finance\DTOs\CostData;
 use App\Domain\Finance\Enums\CostCategory;
@@ -13,6 +16,9 @@ use App\Domain\Finance\Services\OperationPnl;
 use App\Domain\Identity\Enums\SystemRole;
 use App\Domain\Money\Services\TransactionRate;
 use App\Domain\Operation\Enums\OperationStatus;
+use App\Domain\Reporting\Enums\ReportingPeriod;
+use App\Domain\Reporting\Services\CompanyPulseReport;
+use App\Models\CaseFile;
 use App\Models\Commodity;
 use App\Models\Company;
 use App\Models\Cost;
@@ -178,5 +184,54 @@ final class BookedExchangeRateTest extends TestCase
             'incurred_on' => '2026-09-15',
             'exchange_rate' => 'about one',
         ])->assertSessionHasErrors('exchange_rate');
+    }
+
+    #[Test]
+    public function editing_a_record_does_not_quietly_re_value_it(): void
+    {
+        $cost = $this->cost('1.05');
+
+        // The same cost, edited without touching the rate field: the rate it was booked at survives.
+        $again = $this->tenant()->runForCompany($this->atlas, fn (): Cost => app(SaveCost::class)(
+            $this->finance,
+            $this->operation,
+            new CostData(
+                category: CostCategory::PortCharges,
+                status: CostStatus::Confirmed,
+                description: 'Port dues at Iskenderun, corrected',
+                amount: '1200',
+                currency: 'EUR',
+                incurredOn: CarbonImmutable::parse('2026-09-15', 'UTC'),
+            ),
+            $cost,
+        ));
+
+        $this->assertSame('1.0500000000', $again->exchange_rate, 'Not silently replaced by the stored 1.10.');
+        $this->assertSame(TransactionRate::MANUAL, $again->exchange_rate_source);
+    }
+
+    #[Test]
+    public function a_claim_is_rolled_up_at_the_rate_it_was_booked_at(): void
+    {
+        $case = $this->tenant()->runForCompany($this->atlas, fn (): CaseFile => app(OpenCase::class)(
+            $this->finance,
+            $this->operation,
+            new CaseData(
+                type: CaseType::SupplierShortLoad,
+                title: 'Shortage against the supplier',
+                currency: 'EUR',
+                amountClaimed: '4000',
+                exchangeRate: '1.0800',
+            ),
+        ));
+
+        $this->assertSame('1.0800000000', $case->exchange_rate);
+        $this->assertSame('USD', $case->exchange_rate_to);
+        $this->assertSame(TransactionRate::MANUAL, $case->exchange_rate_source);
+
+        // And the claim is rolled up at its own rate: 4,000 € × 1.08, not × 1.10.
+        $record = $this->tenant()->runForCompany($this->atlas,
+            fn () => app(CompanyPulseReport::class)->for(ReportingPeriod::Month, true));
+        $this->assertSame('4320.0000', $record->claimed->toStorage());
     }
 }

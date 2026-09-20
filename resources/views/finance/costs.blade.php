@@ -4,10 +4,11 @@
     $canManage = auth()->user()?->can('manage', [App\Models\Cost::class, $operation]);
 @endphp
 <x-layouts.app :title="__('finance.costs_title').' · '.$operation->reference">
+    <x-operation-nav :operation="$operation" current="costs" />
+
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            <x-operation-nav :operation="$operation" current="costs" />
-            <p class="mt-1 text-sm text-slate-600">{{ __('finance.costs_subtitle', ['currency' => $currency]) }}</p>
+            <p class="text-sm text-slate-600">{{ __('finance.costs_subtitle', ['currency' => $currency]) }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('operations.pnl', $operation) }}" class="flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50" data-open-pnl>{{ __('finance.pnl.open') }}</a>
@@ -24,16 +25,14 @@
         @error($key)<div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
     @endforeach
 
-    <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="col-span-2 rounded-xl border border-slate-200 bg-white p-4">
-            <dt class="text-xs text-slate-500">{{ __('finance.net_cost', ['currency' => $currency]) }}</dt>
-            <dd class="mt-1 text-2xl font-semibold" data-total-cost>{{ $totalConverted->format() }}</dd>
+    <dl class="stat-band sm:grid-cols-3">
+        <x-stat :label="__('finance.net_cost', ['currency' => $currency])" :value="$totalConverted->format()" data-total-cost>
             @if ($unconverted !== [])
-                <dd class="mt-1 text-xs text-amber-800" data-unconverted>{{ __('finance.unconverted', ['count' => count($unconverted)]) }}</dd>
+                <span class="stat-note text-amber-800" data-unconverted>{{ __('finance.unconverted', ['count' => count($unconverted)]) }}</span>
             @endif
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-4"><dt class="text-xs text-slate-500">{{ __('finance.lines') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $lines->count() }}</dd></div>
-        <div class="rounded-xl border border-slate-200 bg-white p-4"><dt class="text-xs text-slate-500">{{ __('finance.derived_lines') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $lines->where('source', '!=', CostSource::Manual)->count() }}</dd></div>
+        </x-stat>
+        <x-stat :label="__('finance.lines')" :value="$lines->count()" />
+        <x-stat :label="__('finance.derived_lines')" :value="$lines->where('source', '!=', CostSource::Manual)->count()" />
     </dl>
 
     <x-card :title="__('finance.by_category')">

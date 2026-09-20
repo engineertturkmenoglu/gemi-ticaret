@@ -51,10 +51,10 @@
     @if ($cases->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('cases.none') }}</p></x-card>
     @else
-        <ul class="space-y-2">
+        <ul class="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
             @foreach ($cases as $case)
                 <li data-case="{{ $case->reference }}">
-                    <a href="{{ route('cases.show', $case) }}" class="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.03] transition-colors hover:border-slate-300">
+                    <a href="{{ route('cases.show', $case) }}" class="block px-4 py-4 transition-colors hover:bg-slate-50 sm:px-5">
                         <span class="flex flex-wrap items-center justify-between gap-2">
                             <span class="font-semibold text-slate-900">{{ $case->reference }} · {{ $case->title }}</span>
                             <span class="flex gap-1"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{{ $case->direction->label() }}</span><span class="rounded-full px-2 py-0.5 text-xs {{ $statusClass($case->status) }}">{{ $case->status->label() }}</span></span>

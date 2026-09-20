@@ -1,8 +1,9 @@
 <x-layouts.app :title="__('finance.pnl.title').' · '.$operation->reference">
+    <x-operation-nav :operation="$operation" current="pnl" />
+
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            <x-operation-nav :operation="$operation" current="pnl" />
-            <p class="mt-1 text-sm text-slate-600">{{ __('finance.pnl.subtitle', ['currency' => $pnl->currency]) }}</p>
+            <p class="text-sm text-slate-600">{{ __('finance.pnl.subtitle', ['currency' => $pnl->currency]) }}</p>
         </div>
         <form method="GET" action="{{ route('operations.pnl', $operation) }}" class="flex items-end gap-2">
             <div class="w-44"><x-input type="date" name="as_of" :label="__('finance.pnl.as_of')" :value="$asOf->toDateString()" :max="$today" /></div>

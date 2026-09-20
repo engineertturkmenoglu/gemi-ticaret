@@ -57,10 +57,10 @@
     @if ($invoices->isEmpty())
         <x-card><p class="text-sm text-slate-500" data-empty>{{ __('invoices.none') }}</p></x-card>
     @else
-        <ul class="space-y-2">
+        <ul class="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
             @foreach ($invoices as $invoice)
                 <li data-invoice="{{ $invoice->number }}">
-                    <a href="{{ route('invoices.show', $invoice) }}" class="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.03] transition-colors hover:border-slate-300">
+                    <a href="{{ route('invoices.show', $invoice) }}" class="block px-4 py-4 transition-colors hover:bg-slate-50 sm:px-5">
                         <span class="flex flex-wrap items-center justify-between gap-2">
                             <span class="font-semibold text-slate-900">{{ $invoice->number }} · {{ $invoice->counterparty->name }}</span>
                             <span class="flex gap-1">

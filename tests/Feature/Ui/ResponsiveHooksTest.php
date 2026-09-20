@@ -101,7 +101,7 @@ final class ResponsiveHooksTest extends TestCase
     {
         // Without min-w-0 a flex item never shrinks below its content and the page scrolls sideways.
         $this->actingAs($this->owner)->get("/operations/{$this->operation->ulid}/trips")->assertOk()
-            ->assertSee('w-full min-w-0 space-y-2', false);
+            ->assertSee('w-full min-w-0 space-y-3', false);
     }
 
     #[Test]

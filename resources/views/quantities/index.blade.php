@@ -8,9 +8,10 @@
     $moistureInput = $governed;
 @endphp
 <x-layouts.app :title="__('quantities.title').' · '.$operation->reference">
+    <x-operation-nav :operation="$operation" current="quantities" />
+
     <div>
-            <x-operation-nav :operation="$operation" current="quantities" />
-        <p class="mt-1 text-sm text-slate-600">{{ __('quantities.subtitle', ['commodity' => $operation->commodity->name, 'load' => $operation->loadPort->name, 'discharge' => $operation->dischargePort->name]) }}</p>
+        <p class="text-sm text-slate-600">{{ __('quantities.subtitle', ['commodity' => $operation->commodity->name, 'load' => $operation->loadPort->name, 'discharge' => $operation->dischargePort->name]) }}</p>
     </div>
 
     @foreach (['quantity', 'unit', 'measured_at', 'moisture_pct', 'surveyor', 'source_document', 'confidence', 'reason', 'measurement', 'kind', 'vessel'] as $key)

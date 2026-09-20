@@ -1188,3 +1188,31 @@ control shorter than a thumb, and the console. What that found, and what it chan
 
 The markers these fixes hang on are asserted in `tests/Feature/Ui/ResponsiveHooksTest.php`, so the next
 change cannot quietly undo them.
+
+## ADR-070 — Premium by restraint: one surface, one rule, figures allowed to be large
+
+**Context.** The quiet-luxury palette was in place, but every screen was still a wall of bordered,
+shadowed cards: seven KPI tiles in a ragged grid, a nine-pill stepper in its own box, twelve filled
+chips for navigation, and list pages built from floating cards. More containers, not more quality.
+
+**Decision.** What reads as expensive is restraint, so the system now spends its ink deliberately:
+
+- **One surface.** A card is a hairline and a white ground — no shadow. Depth is reserved for the few
+  things that genuinely lift off the page.
+- **Figures in a band, not a box each.** `.stat-band` is one panel whose figures are separated by
+  whitespace rather than borders. Whitespace survives any number of figures; a grid of boxes leaves a
+  hole in the last row the moment a permission hides one.
+- **Type carries the hierarchy.** A page title at 28 px in the serif, an 11 px tracked label above every
+  figure, a 26 px serif figure, and body text at 1.55 line height. The label never competes with the
+  number.
+- **Navigation reads as navigation.** The operation's sections are tabs with a rule under the current
+  one, not filled chips; they wrap on a desk and scroll on a phone. The lifecycle strip is a progress
+  line and a row of dated dots rather than a panel of pills.
+- **A list is a list.** Operations, invoices and claims are one bordered panel with hairline-separated
+  rows, the vessel or reference leading each row. A page of five operations went from five cards and
+  ~640 px to one panel and ~320 px, and reads faster.
+- **Bone paper, not cold grey.** The neutral ramp warms to a bone stock (#f7f6f3) with marine-dark ink,
+  which is what makes the marine green and brass read as chosen rather than default.
+
+Every `data-*` hook the tests hang on survived the repaint, and the 375/768/1440 sweep still reports no
+overflow, no console error and no non-200.

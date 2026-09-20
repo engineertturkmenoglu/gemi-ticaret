@@ -13,12 +13,13 @@
     $field = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm shadow-slate-900/[0.03] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm';
 @endphp
 <x-layouts.app :title="__('anomalies.title').($operation ? ' · '.$operation->reference : '')">
+    @if ($operation)
+        <x-operation-nav :operation="$operation" current="exceptions" />
+    @endif
+
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            @if ($operation)
-                <x-operation-nav :operation="$operation" current="exceptions" />
-            @endif
-            <p class="mt-1 text-sm text-slate-600">{{ __('anomalies.subtitle') }}</p>
+            <p class="text-sm text-slate-600">{{ __('anomalies.subtitle') }}</p>
         </div>
         @if ($operation)
             @can('detect', [App\Models\Anomaly::class, $operation])

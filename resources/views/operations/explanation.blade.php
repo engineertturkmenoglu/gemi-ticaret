@@ -1,8 +1,9 @@
 <x-layouts.app :title="__('ai.explain.title').' · '.$operation->reference">
+    <x-operation-nav :operation="$operation" current="explanation" />
+
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            <x-operation-nav :operation="$operation" current="explanation" />
-            <p class="mt-1 text-sm text-slate-600">{{ __('ai.explain.subtitle') }}</p>
+            <p class="text-sm text-slate-600">{{ __('ai.explain.subtitle') }}</p>
         </div>
         @if ($enabled)
             <form method="POST" action="{{ route('operations.explanation.store', $operation) }}">

@@ -31,10 +31,11 @@
     $time = app(App\Domain\Time\Services\DisplayTime::class);
 @endphp
 <x-layouts.app :title="__('laytime.title').' · '.$operation->reference">
+    <x-operation-nav :operation="$operation" current="laytime" />
+
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            <x-operation-nav :operation="$operation" current="laytime" />
-            <p class="mt-1 text-sm text-slate-600">{{ __('laytime.subtitle', ['port' => $port->name, 'zone' => $port->timezone]) }}</p>
+            <p class="text-sm text-slate-600">{{ __('laytime.subtitle', ['port' => $port->name, 'zone' => $port->timezone]) }}</p>
         </div>
         @if ($result)
             @can('calculate', [App\Models\LaytimeCalculation::class, $operation])

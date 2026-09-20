@@ -4,10 +4,11 @@
     };
 @endphp
 <x-layouts.app :title="__('sof.title').' · '.$operation->reference">
+    <x-operation-nav :operation="$operation" current="sof" />
+
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            <x-operation-nav :operation="$operation" current="sof" />
-            <p class="mt-1 text-sm text-slate-600">{{ __('sof.subtitle', ['port' => $port->name, 'zone' => $port->timezone]) }}</p>
+            <p class="text-sm text-slate-600">{{ __('sof.subtitle', ['port' => $port->name, 'zone' => $port->timezone]) }}</p>
         </div>
         <nav class="flex rounded-lg border border-slate-200 bg-white p-1 text-sm" aria-label="{{ __('sof.fields.port_side') }}">
             @foreach ([App\Domain\Sof\Enums\PortSide::Load, App\Domain\Sof\Enums\PortSide::Discharge] as $option)

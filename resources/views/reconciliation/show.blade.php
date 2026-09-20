@@ -11,10 +11,11 @@
     $time = app(App\Domain\Time\Services\DisplayTime::class);
 @endphp
 <x-layouts.app :title="__('reconciliation.title').' · '.$operation->reference">
+    <x-operation-nav :operation="$operation" current="reconciliation" />
+
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            <x-operation-nav :operation="$operation" current="reconciliation" />
-            <p class="mt-1 text-sm text-slate-600">{{ __('reconciliation.subtitle', ['commodity' => $operation->commodity->name]) }}</p>
+            <p class="text-sm text-slate-600">{{ __('reconciliation.subtitle', ['commodity' => $operation->commodity->name]) }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
             @can('viewVesselFigures', [App\Models\MeasurementEvent::class, $operation])

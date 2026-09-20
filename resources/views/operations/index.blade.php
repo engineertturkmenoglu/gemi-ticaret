@@ -34,33 +34,34 @@
     @if ($operations->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('operations.empty') }}</p></x-card>
     @else
-        <ul class="space-y-3">
+        {{-- One list, hairline-separated: a page of operations reads as a list, not a stack of cards.
+             The vessel leads each row because that is what people look for. --}}
+        <ul class="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
             @foreach ($operations as $operation)
                 @php($reasons = $attention->reasons($operation))
                 <li>
-                    <a href="{{ route('operations.show', $operation) }}" @class([
-                        'block rounded-xl border bg-white p-4 shadow-sm hover:bg-slate-50',
-                        'border-amber-300' => $reasons !== [],
-                        'border-slate-200' => $reasons === [],
-                    ])>
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <p class="font-mono text-sm text-slate-500">{{ $operation->reference }}</p>
+                    <a href="{{ route('operations.show', $operation) }}" class="block px-4 py-4 transition-colors hover:bg-slate-50 sm:px-5">
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                            <p class="font-serif text-lg font-semibold text-slate-900">
+                                {{ $operation->vessel?->name ?? __('operations.no_vessel') }}@if (($operation->operation_vessels_count ?? 0) > 1) <span class="align-middle font-sans text-xs font-medium text-brass-700">{{ __('operations.vessels.and_more', ['count' => $operation->operation_vessels_count - 1]) }}</span>@endif
+                                <span class="text-slate-300">·</span> <span class="font-sans text-base font-normal text-slate-600">{{ $operation->commodity->name }}</span>
+                            </p>
                             @include('operations.partials.status-badge', ['status' => $operation->status])
                         </div>
-                        <p class="mt-1 font-medium text-slate-900">
-                            {{ $operation->vessel?->name ?? __('operations.no_vessel') }}@if (($operation->operation_vessels_count ?? 0) > 1) <span class="text-sm font-medium text-brass-700">{{ __('operations.vessels.and_more', ['count' => $operation->operation_vessels_count - 1]) }}</span>@endif · {{ $operation->commodity->name }}
-                        </p>
-                        <p class="mt-1 text-sm text-slate-600">{{ $operation->loadPort->label() }} → {{ $operation->dischargePort->label() }}</p>
-                        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
+
+                        <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+                            <span class="font-mono text-xs text-slate-400">{{ $operation->reference }}</span>
+                            <span>{{ $operation->loadPort->label() }} → {{ $operation->dischargePort->label() }}</span>
                             @if ($operation->blQuantity())
-                                <span>BL {{ $quantities->format($operation->blQuantity(), $operation->commodity->default_unit, scale: 3) }}</span>
+                                <span class="tabular-nums">BL {{ $quantities->format($operation->blQuantity(), $operation->commodity->default_unit, scale: 3) }}</span>
                             @endif
                             @if ($operation->eta_discharge)
                                 <span>{{ __('operations.eta', ['port' => $operation->dischargePort->unlocode ?? $operation->dischargePort->name]) }}: <x-datetime :value="$operation->eta_discharge" :zone="$operation->dischargePort->zone()" /></span>
                             @endif
                         </div>
+
                         @if ($reasons !== [])
-                            <ul class="mt-3 space-y-1">
+                            <ul class="mt-2 space-y-0.5">
                                 @foreach ($reasons as $reason)
                                     <li class="text-sm text-amber-800">⚠ {{ $reason->label() }}</li>
                                 @endforeach

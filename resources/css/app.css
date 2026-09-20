@@ -8,34 +8,33 @@
 @source '../views';
 
 /*
- * Quiet-luxury palette for a shipping desk: midnight navy for text and the navigation, limestone for
- * paper, deep marine for anything you can act on, and brass reserved for the few marks that carry
- * meaning (the wordmark, the page you are on, a figure worth reading first).
+ * A shipping desk on good paper: bone stock rather than cold grey, deep marine for anything you can
+ * act on, brass only where it means something, and ink dark enough to read all day.
  *
  * The ramps replace Tailwind's own, so every screen changes together and no view hard-codes a hex.
  * Semantic colours stay muted — an exception should read as serious, never as a traffic light — and
- * every pairing below keeps at least AA contrast on its own ground.
+ * every pairing keeps at least AA contrast on its own ground.
  */
 @theme {
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
     --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
     --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'IBM Plex Mono', Menlo, Consolas, monospace;
 
-    /* Neutrals: limestone paper, navy-biased greys, midnight ink. */
-    --color-slate-50: #f4f7f7;
-    --color-slate-100: #e9eeef;
-    --color-slate-200: #d8e0e2;
-    --color-slate-300: #b6c3c8;
-    --color-slate-400: #8b9ca4;
-    --color-slate-500: #62757e;
-    --color-slate-600: #465a64;
-    --color-slate-700: #2f434e;
-    --color-slate-800: #1b2c36;
-    --color-slate-900: #0e1a22;
+    /* Neutrals: bone paper, warm-grey rules, marine-dark ink. */
+    --color-slate-50: #f7f6f3;
+    --color-slate-100: #edece7;
+    --color-slate-200: #e2e0d9;
+    --color-slate-300: #c4c2b9;
+    --color-slate-400: #8e928c;
+    --color-slate-500: #646d69;
+    --color-slate-600: #4b5551;
+    --color-slate-700: #333d39;
+    --color-slate-800: #1e2b27;
+    --color-slate-900: #12201d;
 
     /* Marine: links, primary actions, the page you are on. */
-    --color-brand-50: #eef4f4;
-    --color-brand-100: #d6e5e5;
+    --color-brand-50: #eef4f3;
+    --color-brand-100: #d7e5e3;
     --color-brand-300: #8fb4b6;
     --color-brand-500: #1a5f66;
     --color-brand-600: #124c52;
@@ -101,6 +100,7 @@
 
     body {
         @apply bg-slate-50 text-slate-900 antialiased;
+        line-height: 1.55;
     }
 
     /* Headings and card titles carry the serif; running text and controls stay on the system sans. */
@@ -109,7 +109,9 @@
     h3 {
         @apply font-serif;
         font-feature-settings: 'ss01';
-        letter-spacing: -0.005em;
+        letter-spacing: -0.012em;
+        line-height: 1.2;
+        text-wrap: balance;
     }
 
     /* Figures line up in every table and tile, whatever their digits. */
@@ -160,8 +162,72 @@
 }
 
 @layer components {
-    /* A hairline eyebrow above a section title: the one place brass appears by default. */
+    /*
+     * One surface, one rule, one way to label a figure. Screens that read as expensive do it by
+     * restraint: a single hairline instead of a border and a shadow, and figures allowed to be large
+     * on a quiet ground rather than each boxed off on its own.
+     */
+
+    /* A small caps label above a title — the one place brass appears by default. */
     .eyebrow {
-        @apply text-xs font-semibold uppercase tracking-[0.12em] text-brass-700;
+        @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-brass-700;
+    }
+
+    /* The name of a screen. */
+    .page-title {
+        @apply font-serif text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px];
+    }
+
+    /* One sentence under it saying what the screen is for. */
+    .page-lede {
+        @apply max-w-2xl text-sm leading-relaxed text-slate-600;
+    }
+
+    /* The label of a figure: quiet, small, never competing with the number. */
+    .field-label {
+        @apply text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500;
+    }
+
+    /* A figure that leads a panel. */
+    .stat-value {
+        @apply font-serif text-[26px] font-semibold leading-none tracking-tight text-slate-900;
+    }
+
+    .stat-note {
+        @apply text-xs leading-snug text-slate-500;
+    }
+
+    /*
+     * A group of figures reading as one object: one surface, whitespace between them rather than a
+     * box around each. Whitespace survives any number of figures; a grid of boxes does not.
+     */
+    .stat-band {
+        @apply grid grid-cols-2 gap-x-6 gap-y-6 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-4 sm:p-6;
+    }
+
+    .stat-band > * {
+        @apply flex min-w-0 flex-col gap-1.5;
+    }
+
+    /* A figure you can open: only its number reacts, so the band stays calm. */
+    a.stat-band-item:hover .stat-value {
+        @apply text-brand-700;
+    }
+
+    /* Navigation that reads as navigation: a rule under the page you are on, not a filled chip. */
+    .tab {
+        @apply inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-1 text-sm font-medium transition-colors;
+    }
+
+    .tab-on {
+        @apply border-brand-600 text-slate-900;
+    }
+
+    .tab-off {
+        @apply border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800;
+    }
+
+    .tab-count {
+        @apply rounded-full px-1.5 text-[11px] font-semibold tabular-nums;
     }
 }

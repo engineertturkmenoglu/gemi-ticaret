@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Contract\DTOs;
 
+use App\Domain\Contract\Enums\CargoHandling;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Contract\Enums\Incoterm;
+use App\Domain\Contract\Enums\IncotermVariant;
 use App\Domain\Contract\Enums\InlandLogistics;
 use App\Domain\Contract\Enums\LaytimeBasis;
 use App\Domain\Contract\Enums\PriceBasis;
@@ -53,5 +55,9 @@ final readonly class ContractData
         public ?string $notes = null,
         // A sale only: who trucks the cargo inland; null follows the Incoterm.
         public ?InlandLogistics $inlandLogistics = null,
+        // A sale or purchase: the qualifier on its Incoterm (FOB stowed & trimmed, free out, liner out).
+        public ?IncotermVariant $incotermVariant = null,
+        // A charter: who loads and discharges the ship (liner, FI, FO, FIO, FIOS, FIOST).
+        public ?CargoHandling $cargoHandling = null,
     ) {}
 }

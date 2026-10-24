@@ -9,12 +9,19 @@ use App\Domain\Anomaly\Services\AnomalyDetectionTrigger;
 use App\Domain\Contract\Actions\LinkContractToOperation;
 use App\Domain\Contract\Actions\SaveContract;
 use App\Domain\Contract\DTOs\ContractData;
+use App\Domain\Contract\Enums\CargoHandling;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Contract\Enums\Incoterm;
+use App\Domain\Contract\Enums\IncotermVariant;
 use App\Domain\Contract\Enums\LaytimeBasis;
 use App\Domain\Contract\Enums\PriceBasis;
 use App\Domain\Document\Enums\DocumentType;
+use App\Domain\Finance\Actions\SaveCost;
+use App\Domain\Finance\Actions\SyncDerivedCosts;
+use App\Domain\Finance\DTOs\CostData;
+use App\Domain\Finance\Enums\CostCategory;
+use App\Domain\Finance\Enums\CostStatus;
 use App\Domain\Integrations\Enums\ScreeningOutcome;
 use App\Domain\Laytime\Actions\SaveLaytimeCalculation;
 use App\Domain\Logistics\Actions\RecordTruckArrival;
@@ -73,7 +80,7 @@ class DemoLiveFleetSeeder extends Seeder
     /**
      * @var list<array{vessel: array{name: string, imo: string, flag: string, mmsi: string, call_sign: string, built: int, dwt: string, gt: int, notes: string},
      *     title: string, commodity: string, from: string, to: string, supplier: string, buyer: string, owner: string|null, quantity: string,
-     *     buy: string, sell: string, sale_incoterm: Incoterm, purchase_incoterm: Incoterm, refs: array{purchase: string, sales: string, charter: string|null, bl: string|null},
+     *     buy: string, sell: string, sale_incoterm: Incoterm, purchase_incoterm: Incoterm, handling: CargoHandling|null, purchase_variant: IncotermVariant|null, freight: string|null, refs: array{purchase: string, sales: string, charter: string|null, bl: string|null},
      *     status: OperationStatus, position: array{lat: float, lng: float, speed: float, course: float, status: string, destination: string, eta_hours: int|null, age_minutes: int}}>
      */
     private const array FLEET = [
@@ -83,6 +90,7 @@ class DemoLiveFleetSeeder extends Seeder
             'title' => 'MV Aegean Pioneer — steam coal', 'commodity' => 'Steam coal', 'from' => 'ITTAR', 'to' => 'TRISK',
             'supplier' => 'Mediterranean Coal Trading', 'buyer' => 'Iskenderun Steel Works', 'owner' => 'Aurora Maritime', 'quantity' => '28000',
             'buy' => '96.8000', 'sell' => '137.5000', 'sale_incoterm' => Incoterm::DAP, 'purchase_incoterm' => Incoterm::FOB,
+            'handling' => CargoHandling::FreeInOutStowed, 'purchase_variant' => IncotermVariant::StowedTrimmed, 'freight' => '18.4000',
             'refs' => ['purchase' => 'MCT-ATL-2026-041', 'sales' => 'ATL-ISC-2026-129', 'charter' => 'CP-AEGEAN-2026-10', 'bl' => 'TAR/ISK/1019'],
             'status' => OperationStatus::Nominated,
             // Laden, south-west of Gavdos on the way east: about 620 nm to go at 12.3 kn.
@@ -94,6 +102,7 @@ class DemoLiveFleetSeeder extends Seeder
             'title' => 'MV Amanos — iron ore fines', 'commodity' => 'Iron ore fines', 'from' => 'ROCND', 'to' => 'TRISK',
             'supplier' => 'Danubia Minerals', 'buyer' => 'Iskenderun Steel Works', 'owner' => 'Marmara Bulk Carriers', 'quantity' => '21500',
             'buy' => '86.4000', 'sell' => '124.7500', 'sale_incoterm' => Incoterm::DAP, 'purchase_incoterm' => Incoterm::FOB,
+            'handling' => CargoHandling::FreeInOutStowed, 'purchase_variant' => null, 'freight' => '16.9000',
             'refs' => ['purchase' => 'DNM-ATL-2026-011', 'sales' => 'ATL-ISC-2026-131', 'charter' => 'CP-AMANOS-2026-10', 'bl' => 'CND/ISK/0204'],
             'status' => OperationStatus::Arrived,
             // At anchor in Iskenderun roads, west of the coal berths, waiting for the Levant Star to finish.
@@ -105,6 +114,7 @@ class DemoLiveFleetSeeder extends Seeder
             'title' => 'MV Ionian Grace — steam coal', 'commodity' => 'Steam coal', 'from' => 'ITTAR', 'to' => 'TRISK',
             'supplier' => 'Mediterranean Coal Trading', 'buyer' => 'Iskenderun Steel Works', 'owner' => 'Aurora Maritime', 'quantity' => '30000',
             'buy' => '97.2000', 'sell' => '137.9000', 'sale_incoterm' => Incoterm::DAP, 'purchase_incoterm' => Incoterm::FOB,
+            'handling' => CargoHandling::Liner, 'purchase_variant' => null, 'freight' => '18.6000',
             'refs' => ['purchase' => 'MCT-ATL-2026-044', 'sales' => 'ATL-ISC-2026-135', 'charter' => 'CP-IONIAN-2026-11', 'bl' => null],
             'status' => OperationStatus::Nominated,
             // Alongside the mineral quay in the Mar Grande, loading.
@@ -116,6 +126,7 @@ class DemoLiveFleetSeeder extends Seeder
             'title' => 'MV Pontic Dawn — wheat', 'commodity' => 'Wheat', 'from' => 'ROCND', 'to' => 'TRMER',
             'supplier' => 'Pontus Agri Trading', 'buyer' => 'Çukurova Flour Mills', 'owner' => null, 'quantity' => '24000',
             'buy' => '251.0000', 'sell' => '264.5000', 'sale_incoterm' => Incoterm::DAP, 'purchase_incoterm' => Incoterm::CFR,
+            'handling' => null, 'purchase_variant' => null, 'freight' => null,
             'refs' => ['purchase' => 'PAT-ATL-2026-023', 'sales' => 'ATL-CUK-2026-009', 'charter' => null, 'bl' => 'CND/MER/0311'],
             'status' => OperationStatus::Discharging,
             // Alongside at Mersin, discharging into trucks for the mill at Tarsus.
@@ -127,6 +138,7 @@ class DemoLiveFleetSeeder extends Seeder
             'title' => 'MV Bosphorus Light — wheat', 'commodity' => 'Wheat', 'from' => 'RUNVS', 'to' => 'TRMER',
             'supplier' => 'Pontus Agri Trading', 'buyer' => 'Çukurova Flour Mills', 'owner' => 'Marmara Bulk Carriers', 'quantity' => '25000',
             'buy' => '238.0000', 'sell' => '262.0000', 'sale_incoterm' => Incoterm::DAP, 'purchase_incoterm' => Incoterm::FOB,
+            'handling' => CargoHandling::Liner, 'purchase_variant' => null, 'freight' => '15.8000',
             'refs' => ['purchase' => 'PAT-ATL-2026-026', 'sales' => 'ATL-CUK-2026-011', 'charter' => 'CP-BOSPHORUS-2026-11', 'bl' => null],
             'status' => OperationStatus::Planned,
             // In ballast, just out of the Bosporus heading north-east for Novorossiysk.
@@ -160,7 +172,7 @@ class DemoLiveFleetSeeder extends Seeder
     /**
      * @param  array{vessel: array{name: string, imo: string, flag: string, mmsi: string, call_sign: string, built: int, dwt: string, gt: int, notes: string},
      *     title: string, commodity: string, from: string, to: string, supplier: string, buyer: string, owner: string|null, quantity: string,
-     *     buy: string, sell: string, sale_incoterm: Incoterm, purchase_incoterm: Incoterm, refs: array{purchase: string, sales: string, charter: string|null, bl: string|null},
+     *     buy: string, sell: string, sale_incoterm: Incoterm, purchase_incoterm: Incoterm, handling: CargoHandling|null, purchase_variant: IncotermVariant|null, freight: string|null, refs: array{purchase: string, sales: string, charter: string|null, bl: string|null},
      *     status: OperationStatus, position: array{lat: float, lng: float, speed: float, course: float, status: string, destination: string, eta_hours: int|null, age_minutes: int}}  $spec
      */
     private function operation(Company $atlas, array $spec, CarbonImmutable $now): Operation
@@ -206,6 +218,7 @@ class DemoLiveFleetSeeder extends Seeder
         if ($spec['status'] === OperationStatus::Arrived) {
             app(SaveLaytimeCalculation::class)($commercial, $operation, PortSide::Discharge);
         }
+        $this->costs($operation, $spec, $now);
         $this->sighting($atlas, $vessel, $spec['position'], $now);
 
         return $operation;
@@ -266,7 +279,7 @@ class DemoLiveFleetSeeder extends Seeder
 
     /**
      * @param  array{vessel: array<string, mixed>, title: string, commodity: string, from: string, to: string, supplier: string, buyer: string, owner: string|null, quantity: string,
-     *     buy: string, sell: string, sale_incoterm: Incoterm, purchase_incoterm: Incoterm, refs: array{purchase: string, sales: string, charter: string|null, bl: string|null},
+     *     buy: string, sell: string, sale_incoterm: Incoterm, purchase_incoterm: Incoterm, handling: CargoHandling|null, purchase_variant: IncotermVariant|null, freight: string|null, refs: array{purchase: string, sales: string, charter: string|null, bl: string|null},
      *     status: OperationStatus, position: array<string, mixed>}  $spec
      * @return list<ContractData>
      */
@@ -284,6 +297,7 @@ class DemoLiveFleetSeeder extends Seeder
                 quantity: $spec['quantity'], quantityUnit: UnitOfMeasure::MetricTonne, quantityTolerancePct: '10',
                 priceBasis: PriceBasis::Fixed, unitPrice: $spec['buy'], priceCurrency: 'USD', priceUnit: UnitOfMeasure::MetricTonne,
                 notes: $grain ? 'GAFTA terms, quality and weight final at the load port. Payment against documents.' : 'Fixed price, payment 30 days from bill of lading.',
+                incotermVariant: $spec['purchase_variant'],
             ),
             new ContractData(
                 type: ContractType::Sales, reference: $spec['refs']['sales'], status: ContractStatus::Active, counterparty: $this->party($spec['buyer']),
@@ -301,7 +315,10 @@ class DemoLiveFleetSeeder extends Seeder
                 laycanStart: $laycanStart, laycanEnd: $laycanEnd, quantity: $spec['quantity'], quantityUnit: UnitOfMeasure::MetricTonne, quantityTolerancePct: '5',
                 dischargeRate: $grain ? '4000' : '8000', dischargeRateUnit: UnitOfMeasure::MetricTonne, laytimeBasis: LaytimeBasis::Shinc, noticeTimeHours: 6,
                 demurrageRatePerDay: $grain ? '11500' : '15000', despatchRatePerDay: $grain ? '5750' : '7500', demurrageCurrency: 'USD', claimTimeBarDays: 90,
-                notes: 'Gencon 94, freight on bill of lading quantity, demurrage per day pro rata.',
+                notes: $spec['handling'] === CargoHandling::Liner
+                    ? 'Gencon 94, liner terms: the owners load and discharge. Freight on bill of lading quantity, demurrage per day pro rata.'
+                    : 'Gencon 94, FIOS: loading, stowing and discharge for charterers\' account. Freight on bill of lading quantity, demurrage per day pro rata.',
+                cargoHandling: $spec['handling'],
             );
         }
 
@@ -398,6 +415,42 @@ class DemoLiveFleetSeeder extends Seeder
                 ));
             }
             $departed = $departed->addMinutes(12);
+        }
+    }
+
+    /**
+     * What is already booked for ships that have loaded: the freight on the bill of lading, the cargo insurance a
+     * delivered sale needs, and — once she is in port — the stevedores and the haulage we expect to pay.
+     *
+     * @param  array{status: OperationStatus, quantity: string, freight: string|null, owner: string|null, sell: string, refs: array{bl: string|null}}  $spec
+     */
+    private function costs(Operation $operation, array $spec, CarbonImmutable $now): void
+    {
+        if ($spec['refs']['bl'] === null) {
+            return; // not loaded yet: nothing is owed
+        }
+        $finance = $this->user('finance');
+        $tonnes = BigDecimal::of($spec['quantity']);
+        $book = fn (CostCategory $category, CostStatus $status, string $description, BigDecimal $amount, string $counterparty) => app(SaveCost::class)($finance, $operation, new CostData(
+            category: $category, status: $status, description: $description, amount: (string) $amount->toScale(4, RoundingMode::HalfUp), currency: 'USD',
+            incurredOn: $now->subDay()->startOfDay(), counterparty: $this->party($counterparty),
+        ));
+
+        if ($spec['freight'] !== null && $spec['owner'] !== null) {
+            $book(CostCategory::Freight, CostStatus::Confirmed, sprintf('Voyage charter freight, %s t at %s USD/t', number_format((int) $spec['quantity']), rtrim(rtrim($spec['freight'], '0'), '.')),
+                $tonnes->multipliedBy($spec['freight']), $spec['owner']);
+        }
+        $book(CostCategory::Insurance, CostStatus::Confirmed, 'Cargo insurance to destination, ICC (A), 110 % of value', $tonnes->multipliedBy($spec['sell'])->multipliedBy('0.00077'), 'Ege Freight Brokers');
+
+        if (in_array($spec['status'], [OperationStatus::Arrived, OperationStatus::Discharging], true)) {
+            $book(CostCategory::Stevedoring, CostStatus::Estimated, 'Discharge gangs (and load-port trimming where the charter is FIOS), estimate', $tonnes->multipliedBy('2.40'), 'Körfez Stevedoring');
+        }
+        if ($spec['status'] === OperationStatus::Arrived) {
+            // Not discharging yet, so no trucks to derive it from: the tariff times the cargo.
+            $book(CostCategory::InlandTransport, CostStatus::Estimated, 'Haulage port → stockyard at the 2026 tariff, estimate', $tonnes->multipliedBy('12.50'), 'Anadolu Lojistik');
+        }
+        if ($spec['status'] === OperationStatus::Discharging) {
+            app(SyncDerivedCosts::class)($finance, $operation);
         }
     }
 

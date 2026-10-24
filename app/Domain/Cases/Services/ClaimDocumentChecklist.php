@@ -6,7 +6,6 @@ namespace App\Domain\Cases\Services;
 
 use App\Domain\Cases\Enums\CaseType;
 use App\Domain\Cases\Enums\ClaimDirection;
-use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Document\Enums\DocumentType;
 use App\Models\CaseFile;
 use App\Models\Document;
@@ -28,7 +27,7 @@ final class ClaimDocumentChecklist
 
         $required = [DocumentType::StatementOfFacts, DocumentType::NoticeOfReadiness];
         $contractType = $case->loadMissing('contract')->contract?->contract_type;
-        $required[] = in_array($contractType, [ContractType::VoyageCharter, ContractType::ContractOfAffreightment], true) ? DocumentType::CharterParty : null;
+        $required[] = $contractType?->isCharter() === true ? DocumentType::CharterParty : null;
         if ($case->direction === ClaimDirection::Receivable) {
             $required[] = DocumentType::Invoice;
         }

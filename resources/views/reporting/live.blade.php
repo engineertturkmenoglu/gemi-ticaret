@@ -14,7 +14,7 @@
     $contractTone = fn (App\Domain\Contract\Enums\ContractType $type): string => match ($type) {
         App\Domain\Contract\Enums\ContractType::Purchase => 'bg-violet-50 text-violet-700 ring-violet-200',
         App\Domain\Contract\Enums\ContractType::Sales => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-        App\Domain\Contract\Enums\ContractType::VoyageCharter, App\Domain\Contract\Enums\ContractType::ContractOfAffreightment => 'bg-sky-50 text-sky-700 ring-sky-200',
+        App\Domain\Contract\Enums\ContractType::VoyageCharter, App\Domain\Contract\Enums\ContractType::ContractOfAffreightment, App\Domain\Contract\Enums\ContractType::TimeCharter => 'bg-sky-50 text-sky-700 ring-sky-200',
         default => 'bg-slate-100 text-slate-700 ring-slate-200',
     };
     $statusBand = fn (OperationStatus $status): string => match ($status) {

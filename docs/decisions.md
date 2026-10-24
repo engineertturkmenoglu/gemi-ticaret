@@ -1426,3 +1426,27 @@ every element's resting state is its finished state, reveal classes are applied 
 `prefers-reduced-motion: reduce` nothing moves — so the content is complete without JavaScript and without motion.
 The welcome page adds where money leaks (illustrative amounts, labelled as such), who it is for, a day with CargoFlow
 and an FAQ; the sign-in side cycles product facts, never testimonials attributed to people. No external libraries.
+
+## ADR-081 — Who pays what: the terms read like a desk reads them, against the costs booked
+
+**Context.** Incoterms were stored but only decided the inland logistics (ADR-079). A trader still had to work out
+by hand whether freight, insurance, loading, discharge and customs were theirs — and nothing noticed a missing
+freight cost under a CFR sale, or a freight cost booked under a CIF purchase where the supplier pays it.
+
+**Decision.**
+- Contracts gain the bulk qualifiers a desk writes after a term: an **Incoterm variant** on sales and purchases (ST —
+  stowed and trimmed, FO — free out, liner out) and **cargo-handling terms** on charters (liner, FI, FO, FIO, FIOS,
+  FIOST). A **time charter** contract type joins voyage charter and COA (`ContractType::isCharter()`).
+- `CostResponsibility` decides, per operation, who pays each element from the purchase and sale terms, the charter
+  and the logistics model: **freight** (ours under any charter we hold; the supplier's under a C/D purchase; the
+  buyer's under E/F sales; ours when we buy E/F and sell C/D), **insurance** (ours and compulsory when we sell
+  CIF/CIP over a non-CIF purchase; advisable under D-terms; otherwise the buyer's), **loading** (ours under
+  EXW/FCA/FAS, and the trimming under plain FOB on a free-in charter; else the supplier's), **discharge** (ours under
+  D-terms; the buyer's under E/F or FO; otherwise the charter's FO/FIO/FIOS/FIOST decide), **inland transport** (the
+  logistics model) and **customs** (ours only under DDP).
+- Each element is held against the costs recorded in its categories: ours and none booked → *missing* (*pending*
+  before the ship arrives), the other side's yet booked → *possibly double*, undecidable for a missing term →
+  *term missing*. Loading and discharge share the stevedoring category, so a line is not called double while the
+  other side of it is ours. Nothing is booked or removed — it is a reading.
+- Shown as "Who pays what" on the costs and P&L screens; the operation overview carries a warning that links there,
+  for readers who may open the costs.

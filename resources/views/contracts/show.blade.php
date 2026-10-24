@@ -5,7 +5,8 @@
         __('contracts.fields.counterparty') => $contract->counterparty->name,
         __('contracts.fields.commodity') => $contract->commodity?->name,
         __('contracts.fields.contract_date') => $contract->contract_date?->isoFormat('D MMM YYYY'),
-        __('contracts.fields.incoterm') => $contract->incoterm?->value,
+        __('contracts.fields.incoterm') => $contract->incoterm ? $contract->incoterm->value.($contract->incoterm_variant ? ' · '.$contract->incoterm_variant->label() : '') : null,
+        __('contracts.fields.cargo_handling') => $contract->cargo_handling?->label(),
         __('contracts.fields.inland_logistics') => $contract->effectiveInlandLogistics() !== null
             ? $contract->effectiveInlandLogistics()->label().($contract->inlandLogisticsStated() ? '' : ' · '.__('contracts.inland_logistics.from_incoterm', ['incoterm' => $contract->incoterm?->value ?? '—']))
             : null,

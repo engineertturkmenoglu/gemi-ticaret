@@ -36,20 +36,25 @@ On demurrage with roughly $28k running (one hour of shifting taken out under cha
 and its reason are on the laytime page), a handful of open exceptions, a quantity variance inside tolerance, a claim
 against a carrier with its time bar nine days out, and a haulage invoice billing 6.4 % above the carrier's own
 tariff. One SOF line was corrected once the agent's signed copy arrived (the revision keeps the old value), and a
-late spreadsheet from Hatay Nakliyat waits on its preview screen with two rows it refuses.
+late spreadsheet from Hatay Nakliyat waits on its preview screen with two rows it refuses. Bought FOB stowed and
+trimmed (the supplier loads), chartered FIOS (the discharge is ours) and sold CFR with inland delivery to the
+stockyard agreed with the buyer — so the trucks are ours, which is what the cost-responsibility panel says.
 
 **MV Levant Star — OP-2026-0002, discharging since this morning.** 30,250 t of steam coal, berthed about 14 hours
 ago. Load-port SOF, the bill of lading and the surveyor's figure 41 t above it, about 50 trips — the last four hours
 arrived as a carrier spreadsheet with two refused rows — a two-hour stop when the steel works' stockyard was full (a
 company-defined SOF event type), an unregistered plate and one short truck. Still inside laytime, but the trucks are
 moving well under the 7,000 t a day the charter party expects. An AI reading of the agent's running SOF proposes
-five lines for the port operator to confirm (one of them is already on the timeline).
+five lines for the port operator to confirm (one of them is already on the timeline). Same CFR-plus-inland-delivery
+sale as the Aurora, but bought plain FOB under a FIOS charter: the trimmers at Taranto were on our account, and that
+cost is booked.
 
 (Its supplier's provisional invoice is approved, so the result page shows the cargo cost against the provisional sale.)
 
 **Wheat spot cargo — OP-2026-0003, planned.** 8,500 t Novorossiysk → Mersin, bought FOB from Pontus Agri Trading and
-sold CFR to Çukurova Flour Mills (the sale is still a draft), the broker's freight indication on file and the costs
-as estimates. No vessel, no ETA and no port agent: nobody has fixed a ship yet, and that is what keeps it on the
+sold CIF free out to Çukurova Flour Mills (the sale is still a draft): we insure the cargo to Mersin, the mill
+discharges and collects. The broker's freight indication is on file and the costs — freight, insurance, surveys —
+are estimates. No vessel, no ETA and no port agent: nobody has fixed a ship yet, and that is what keeps it on the
 attention list.
 
 **A split cargo off two ships — OP-2026-0004, completed yesterday.** One sale of 15,000 t, two vessels: the MV
@@ -77,13 +82,15 @@ existing demo database with `php artisan db:seed --class=DemoLiveFleetSeeder` an
 | OP-2026-0012 | MV Pontic Dawn (Liberia), 24,000 t wheat Constanța → Mersin | discharging | alongside at Mersin, the first trucks on the road to the mill at Tarsus |
 | OP-2026-0013 | MV Bosphorus Light (Marshall Islands), 25,000 t wheat Novorossiysk → Mersin | planned | in ballast just north of the Bosporus, heading for Novorossiysk |
 
-Each has its purchase and sale (and a voyage charter where Atlas fixed the ship), its signed copies, an AIS sighting
-from a few minutes to two hours old, and — where she has loaded — her bill of lading and load port survey.
+Each has its purchase and sale (and a voyage charter where Atlas fixed the ship — FIOS for the Aegean Pioneer and the
+Amanos, liner terms for the Ionian Grace and the Bosphorus Light), its signed copies, an AIS sighting from a few
+minutes to two hours old, and — where she has loaded — her bill of lading, load port survey, freight and insurance.
 
 **Buyer's logistics: MV Euxine Venture — OP-2026-0014, discharging.** 33,000 t of Russian steam coal bought FOB
 Novorossiysk from Azov Black Sea Commodities, carried on a Supramax chartered from Aurora Maritime (CP-EUXINE-2026-10)
 and sold CFR Iskenderun to Hatay Enerji, a power plant that trucks the coal away with its own haulier. The sale leaves
-inland logistics to the Incoterm, so the operation counts as the buyer's logistics and has no trips at all: its
+inland logistics to the Incoterm, so the operation counts as the buyer's logistics and has no trips at all (the charter
+is FIOS, so the stevedores at both ends are ours and estimated; the buyer insures from the rail): its
 progress comes from the port's discharge reports — the agent's every six hours, a surveyor's tally with its PDF, and a
 stevedore figure that counted hold 3 twice and was withdrawn with that reason. About 62 % ashore after two days, around
 10 kt a day, finishing in a little over a day, still inside laytime.
@@ -92,15 +99,15 @@ stevedore figure that counted hold 3 twice and was withdrawn with that reason. A
 
 | Reference | Voyage | Finished | Result | What to look at |
 |---|---|---|---|---|
-| OP-2025-0001 | MV Kilikya, 6,000 t steam coal | ~300 days ago | ≈ +36.8k USD (4.5 %) | despatch owed to the buyer under the sale |
-| OP-2026-0006 | MV Ege Trader, 5,500 t iron ore fines from Constanța | ~215 days ago | ≈ +22.6k USD (3.4 %) | a second commodity on the same berth |
-| OP-2026-0007 | MV Toros, 6,500 t steam coal | ~150 days ago | ≈ −6.6k USD (−0.8 %) | sold forward before the market rose; $11,250 demurrage claimed, settled at 85 % and paid — still a small loss |
-| OP-2026-0008 | MV Ege Trader, 5,000 t steam coal | ~33 days ago | ≈ +21.1k USD (3.0 %) | a $1,750 demurrage claim still being argued |
+| OP-2025-0001 | MV Kilikya, 6,000 t steam coal | ~300 days ago | ≈ +36.3k USD (4.5 %) | despatch owed to the buyer under the sale |
+| OP-2026-0006 | MV Ege Trader, 5,500 t iron ore fines from Constanța | ~215 days ago | ≈ +22.1k USD (3.3 %) | a second commodity on the same berth |
+| OP-2026-0007 | MV Toros, 6,500 t steam coal | ~150 days ago | ≈ −7.3k USD (−0.9 %) | sold forward before the market rose; $11,250 demurrage claimed, settled at 85 % and paid — still a small loss |
+| OP-2026-0008 | MV Ege Trader, 5,000 t steam coal | ~33 days ago | ≈ +20.6k USD (3.0 %) | a $1,750 demurrage claim still being argued |
 
-The other finished voyages: the MV Ege Trader's Q2 cargo (OP-2026-0005) made ≈ +65k USD (4.0 %) and the split cargo
-(OP-2026-0004) ≈ +86.0k USD (4.2 %), including ≈ 11.3k USD of demurrage the buyer owes under the sale. The finished cargoes are sold delivered at the steel works (DAP): Atlas ships,
-discharges and trucks them, so the price carries freight, port costs and about 12 USD/t of haulage on top of the
-purchase price.
+The other finished voyages: the MV Ege Trader's Q2 cargo (OP-2026-0005) made ≈ +63.8k USD (3.9 %) and the split cargo
+(OP-2026-0004) ≈ +84.5k USD (4.1 %), including ≈ 11.3k USD of demurrage the buyer owes under the sale. The finished cargoes are sold delivered at the steel works (DAP): Atlas ships,
+discharges, insures and trucks them, so the price carries freight, port costs, insurance and about 12 USD/t of
+haulage on top of the purchase price.
 
 **Around them:** a year of central bank rates (USD/TRY from about 34 to 41) so every lira cost converts at its own
 date and the P&L's FX line has something to say; last year's and this year's carrier tariffs; tolerance profiles for

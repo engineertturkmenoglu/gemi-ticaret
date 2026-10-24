@@ -3,6 +3,19 @@
 declare(strict_types=1);
 
 return [
+    'incoterm_variants' => [
+        'stowed_trimmed' => 'ST — stowed and trimmed',
+        'free_out' => 'FO — free out (buyer discharges)',
+        'liner_out' => 'Liner out — discharge in the freight',
+    ],
+    'cargo_handling_terms' => [
+        'liner' => 'Liner — owner loads and discharges',
+        'fi' => 'FI — charterer loads',
+        'fo' => 'FO — charterer discharges',
+        'fio' => 'FIO — charterer loads and discharges',
+        'fios' => 'FIOS — plus stowing',
+        'fiost' => 'FIOST — plus stowing and trimming',
+    ],
     'inland_logistics' => [
         'ours' => 'Ours — we truck it to the buyer',
         'buyer' => 'The buyer\'s — collected at the port',
@@ -34,6 +47,8 @@ return [
         'laytime' => 'Laytime & demurrage',
     ],
     'fields' => [
+        'incoterm_variant' => 'Incoterm qualifier',
+        'cargo_handling' => 'Loading/discharge terms (charter)',
         'inland_logistics' => 'Inland logistics',
         'contract_type' => 'Type',
         'reference' => 'Contract number',
@@ -67,6 +82,8 @@ return [
         'operation' => 'Operation',
     ],
     'hints' => [
+        'incoterm_variant' => 'Sale or purchase: FOB ST (stowed & trimmed), FO (discharge for the buyer), liner terms.',
+        'cargo_handling' => 'Charter: who loads and discharges — liner (owner), FI, FO, FIO, FIOS, FIOST (charterer).',
         'inland_logistics' => 'Sales only: who trucks the cargo from the discharge port. Left empty, the Incoterm decides — FOB, CFR, CIF and the like leave it to the buyer; DAP, DDP and the like make it ours.',
         'unit_price' => 'For a charter party this is the freight rate; it values deadfreight.',
         'laytime_allowed_hours' => 'Fixed allowance. Leave empty to use cargo quantity ÷ discharge rate per day.',
@@ -75,6 +92,7 @@ return [
         'quantity_tolerance_pct' => 'More-or-less option, e.g. 10 for ±10 %.',
     ],
     'types' => [
+        'time_charter' => 'Time charter',
         'sales' => 'Sales contract',
         'purchase' => 'Purchase contract',
         'voyage_charter' => 'Voyage charter party',

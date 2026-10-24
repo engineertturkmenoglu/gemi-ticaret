@@ -46,7 +46,7 @@ final class DemoDocuments
     {
         $contract->loadMissing(['counterparty', 'commodity', 'loadPort', 'dischargePort']);
         $type = match ($contract->contract_type) {
-            ContractType::VoyageCharter, ContractType::ContractOfAffreightment => DocumentType::CharterParty,
+            ContractType::VoyageCharter, ContractType::ContractOfAffreightment, ContractType::TimeCharter => DocumentType::CharterParty,
             ContractType::Purchase => DocumentType::PurchaseContract,
             ContractType::Sales => DocumentType::SalesContract,
             ContractType::Logistics => DocumentType::Other,

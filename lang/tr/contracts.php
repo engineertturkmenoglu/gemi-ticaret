@@ -3,6 +3,19 @@
 declare(strict_types=1);
 
 return [
+    'incoterm_variants' => [
+        'stowed_trimmed' => 'ST — istifli ve tıraşlı',
+        'free_out' => 'FO — boşaltma alıcıya',
+        'liner_out' => 'Liner out — boşaltma navlunda',
+    ],
+    'cargo_handling_terms' => [
+        'liner' => 'Liner — yükleme ve boşaltma armatörde',
+        'fi' => 'FI — yükleme kiracıda',
+        'fo' => 'FO — boşaltma kiracıda',
+        'fio' => 'FIO — yükleme ve boşaltma kiracıda',
+        'fios' => 'FIOS — + istif',
+        'fiost' => 'FIOST — + istif ve tıraş',
+    ],
     'inland_logistics' => [
         'ours' => 'Bizde — alıcıya biz taşıyoruz',
         'buyer' => 'Alıcıda — limandan teslim alıyor',
@@ -34,6 +47,8 @@ return [
         'laytime' => 'Starya ve demuraj',
     ],
     'fields' => [
+        'incoterm_variant' => 'Incoterm varyantı',
+        'cargo_handling' => 'Yükleme/boşaltma şartı (çarter)',
         'inland_logistics' => 'Kara lojistiği',
         'contract_type' => 'Tip',
         'reference' => 'Sözleşme numarası',
@@ -67,6 +82,8 @@ return [
         'operation' => 'Operasyon',
     ],
     'hints' => [
+        'incoterm_variant' => 'Satış veya alım: FOB ST (istifli/tıraşlı), FO (boşaltma alıcıya), liner şartları.',
+        'cargo_handling' => 'Çarter: yükleme ve boşaltmayı kim yapar — liner (armatör), FI, FO, FIO, FIOS, FIOST (kiracı).',
         'inland_logistics' => 'Yalnızca satış: yükü tahliye limanından kim taşıyor. Boş bırakılırsa Incoterm belirler — FOB, CFR, CIF gibi şartlarda alıcıya, DAP, DDP gibi şartlarda bize aittir.',
         'unit_price' => 'Çarter partide bu navlun oranıdır; deadfreight bununla değerlenir.',
         'laytime_allowed_hours' => 'Sabit süre. Boş bırakılırsa yük miktarı ÷ günlük tahliye hızı kullanılır.',
@@ -75,6 +92,7 @@ return [
         'quantity_tolerance_pct' => 'Fazla-eksik opsiyonu, ör. ±%10 için 10.',
     ],
     'types' => [
+        'time_charter' => 'Zaman çarteri (time charter)',
         'sales' => 'Satış sözleşmesi',
         'purchase' => 'Alım sözleşmesi',
         'voyage_charter' => 'Sefer çarter partisi',

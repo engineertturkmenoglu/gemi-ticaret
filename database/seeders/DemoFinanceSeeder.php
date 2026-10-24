@@ -167,7 +167,8 @@ class DemoFinanceSeeder extends Seeder
             [CostCategory::Stevedoring, CostStatus::Estimated, 'Discharge gangs, 6 shifts estimated', '57600.0000', 'USD', 'Körfez Stevedoring'],
             [CostCategory::Survey, CostStatus::Confirmed, 'Draft surveys at both ends', '4600.0000', 'USD', 'Levant Survey Services'],
             [CostCategory::Agency, CostStatus::Estimated, 'Agency fee', '2750.0000', 'USD', 'Hatay Port Agency'],
-            [CostCategory::Insurance, CostStatus::Confirmed, 'Cargo insurance, ICC (A), 110 % of CFR value', '6120.0000', 'USD', 'Ege Freight Brokers'],
+            // FIOS charter: the trimmers at Taranto were on our account.
+            [CostCategory::Stevedoring, CostStatus::Confirmed, 'Trimming at Taranto (FIOS, charterers\' account)', '9075.0000', 'USD', 'Körfez Stevedoring'],
         ] as [$category, $status, $description, $amount, $currency, $counterparty]) {
             app(SaveCost::class)($finance, $levant, new CostData(category: $category, status: $status, description: $description,
                 amount: $amount, currency: $currency, incurredOn: $today->subDay(), counterparty: $party($counterparty)));
@@ -206,6 +207,8 @@ class DemoFinanceSeeder extends Seeder
             [CostCategory::Stevedoring, CostStatus::Confirmed, 'Discharge gangs, both ships', '41250.0000', 'USD', 'Körfez Stevedoring', 1],
             [CostCategory::Survey, CostStatus::Confirmed, 'Four draft surveys', '6800.0000', 'USD', 'Levant Survey Services', 1],
             [CostCategory::Agency, CostStatus::Confirmed, 'Agency fee, two calls', '4800.0000', 'USD', 'Hatay Port Agency', 1],
+            // Sold delivered at the stockyard, so the cargo travels at our risk until it is there.
+            [CostCategory::Insurance, CostStatus::Confirmed, 'Cargo insurance to the steel works, ICC (A), 110 % of value', '1580.0000', 'USD', 'Ege Freight Brokers', 9],
         ] as [$category, $status, $description, $amount, $currency, $counterparty, $daysBack]) {
             app(SaveCost::class)($finance, $split, new CostData(category: $category, status: $status, description: $description,
                 amount: $amount, currency: $currency, incurredOn: $today->subDays($daysBack), counterparty: $party($counterparty)));

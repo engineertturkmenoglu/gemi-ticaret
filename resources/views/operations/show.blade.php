@@ -38,6 +38,13 @@
         </div>
     @endif
 
+    @if (($costWarnings ?? 0) > 0)
+        <a href="{{ route('operations.costs.index', $operation) }}#cost-responsibility" class="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 hover:bg-red-100" data-cost-warnings="{{ $costWarnings }}">
+            <span>⚠ {{ trans_choice('finance.responsibility.attention', $costWarnings, ['count' => $costWarnings]) }} — {{ __('finance.responsibility.title') }}</span>
+            <span aria-hidden="true">→</span>
+        </a>
+    @endif
+
     @if ($suggestion && $suggestionEvidence)
         @can('transition', $operation)
             <div class="flex flex-col gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 sm:flex-row sm:items-center sm:justify-between">

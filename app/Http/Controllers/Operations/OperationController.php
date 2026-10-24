@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Operations;
 
 use App\Domain\Counterparty\Enums\CounterpartyType;
+use App\Domain\Finance\Services\CostResponsibility;
 use App\Domain\Logistics\Services\CargoChainReport;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Operation\Actions\SaveOperation;
@@ -23,6 +24,7 @@ use App\Domain\Time\Services\DisplayTime;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Operations\OperationRequest;
 use App\Models\Commodity;
+use App\Models\Cost;
 use App\Models\Counterparty;
 use App\Models\Operation;
 use App\Models\Port;
@@ -137,7 +139,7 @@ final class OperationController extends Controller
         return redirect()->route('operations.show', $operation)->with('status', __('operations.flash.created', ['reference' => $operation->reference]));
     }
 
-    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention, PortCallProgress $progress, StatusSuggestion $suggestion, OperationProgressReport $report, CargoChainReport $chain, OperationVesselRegistry $vessels, OperationLifecycle $lifecycle): View
+    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention, PortCallProgress $progress, StatusSuggestion $suggestion, OperationProgressReport $report, CargoChainReport $chain, OperationVesselRegistry $vessels, OperationLifecycle $lifecycle, CostResponsibility $responsibility): View
     {
         Gate::authorize('view', $operation);
 
@@ -168,6 +170,10 @@ final class OperationController extends Controller
             'suggestion' => $suggestion->next($operation, $discharge),
             'suggestionEvidence' => $suggestion->evidence($discharge),
             'progress' => $report->for($operation),
+            // Costs that are ours but missing, or theirs yet booked — counted for a reader who may open the costs.
+            'costWarnings' => Gate::allows('view', [Cost::class, $operation])
+                ? count(array_filter($responsibility->for($operation), fn ($line) => $line->needsAttention()))
+                : null,
             ...$lifecycle->for($operation),
             'chain' => $chain->for($operation),
             ...$this->positions($operation),

@@ -12,6 +12,7 @@ enum ContractType: string
     case Purchase = 'purchase';
     case VoyageCharter = 'voyage_charter';
     case ContractOfAffreightment = 'coa';
+    case TimeCharter = 'time_charter';
     case Logistics = 'logistics';
 
     /**
@@ -24,9 +25,17 @@ enum ContractType: string
         return match ($this) {
             self::Sales => [CounterpartyType::Buyer],
             self::Purchase => [CounterpartyType::Supplier],
-            self::VoyageCharter, self::ContractOfAffreightment => [CounterpartyType::Shipowner, CounterpartyType::Charterer],
+            self::VoyageCharter, self::ContractOfAffreightment, self::TimeCharter => [CounterpartyType::Shipowner, CounterpartyType::Charterer],
             self::Logistics => [CounterpartyType::Carrier],
         };
+    }
+
+    /**
+     * A contract for the ship herself — voyage, contract of affreightment or time charter: we pay the freight or hire.
+     */
+    public function isCharter(): bool
+    {
+        return in_array($this, [self::VoyageCharter, self::ContractOfAffreightment, self::TimeCharter], true);
     }
 
     public function label(): string

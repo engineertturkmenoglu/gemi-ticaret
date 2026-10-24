@@ -14,6 +14,8 @@
                 <x-select name="counterparty" :label="__('contracts.fields.counterparty')" :options="$counterparties" :selected="$contract?->counterparty->ulid" :placeholder="''" required />
                 <x-input name="contract_date" type="date" :label="__('contracts.fields.contract_date')" :value="$contract?->contract_date?->format('Y-m-d')" optional />
                 <x-select name="incoterm" :label="__('contracts.fields.incoterm')" :options="$incoterms" :selected="$contract?->incoterm?->value" :placeholder="__('ui.none')" />
+                <x-select name="incoterm_variant" :label="__('contracts.fields.incoterm_variant')" :options="$incotermVariantOptions" :selected="$contract?->incoterm_variant?->value" :placeholder="__('ui.none')" :hint="__('contracts.hints.incoterm_variant')" />
+                <x-select name="cargo_handling" :label="__('contracts.fields.cargo_handling')" :options="$cargoHandlingOptions" :selected="$contract?->cargo_handling?->value" :placeholder="__('ui.none')" :hint="__('contracts.hints.cargo_handling')" />
                 <x-select name="inland_logistics" :label="__('contracts.fields.inland_logistics')" :options="$inlandLogisticsOptions" :selected="$contract?->inland_logistics?->value" :placeholder="__('contracts.inland_logistics.follow_incoterm')" :hint="__('contracts.hints.inland_logistics')" />
             </div>
         </x-card>

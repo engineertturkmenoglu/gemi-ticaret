@@ -284,6 +284,8 @@ class DemoVoyageHistorySeeder extends Seeder
                 [CostCategory::Stevedoring, 'Discharge gangs', $v['stevedoring'], 'USD', 'Körfez Stevedoring'],
                 [CostCategory::Survey, 'Draft surveys at both ends', '3600.0000', 'USD', 'Levant Survey Services'],
                 [CostCategory::Agency, 'Agency fee', '2250.0000', 'USD', 'Hatay Port Agency'],
+                // Sold delivered at the stockyard: the cargo is at our risk until it is there, 0.07 % on 110 % of its value.
+                [CostCategory::Insurance, 'Cargo insurance to the steel works, ICC (A)', (string) BigDecimal::of($v['bl'])->multipliedBy($v['sell'])->multipliedBy('0.00077')->toScale(0, RoundingMode::HalfUp)->toScale(4), 'USD', 'Ege Freight Brokers'],
             ] as [$category, $description, $amount, $currency, $counterparty]) {
                 app(SaveCost::class)($finance, $operation, new CostData(category: $category, status: CostStatus::Settled, description: $description,
                     amount: $amount, currency: $currency, incurredOn: $completed->startOfDay(), counterparty: $this->party($counterparty)));

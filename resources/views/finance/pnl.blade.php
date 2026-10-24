@@ -124,5 +124,7 @@
         @endif
     @endforeach
 
+    @include('finance.partials.responsibility')
+
     <p class="text-xs text-slate-500">{{ __('finance.pnl.footnote') }}</p>
 </x-layouts.app>

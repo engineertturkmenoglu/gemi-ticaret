@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Finance;
 
+use App\Domain\Finance\Services\CostResponsibility;
 use App\Domain\Finance\Services\OperationPnl;
 use App\Http\Controllers\Controller;
 use App\Models\Cost;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Gate;
 
 final class PnlController extends Controller
 {
-    public function show(Request $request, Operation $operation, OperationPnl $pnl, TenantContext $tenant): View
+    public function show(Request $request, Operation $operation, OperationPnl $pnl, TenantContext $tenant, CostResponsibility $responsibility): View
     {
         Gate::authorize('view', [Cost::class, $operation]);
 
@@ -27,6 +28,7 @@ final class PnlController extends Controller
         $asOf = isset($input['as_of']) ? CarbonImmutable::parse($input['as_of'], 'UTC')->startOfDay() : $today;
 
         return view('finance.pnl', [
+            'responsibility' => $responsibility->for($operation),
             'operation' => $operation->loadMissing(['vessel', 'commodity']),
             'pnl' => $pnl->for($operation, $company->reporting_currency, $asOf),
             'asOf' => $asOf,

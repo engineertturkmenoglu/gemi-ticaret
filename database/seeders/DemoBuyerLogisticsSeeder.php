@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use App\Domain\Contract\Actions\LinkContractToOperation;
 use App\Domain\Contract\Actions\SaveContract;
 use App\Domain\Contract\DTOs\ContractData;
+use App\Domain\Contract\Enums\CargoHandling;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Contract\Enums\Incoterm;
@@ -18,6 +19,10 @@ use App\Domain\Counterparty\DTOs\ContactData;
 use App\Domain\Counterparty\DTOs\CounterpartyData;
 use App\Domain\Counterparty\Enums\CounterpartyType;
 use App\Domain\Document\Enums\DocumentType;
+use App\Domain\Finance\Actions\SaveCost;
+use App\Domain\Finance\DTOs\CostData;
+use App\Domain\Finance\Enums\CostCategory;
+use App\Domain\Finance\Enums\CostStatus;
 use App\Domain\Integrations\Enums\ScreeningOutcome;
 use App\Domain\Laytime\Actions\SaveLaytimeCalculation;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
@@ -138,7 +143,8 @@ class DemoBuyerLogisticsSeeder extends Seeder
                     quantity: self::BL, quantityUnit: UnitOfMeasure::MetricTonne, quantityTolerancePct: '5',
                     dischargeRate: '10000', dischargeRateUnit: UnitOfMeasure::MetricTonne, laytimeBasis: LaytimeBasis::Shinc, noticeTimeHours: 6,
                     demurrageRatePerDay: '17500', despatchRatePerDay: '8750', demurrageCurrency: 'USD', claimTimeBarDays: 90,
-                    notes: 'Gencon 94. Freight 21.75 USD/t on bill of lading quantity via the Turkish Straits. Discharge 10,000 t per day SHINC.',
+                    notes: 'Gencon 94, FIOS. Freight 21.75 USD/t on bill of lading quantity via the Turkish Straits. Loading, stowing and discharge for charterers\' account. Discharge 10,000 t per day SHINC.',
+                    cargoHandling: CargoHandling::FreeInOutStowed,
                 ),
                 new ContractData(
                     type: ContractType::Sales, reference: 'ATL-HEN-2026-014', status: ContractStatus::Active, counterparty: $buyer, commodity: $coal,
@@ -146,7 +152,7 @@ class DemoBuyerLogisticsSeeder extends Seeder
                     laycanStart: $loaded->subDays(3)->startOfDay(), laycanEnd: $loaded->addDay()->startOfDay(),
                     quantity: self::BL, quantityUnit: UnitOfMeasure::MetricTonne, quantityTolerancePct: '10',
                     priceBasis: PriceBasis::Fixed, unitPrice: '108.2500', priceCurrency: 'USD', priceUnit: UnitOfMeasure::MetricTonne,
-                    notes: 'CFR Iskenderun, free out. Risk passes at the ship\'s rail; the buyer arranges discharge receipt and its own inland haulage to the plant. Bill of lading weight governs.',
+                    notes: 'CFR Iskenderun. Risk passes at the ship\'s rail; discharge is ours under the charter, and the buyer collects ex-quay with its own haulier to the plant. Bill of lading weight governs.',
                 ),
             ] as $data) {
                 $contract = app(SaveContract::class)($data);
@@ -199,6 +205,7 @@ class DemoBuyerLogisticsSeeder extends Seeder
         $this->dischargeReports($operation, $commenced, $now, $type);
 
         app(SaveLaytimeCalculation::class)($commercial, $operation, PortSide::Discharge);
+        $this->costs($operation, $loaded, $commenced);
         $this->sighting($atlas, $vessel, $now);
     }
 
@@ -258,6 +265,24 @@ class DemoBuyerLogisticsSeeder extends Seeder
             }
             $record((float) $hours, DischargeReportSource::Agent, $hours === 18 ? 'Weather stop, grabs idle since the last report.' : null);
         }
+    }
+
+    /**
+     * Freight on the bill of lading and the stevedores at Iskenderun: under FIOS the discharge is ours even though the
+     * buyer trucks the coal away. The supplier's FOB loading needs nothing from us; the buyer insures from the rail (CFR).
+     */
+    private function costs(Operation $operation, CarbonImmutable $loaded, CarbonImmutable $commenced): void
+    {
+        $finance = $this->user('finance');
+        app(SaveCost::class)($finance, $operation, new CostData(
+            category: CostCategory::Freight, status: CostStatus::Confirmed, description: 'Voyage charter freight, 33,000 t at 21.75 USD/t',
+            amount: '717750.0000', currency: 'USD', incurredOn: $loaded->startOfDay(), counterparty: $this->party('Aurora Maritime'),
+            quantity: Quantity::of(self::BL, UnitOfMeasure::MetricTonne), unitRate: '21.7500', unit: UnitOfMeasure::MetricTonne->value,
+        ));
+        app(SaveCost::class)($finance, $operation, new CostData(
+            category: CostCategory::Stevedoring, status: CostStatus::Estimated, description: 'Trimming at Novorossiysk and discharge gangs at Iskenderun, FIOS (charterers\' account), estimate',
+            amount: '72600.0000', currency: 'USD', incurredOn: $commenced->startOfDay(), counterparty: $this->party('Körfez Stevedoring'),
+        ));
     }
 
     private function supplier(): Counterparty

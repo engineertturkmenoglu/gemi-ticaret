@@ -35,6 +35,8 @@
         <x-stat :label="__('finance.derived_lines')" :value="$lines->where('source', '!=', CostSource::Manual)->count()" />
     </dl>
 
+    @include('finance.partials.responsibility')
+
     <x-card :title="__('finance.by_category')">
         @if ($byCategory === [])
             <p class="text-sm text-slate-500" data-empty>{{ __('finance.no_costs') }}</p>

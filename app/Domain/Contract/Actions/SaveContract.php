@@ -39,6 +39,9 @@ final class SaveContract
             'incoterm' => $data->incoterm,
             // Only a sale says who trucks the cargo inland.
             'inland_logistics' => $data->type === ContractType::Sales ? $data->inlandLogistics : null,
+            // The Incoterm's qualifier belongs to a sale or purchase, the loading/discharge term to a charter.
+            'incoterm_variant' => in_array($data->type, [ContractType::Sales, ContractType::Purchase], true) ? $data->incotermVariant : null,
+            'cargo_handling' => $data->type->isCharter() ? $data->cargoHandling : null,
             'load_port_id' => $data->loadPort?->id,
             'discharge_port_id' => $data->dischargePort?->id,
             'laycan_start' => $data->laycanStart,

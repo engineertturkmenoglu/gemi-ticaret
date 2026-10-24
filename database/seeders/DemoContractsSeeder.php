@@ -7,9 +7,12 @@ namespace Database\Seeders;
 use App\Domain\Contract\Actions\LinkContractToOperation;
 use App\Domain\Contract\Actions\SaveContract;
 use App\Domain\Contract\DTOs\ContractData;
+use App\Domain\Contract\Enums\CargoHandling;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Contract\Enums\Incoterm;
+use App\Domain\Contract\Enums\IncotermVariant;
+use App\Domain\Contract\Enums\InlandLogistics;
 use App\Domain\Contract\Enums\LaytimeBasis;
 use App\Domain\Contract\Enums\PriceBasis;
 use App\Domain\Document\Enums\DocumentType;
@@ -53,14 +56,17 @@ class DemoContractsSeeder extends Seeder
                     commodity: $coal, contractDate: $now->subDays(75)->startOfDay(), incoterm: Incoterm::FOB, loadPort: $taranto,
                     quantity: '18500', quantityUnit: UnitOfMeasure::MetricTonne, quantityTolerancePct: '10',
                     priceBasis: PriceBasis::Formula, priceFormula: 'API2 CIF ARA monthly average of BL month + USD 2.50/t',
+                    // FOB stowed and trimmed: the supplier's shiploader and trimming at Taranto.
+                    incotermVariant: IncotermVariant::StowedTrimmed,
                 ),
                 new ContractData(
                     type: ContractType::Sales, reference: 'ATL-ISC-2026-112', status: ContractStatus::Active, counterparty: $party('Iskenderun Steel Works'),
                     laycanStart: $now->subDays(16)->startOfDay(), laycanEnd: $now->subDays(12)->startOfDay(),
-                    notes: 'CFR Iskenderun, outturn weight at the discharge port governs. Payment against documents.',
+                    notes: 'CFR Iskenderun, outturn weight at the discharge port governs. Inland delivery to the steel works stockyard agreed with the buyer: we truck from the port at our cost. Payment against documents.',
                     commodity: $coal, contractDate: $now->subDays(70)->startOfDay(), incoterm: Incoterm::CFR, loadPort: $taranto, dischargePort: $iskenderun,
                     quantity: '18500', quantityUnit: UnitOfMeasure::MetricTonne, quantityTolerancePct: '10',
                     priceBasis: PriceBasis::Fixed, unitPrice: '132.5000', priceCurrency: 'USD', priceUnit: UnitOfMeasure::MetricTonne,
+                    inlandLogistics: InlandLogistics::Ours,
                 ),
                 new ContractData(
                     type: ContractType::VoyageCharter, reference: 'CP-AURORA-2026-07', status: ContractStatus::Active, counterparty: $party('Aurora Maritime'),
@@ -70,6 +76,7 @@ class DemoContractsSeeder extends Seeder
                     quantity: '18500', quantityUnit: UnitOfMeasure::MetricTonne, quantityTolerancePct: '5',
                     dischargeRate: '8000', dischargeRateUnit: UnitOfMeasure::MetricTonne, laytimeBasis: LaytimeBasis::Shinc, noticeTimeHours: 6,
                     demurrageRatePerDay: '18000', despatchRatePerDay: '9000', demurrageCurrency: 'USD', claimTimeBarDays: 90,
+                    cargoHandling: CargoHandling::FreeInOutStowed,
                 ),
             ];
 
@@ -92,19 +99,21 @@ class DemoContractsSeeder extends Seeder
                 new ContractData(
                     type: ContractType::Sales, reference: 'ATL-ISC-2026-121', status: ContractStatus::Active, counterparty: $party('Iskenderun Steel Works'),
                     laycanStart: $now->subDays(11)->startOfDay(), laycanEnd: $now->subDays(8)->startOfDay(),
-                    notes: 'CFR Iskenderun, outturn weight at the discharge port governs. 90 % against documents, balance on outturn.',
+                    notes: 'CFR Iskenderun, outturn weight at the discharge port governs. Inland delivery to the stockyard agreed with the buyer, trucked by us. 90 % against documents, balance on outturn.',
                     commodity: $coal, contractDate: $now->subDays(45)->startOfDay(), incoterm: Incoterm::CFR, loadPort: $taranto, dischargePort: $iskenderun,
                     quantity: '30000', quantityUnit: UnitOfMeasure::MetricTonne, quantityTolerancePct: '10',
                     priceBasis: PriceBasis::Fixed, unitPrice: '131.0000', priceCurrency: 'USD', priceUnit: UnitOfMeasure::MetricTonne,
+                    inlandLogistics: InlandLogistics::Ours,
                 ),
                 new ContractData(
                     type: ContractType::VoyageCharter, reference: 'CP-LEVANT-2026-09', status: ContractStatus::Active, counterparty: $party('Marmara Bulk Carriers'),
-                    notes: 'Gencon 94. Freight 17.25 USD/t on bill of lading quantity. Discharge 7,000 t per day SHINC, time shifting from anchorage to berth not to count.',
+                    notes: 'Gencon 94, FIOS. Freight 17.25 USD/t on bill of lading quantity. Trimming at the load port and discharge for charterers\' account. Discharge 7,000 t per day SHINC, time shifting from anchorage to berth not to count.',
                     commodity: $coal, contractDate: $now->subDays(40)->startOfDay(), loadPort: $taranto, dischargePort: $iskenderun,
                     laycanStart: $now->subDays(11)->startOfDay(), laycanEnd: $now->subDays(8)->startOfDay(),
                     quantity: '30000', quantityUnit: UnitOfMeasure::MetricTonne, quantityTolerancePct: '5',
                     dischargeRate: '7000', dischargeRateUnit: UnitOfMeasure::MetricTonne, laytimeBasis: LaytimeBasis::Shinc, noticeTimeHours: 6,
                     demurrageRatePerDay: '15500', despatchRatePerDay: '7750', demurrageCurrency: 'USD', claimTimeBarDays: 90,
+                    cargoHandling: CargoHandling::FreeInOutStowed,
                 ),
             ];
             foreach ($levantContracts as $data) {
@@ -140,10 +149,11 @@ class DemoContractsSeeder extends Seeder
                 new ContractData(
                     type: ContractType::Sales, reference: 'ATL-CUK-2026-007', status: ContractStatus::Draft, counterparty: $party('Çukurova Flour Mills'),
                     laycanStart: $now->addDays(9)->startOfDay(), laycanEnd: $now->addDays(16)->startOfDay(),
-                    notes: 'Draft sent to the buyer, awaiting signature. CFR Mersin, discharge 3,000 t per day, demurrage as per charter party.',
-                    commodity: $wheat, contractDate: $now->subDays(4)->startOfDay(), incoterm: Incoterm::CFR, loadPort: $novorossiysk, dischargePort: $mersin,
+                    notes: 'Draft sent to the buyer, awaiting signature. CIF free out Mersin: we insure the cargo to Mersin, the mill discharges and collects. Discharge 3,000 t per day, demurrage as per charter party.',
+                    commodity: $wheat, contractDate: $now->subDays(4)->startOfDay(), incoterm: Incoterm::CIF, loadPort: $novorossiysk, dischargePort: $mersin,
                     quantity: '8500', quantityUnit: UnitOfMeasure::MetricTonne, quantityTolerancePct: '5',
-                    priceBasis: PriceBasis::Fixed, unitPrice: '259.0000', priceCurrency: 'USD', priceUnit: UnitOfMeasure::MetricTonne,
+                    priceBasis: PriceBasis::Fixed, unitPrice: '260.5000', priceCurrency: 'USD', priceUnit: UnitOfMeasure::MetricTonne,
+                    incotermVariant: IncotermVariant::FreeOut,
                 ),
             ] as $data) {
                 $contract = $save($data);

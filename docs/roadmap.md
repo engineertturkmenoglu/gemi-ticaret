@@ -187,6 +187,7 @@ on any third party.
 | 11.4 | Production image and single-host compose, nightly database + document backup, CI on every push | ✅ |
 | 11.5 | A welcome page for visitors and a split brand/form layout for every guest screen | ✅ |
 | 11.6 | Who trucks the cargo: inland logistics on the sale (stated or from the Incoterm), the operation's logistics model (ours / buyer / mixed), the port's discharge reports as the measure of the discharge, screens that say whose logistics it is | ✅ |
+| 11.7 | Who pays what: Incoterm qualifiers (ST, FO, liner out), charter cargo-handling terms (liner … FIOST), time charter; freight, insurance, loading, discharge, inland and customs responsibility from the contracts, held against the costs booked | ✅ |
 
 ## Later (moat)
 Anonymized cross-tenant benchmarking (aggregate only) · tamper-evident audit anchoring

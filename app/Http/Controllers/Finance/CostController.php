@@ -10,6 +10,7 @@ use App\Domain\Finance\DTOs\CostData;
 use App\Domain\Finance\Enums\CostCategory;
 use App\Domain\Finance\Enums\CostStatus;
 use App\Domain\Finance\Exceptions\InvalidFinanceRecord;
+use App\Domain\Finance\Services\CostResponsibility;
 use App\Domain\Finance\Services\OperationCostSummary;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
 use App\Domain\Measurement\ValueObjects\Quantity;
@@ -32,11 +33,13 @@ use Illuminate\Validation\Rule;
 
 final class CostController extends Controller
 {
-    public function index(Operation $operation, OperationCostSummary $summary, TenantContext $tenant, TransactionRate $rates): View
+    public function index(Operation $operation, OperationCostSummary $summary, TenantContext $tenant, TransactionRate $rates, CostResponsibility $responsibility): View
     {
         Gate::authorize('view', [Cost::class, $operation]);
 
         return view('finance.costs', [
+            // Who pays what under the contracts, against the costs recorded here.
+            'responsibility' => $responsibility->for($operation),
             'operation' => $operation->loadMissing(['vessel', 'commodity']),
             ...$summary->for($operation, $tenant->requireCompany()->reporting_currency),
             'categories' => CostCategory::options(),

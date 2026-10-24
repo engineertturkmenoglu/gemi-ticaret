@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Contract\Enums\CargoHandling;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Contract\Enums\Incoterm;
+use App\Domain\Contract\Enums\IncotermVariant;
 use App\Domain\Contract\Enums\InlandLogistics;
 use App\Domain\Contract\Enums\LaytimeBasis;
 use App\Domain\Contract\Enums\PriceBasis;
@@ -30,6 +32,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property int $company_id
  * @property ContractType $contract_type
  * @property InlandLogistics|null $inland_logistics
+ * @property IncotermVariant|null $incoterm_variant
+ * @property CargoHandling|null $cargo_handling
  * @property string $reference
  * @property ContractStatus $status
  * @property int $counterparty_id
@@ -82,6 +86,8 @@ class Contract extends Model implements HasDocuments
             'status' => ContractStatus::class,
             'incoterm' => Incoterm::class,
             'inland_logistics' => InlandLogistics::class,
+            'incoterm_variant' => IncotermVariant::class,
+            'cargo_handling' => CargoHandling::class,
             'price_basis' => PriceBasis::class,
             'laytime_basis' => LaytimeBasis::class,
             'contract_date' => 'immutable_date',

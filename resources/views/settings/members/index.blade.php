@@ -42,7 +42,11 @@
         <ul class="divide-y divide-slate-100 surface">
             @foreach ($members as $member)
                 <li>
-                    <a href="{{ route('settings.members.edit', $member) }}" class="flex flex-col gap-2 p-4 hover:bg-slate-50 md:flex-row md:items-center md:justify-between">
+                    {{-- A member is a door only for someone who may change them; otherwise the row just reads. --}}
+                    @php
+                        $editable = in_array($member->id, $editableIds, true);
+                    @endphp
+                    <{{ $editable ? 'a' : 'div' }} @if ($editable) href="{{ route('settings.members.edit', $member) }}" @endif @class(['flex flex-col gap-2 p-4 md:flex-row md:items-center md:justify-between', 'hover:bg-slate-50' => $editable])>
                         <div class="min-w-0">
                             <p class="truncate font-medium text-slate-900">
                                 {{ $member->user->name }}
@@ -62,7 +66,7 @@
                                 'bg-amber-50 text-amber-800' => $member->status->value === 'suspended',
                             ])>{{ __('members.status.'.$member->status->value) }}</span>
                         </div>
-                    </a>
+                    </{{ $editable ? 'a' : 'div' }}>
                 </li>
             @endforeach
         </ul>

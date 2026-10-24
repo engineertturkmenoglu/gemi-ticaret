@@ -1313,3 +1313,29 @@ read the company from, and the browser's own date control out of place.
   the current section's icon beside the page title, and tinted status pills.
 - **Select2 clear button** pinned right beside the arrow: in Select2 4.1 it is its own element and a flex
   row put it left of the text.
+
+## ADR-074 — Laytime money follows the contract's direction; a finished rate stays finished; doors only for those who may enter; search as you type
+
+**Laytime direction.** `SyncDerivedCosts` booked every laytime calculation as if we were the charterer: demurrage a
+cost, despatch a credit. Under a sales contract it is the other way round — the buyer owes us the demurrage and we
+owe the buyer the despatch — which claims already respected (`CaseDraftFactory::fromLaytime`). Two categories carry
+the direction: `demurrage_receivable` (a credit) and `despatch_payable` (a cost). The live figure "demurrage against
+us" (`OperationProgress::demurrageAgainstUs()`, used by the executive view and the operations board) likewise leaves
+out laytime counted under a sale. On the demo data this lifts the split cargo by ≈ 22.5k USD to 4.2 %.
+
+**Average discharge rate.** Once an operation is completed, reconciled, closed or cancelled its average per day is
+measured from the first to the last port weighing, not to today; a finished operation no longer looks slower every
+day after it ended.
+
+**Links.** A link to a record is drawn only for a reader whose policy lets them open it — the vessel in the
+breadcrumb and on the operation, parties, the trips behind a reconciliation, the laytime behind a claim, the
+carrier-tariff tab, a member they may not manage. Every role was crawled until no page offered a door that answers 403.
+On the members list the "may manage" rule is evaluated in the controller per member, each read on its own, because
+Spatie loads permissions lazily and lazy loading is disabled across a collection.
+
+**Search as you type** (`resources/js/live-search.js`). Every GET form answers without Enter: text and search
+fields after 350 ms (from two characters, or when emptied), selects, checkboxes and dates at once. The same request
+the form would send is fetched, only `main#content` (plus the page title and the menu's active section) is swapped,
+the typed value and caret survive, Select2 and Flatpickr are re-applied, and the address bar carries the query so
+the result can be linked and reloaded. The header box opens the search screen in place (a history step back can
+return from). Any failure falls back to an ordinary page load.

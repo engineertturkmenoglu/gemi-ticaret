@@ -115,6 +115,19 @@ final class OperationProgressTest extends TestCase
     }
 
     #[Test]
+    public function a_finished_operation_keeps_the_rate_it_discharged_at(): void
+    {
+        $this->tenant()->runForCompany($this->atlas, fn () => $this->operation->forceFill(['status' => OperationStatus::Completed])->save());
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-10-15 12:00:00', 'UTC'));
+
+        $progress = $this->tenant()->runForCompany($this->atlas, fn () => app(OperationProgressReport::class)->for($this->operation->fresh() ?? $this->operation));
+
+        // 60 t between the first weighing (14 Sep 06:00) and the last (15 Sep 11:00): 29 h, a month later still.
+        $this->assertSame('49655.172', $progress->averagePerDay?->toStorage());
+        $this->assertNull($progress->estimatedCompletion);
+    }
+
+    #[Test]
     public function the_operation_page_shows_the_panel_according_to_permissions(): void
     {
         $this->actingAs($this->manager)->get("/operations/{$this->operation->ulid}")->assertOk()

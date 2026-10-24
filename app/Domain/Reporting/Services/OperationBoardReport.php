@@ -47,7 +47,6 @@ final readonly class OperationBoardReport
         foreach ($operations as $operation) {
             $underWay = in_array($operation->status, self::UNDER_WAY, true);
             $progress = $underWay ? $this->progress->for($operation, $now) : null;
-            $demurrage = $progress?->laytime?->demurrage;
 
             $rows[] = [
                 'operation' => $operation,
@@ -56,7 +55,7 @@ final readonly class OperationBoardReport
                 'estimatedCompletion' => $progress?->estimatedCompletion,
                 'behindRate' => $progress?->isBehindRequiredRate() ?? false,
                 'exceptions' => (int) ($exceptions[$operation->id] ?? 0),
-                'demurrage' => $demurrage !== null && $demurrage->amount->isPositive() ? $demurrage : null,
+                'demurrage' => $progress?->demurrageAgainstUs(),
             ];
         }
 

@@ -30,7 +30,11 @@
             <a href="{{ route('operations.show', $operation) }}" class="font-semibold text-slate-800 hover:underline">{{ $operation->reference }}</a>
             @if ($operation->vessel)
                 <span class="text-slate-300" aria-hidden="true">·</span>
-                <a href="{{ route('vessels.show', $operation->vessel) }}" class="hover:text-slate-800 hover:underline">{{ $operation->vessel->name }}</a>
+                @can('view', $operation->vessel)
+                    <a href="{{ route('vessels.show', $operation->vessel) }}" class="hover:text-slate-800 hover:underline">{{ $operation->vessel->name }}</a>
+                @else
+                    <span>{{ $operation->vessel->name }}</span>
+                @endcan
             @endif
         </nav>
     @endif

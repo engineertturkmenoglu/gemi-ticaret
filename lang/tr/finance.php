@@ -36,6 +36,8 @@ return [
         'freight' => 'Navlun',
         'demurrage' => 'Demuraj',
         'despatch' => 'Despatch',
+        'demurrage_receivable' => 'Alacak demuraj',
+        'despatch_payable' => 'Ödenecek despatch',
         'deadfreight' => 'Deadfreight',
         'port_charges' => 'Liman masrafları',
         'stevedoring' => 'Tahmil tahliye',

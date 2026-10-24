@@ -105,8 +105,9 @@ final readonly class PortfolioReport
                 $cargo = $cargo === null ? $quantity : $cargo->plus($quantity);
             }
 
-            $money = $progress->laytime?->demurrage;
-            if ($money === null || ! $money->amount->isPositive()) {
+            // Only demurrage we owe: laytime counted under a sale is the buyer's debt to us.
+            $money = $progress->demurrageAgainstUs();
+            if ($money === null || $progress->laytime === null) {
                 continue;
             }
             // Valued at the rate whoever closed the calculation chose, when they chose one.

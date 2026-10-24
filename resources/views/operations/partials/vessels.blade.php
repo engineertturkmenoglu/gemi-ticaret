@@ -13,7 +13,11 @@
                         <p class="font-semibold text-slate-900">
                             <span class="text-xs font-normal text-slate-400">{{ $link->sequence }}.</span>
                             @if ($link->vesselUlid)
-                                <a class="text-brand-700 hover:underline" href="{{ route('vessels.show', $link->vesselUlid) }}">{{ $link->vesselName }}</a>
+                                @can('viewAny', App\Models\Vessel::class)
+                                    <a class="text-brand-700 hover:underline" href="{{ route('vessels.show', $link->vesselUlid) }}">{{ $link->vesselName }}</a>
+                                @else
+                                    {{ $link->vesselName }}
+                                @endcan
                             @else
                                 <span class="text-amber-800">{{ __('operations.vessels.unassigned') }}</span>
                             @endif

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Operation\Services;
 
 use App\Domain\Cases\Enums\CaseStatus;
+use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Laytime\Services\LaytimeWorkbench;
 use App\Domain\Logistics\Enums\LegStatus;
 use App\Domain\Logistics\Services\TripSummary;
@@ -77,7 +78,12 @@ final readonly class OperationProgressReport
 
         $averagePerDay = null;
         if ($first !== null) {
-            $elapsedMinutes = max(60, (int) CarbonImmutable::parse((string) $first, 'UTC')->diffInMinutes($now));
+            // Once the discharge is over the rate is measured to its last weighing, not to today: a finished
+            // operation must not look slower every day that passes after it.
+            $last = (clone $portWeighings)->max('measured_at');
+            $finished = in_array($operation->status, [OperationStatus::Completed, OperationStatus::Reconciled, OperationStatus::Closed, OperationStatus::Cancelled], true);
+            $until = $finished && $last !== null ? CarbonImmutable::parse((string) $last, 'UTC') : $now;
+            $elapsedMinutes = max(60, (int) CarbonImmutable::parse((string) $first, 'UTC')->diffInMinutes($until));
             $averagePerDay = Quantity::fromStorage((string) $discharged->base->multipliedBy(1440)->dividedBy($elapsedMinutes, 3, RoundingMode::HalfUp), Dimension::Mass);
         }
 
@@ -88,6 +94,8 @@ final readonly class OperationProgressReport
         }
 
         $legsWithWeight = (clone $portWeighings)->count();
+
+        $laytime = $this->laytime->for($operation);
 
         return new OperationProgress(
             reference: $reference,
@@ -108,7 +116,8 @@ final readonly class OperationProgressReport
             reconciliation: $this->reconciliation($operation),
             activeExceptions: Anomaly::query()->where('operation_id', $operation->id)->active()->toBase()->selectRaw('severity, count(*) as c')->groupBy('severity')->pluck('c', 'severity')->map(fn ($c) => (int) $c)->all(),
             openCases: CaseFile::query()->where('operation_id', $operation->id)->whereNotIn('status', [CaseStatus::Recovered, CaseStatus::WrittenOff])->count(),
-            laytime: $this->laytime->for($operation)['result'],
+            laytime: $laytime['result'],
+            laytimeReceivable: $laytime['loaded']?->contract->contract_type === ContractType::Sales,
         );
     }
 

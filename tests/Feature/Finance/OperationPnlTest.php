@@ -24,6 +24,7 @@ use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Reconciliation\Actions\RecordVesselFigure;
 use App\Domain\Reconciliation\DTOs\VesselFigureData;
 use App\Domain\Reconciliation\Enums\DataConfidence;
+use App\Domain\Reconciliation\Enums\ReconciliationStage;
 use App\Domain\Reconciliation\Enums\VesselFigureKind;
 use App\Models\Commodity;
 use App\Models\Company;
@@ -32,6 +33,7 @@ use App\Models\Cost;
 use App\Models\Counterparty;
 use App\Models\CounterpartyTypeAssignment;
 use App\Models\Invoice;
+use App\Models\LaytimeCalculation;
 use App\Models\Operation;
 use App\Models\Port;
 use App\Models\User;
@@ -213,6 +215,37 @@ final class OperationPnlTest extends TestCase
         $rival = Company::factory()->create(['reporting_currency' => 'USD']);
         $intruder = $this->memberWithRole($rival, SystemRole::Owner);
         $this->actingAs($intruder)->get("/operations/{$this->operation->ulid}/pnl")->assertNotFound();
+    }
+
+    /**
+     * Laytime under a sales contract runs the other way: the buyer owes us the demurrage and we owe the buyer the
+     * despatch, so the derived lines must be a credit and a cost respectively — never the charter party's direction.
+     */
+    #[Test]
+    public function laytime_under_the_sales_contract_is_demurrage_receivable_and_despatch_payable(): void
+    {
+        $this->tenant()->runForCompany($this->atlas, function (): void {
+            foreach ([['discharge', 900, 0, '1200.0000', null], ['load', 0, 600, null, '300.0000']] as [$side, $demurrage, $despatch, $demurrageAmount, $despatchAmount]) {
+                (new LaytimeCalculation)->forceFill([
+                    'operation_id' => $this->operation->id, 'port_side' => $side, 'contract_id' => $this->sales->id,
+                    'engine_version' => 'test', 'stage' => ReconciliationStage::Final, 'input_hash' => str_repeat('a', 64), 'fingerprint' => str_repeat($side[0], 64),
+                    'laytime_commenced_at' => '2026-09-08 06:00:00', 'ended_at' => '2026-09-10 06:00:00',
+                    'allowed_minutes' => 2880, 'used_minutes' => 2880 + $demurrage - $despatch, 'remaining_minutes' => 0,
+                    'demurrage_minutes' => $demurrage, 'despatch_minutes' => $despatch,
+                    'demurrage_amount' => $demurrageAmount, 'despatch_amount' => $despatchAmount, 'currency' => 'USD',
+                    'confidence' => DataConfidence::Calculated, 'inputs' => [], 'result' => [],
+                ])->save();
+            }
+            app(SyncDerivedCosts::class)($this->finance, $this->operation);
+        });
+
+        $laytime = $this->tenant()->runForCompany($this->atlas, fn () => Cost::query()->where('source', CostSource::Laytime)->orderBy('category')->get());
+        $this->assertSame([['demurrage_receivable', '1200.0000', true], ['despatch_payable', '300.0000', false]], $laytime
+            ->map(fn (Cost $cost) => [$cost->category->value, $cost->amount, $cost->category->isCredit()])->values()->all());
+
+        // 3,000 before; +1,200 demurrage the buyer owes us, −300 despatch we owe the buyer → 3,900.
+        $pnl = $this->pnl();
+        $this->assertSame(['130300.0000', '1700.0000', '3900.0000'], [$pnl->cost->toStorage(), $pnl->credit->toStorage(), $pnl->result->toStorage()]);
     }
 
     private function pnl(?CarbonImmutable $asOf = null): OperationPnlResult

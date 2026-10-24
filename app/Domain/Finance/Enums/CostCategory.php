@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Finance\Enums;
 
 /**
- * Cost lines of an operation. Credits (despatch earned, recoveries) are stored positive and subtracted in the P&L.
+ * Cost lines of an operation. Credits (despatch earned, demurrage a buyer owes us, recoveries) are stored positive and
+ * subtracted in the P&L.
+ *
+ * Laytime runs both ways: under a charter party or a purchase contract we pay demurrage and earn despatch, under a
+ * sales contract the buyer pays us demurrage and we owe the buyer despatch — hence a category for each direction.
  */
 enum CostCategory: string
 {
@@ -13,6 +17,8 @@ enum CostCategory: string
     case Freight = 'freight';
     case Demurrage = 'demurrage';
     case Despatch = 'despatch';
+    case DemurrageReceivable = 'demurrage_receivable';
+    case DespatchPayable = 'despatch_payable';
     case Deadfreight = 'deadfreight';
     case PortCharges = 'port_charges';
     case Stevedoring = 'stevedoring';
@@ -29,7 +35,7 @@ enum CostCategory: string
 
     public function isCredit(): bool
     {
-        return in_array($this, [self::Despatch, self::ClaimRecovery], true);
+        return in_array($this, [self::Despatch, self::DemurrageReceivable, self::ClaimRecovery], true);
     }
 
     public function label(): string

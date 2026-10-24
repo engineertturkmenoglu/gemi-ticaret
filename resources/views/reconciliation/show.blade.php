@@ -10,6 +10,10 @@
     };
     $time = app(App\Domain\Time\Services\DisplayTime::class);
 @endphp
+@php
+    // The trips behind a figure are linked only for someone who may open them.
+    $canTrips = auth()->user()?->can('viewAny', [App\Models\TransportLeg::class, $operation]) ?? false;
+@endphp
 <x-layouts.app :title="__('reconciliation.title').' · '.$operation->reference">
     <x-operation-nav :operation="$operation" current="reconciliation" />
 
@@ -117,7 +121,7 @@
                                     · <a class="text-brand-600 hover:underline" href="{{ route('operations.show', $operation) }}">{{ __('reconciliation.view_operation') }}</a>
                                 @endif
                             @endforeach
-                            @if (str_contains($line->key, 'weighbridge'))
+                            @if (str_contains($line->key, 'weighbridge') && $canTrips)
                                 · <a class="text-brand-600 hover:underline" href="{{ route('operations.trips.index', $operation) }}">{{ __('trips.open_trips') }}</a>
                             @endif
                         </span>
@@ -135,7 +139,7 @@
                             @foreach ($legRows as $row)
                                 @php([$vKey, $vClass] = $verdict($row['within']))
                                 <tr class="border-t border-slate-100" data-leg-row>
-                                    <td class="whitespace-nowrap px-2 py-1"><a class="font-mono text-brand-700 hover:underline" href="{{ route('operations.trips.index', [$operation, 'q' => $row['leg']->vehicle]) }}">{{ $row['leg']->vehicle }}</a> <span class="text-xs text-slate-500">#{{ $row['leg']->sequence }}</span></td>
+                                    <td class="whitespace-nowrap px-2 py-1">@if ($canTrips)<a class="font-mono text-brand-700 hover:underline" href="{{ route('operations.trips.index', [$operation, 'q' => $row['leg']->vehicle]) }}">{{ $row['leg']->vehicle }}</a>@else<span class="font-mono text-slate-800">{{ $row['leg']->vehicle }}</span>@endif <span class="text-xs text-slate-500">#{{ $row['leg']->sequence }}</span></td>
                                     <td class="whitespace-nowrap px-2 py-1 text-right">{{ $quantities->format($row['leg']->portNet, scale: 3) }}</td>
                                     <td class="whitespace-nowrap px-2 py-1 text-right">{{ $row['leg']->destinationNet ? $quantities->format($row['leg']->destinationNet, scale: 3) : '—' }}</td>
                                     <td @class(['whitespace-nowrap px-2 py-1 text-right', 'text-amber-700' => $row['variance']->base->isNegative()])>{{ ($row['variance']->base->isPositive() ? '+' : '').$quantities->format($row['variance'], App\Domain\Measurement\Enums\UnitOfMeasure::Kilogram, 0) }}</td>

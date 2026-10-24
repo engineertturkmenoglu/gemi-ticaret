@@ -83,7 +83,7 @@
                 </div>
             @endif
 
-            <nav aria-label="{{ __('ui.nav.main') }}" class="flex flex-1 flex-col gap-6 px-3 py-3">
+            <nav aria-label="{{ __('ui.nav.main') }}" class="flex flex-1 flex-col gap-6 px-3 py-3" data-main-nav>
                 <ul class="space-y-1">
                     @foreach ($navItems as $item)
                         <li>
@@ -140,7 +140,7 @@
                     // The section you are in, shown as its own icon beside the title.
                     $activeRoute = collect([...$navItems, ...$recordItems])->firstWhere('active', true)['route'] ?? (($settingsActive ?? false) ? 'settings.hub' : null);
                 @endphp
-                <div class="flex min-w-0 flex-1 items-center gap-3">
+                <div class="flex min-w-0 flex-1 items-center gap-3" data-page-title>
                     @if ($activeRoute !== null && isset($icons[$activeRoute]))
                         <span class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-md shadow-brand-900/20 sm:flex" aria-hidden="true">
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons[$activeRoute] }}"/></svg>

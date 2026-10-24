@@ -43,7 +43,7 @@ use Illuminate\Database\ConnectionInterface;
 
 /**
  * Rebuilds the cost lines that follow from other records, so the P&L never needs re-typing:
- *   laytime calculation → demurrage cost or despatch credit (unless a claim already covers it)
+ *   laytime calculation → demurrage and despatch in the direction the contract sets (unless a claim covers it)
  *   claim              → payable claims as a cost, recovered receivables as a credit
  *   carrier tariff     → expected inland transport per carrier from the trips actually made
  *   purchase contract  → cost of the cargo itself, fixed price × invoiced quantity
@@ -108,7 +108,12 @@ final readonly class SyncDerivedCosts
             }
 
             $status = $calculation->stage === ReconciliationStage::Final ? CostStatus::Confirmed : CostStatus::Estimated;
-            foreach ([[CostCategory::Demurrage, $calculation->demurrage(), $calculation->demurrage_minutes], [CostCategory::Despatch, $calculation->despatch(), $calculation->despatch_minutes]] as [$category, $money, $minutes]) {
+            // Who pays follows the contract the laytime was counted under: under a sales contract the buyer owes
+            // us the demurrage and we owe the buyer the despatch — the reverse of a charter party or purchase.
+            $weSold = $calculation->contract?->contract_type === ContractType::Sales;
+            $demurrage = $weSold ? CostCategory::DemurrageReceivable : CostCategory::Demurrage;
+            $despatch = $weSold ? CostCategory::DespatchPayable : CostCategory::Despatch;
+            foreach ([[$demurrage, $calculation->demurrage(), $calculation->demurrage_minutes], [$despatch, $calculation->despatch(), $calculation->despatch_minutes]] as [$category, $money, $minutes]) {
                 if ($money === null || $minutes <= 0) {
                     continue;
                 }

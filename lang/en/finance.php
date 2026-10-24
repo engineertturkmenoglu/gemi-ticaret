@@ -36,6 +36,8 @@ return [
         'freight' => 'Freight',
         'demurrage' => 'Demurrage',
         'despatch' => 'Despatch',
+        'demurrage_receivable' => 'Demurrage receivable',
+        'despatch_payable' => 'Despatch payable',
         'deadfreight' => 'Deadfreight',
         'port_charges' => 'Port charges',
         'stevedoring' => 'Stevedoring',

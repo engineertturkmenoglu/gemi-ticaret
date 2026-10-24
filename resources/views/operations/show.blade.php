@@ -120,7 +120,7 @@
                 </dd></div>
                 <div><dt class="text-slate-500">{{ __('operations.fields.bl_date') }}</dt><dd class="font-medium text-slate-800">{{ $operation->bl_date?->isoFormat('D MMM YYYY') ?? '—' }}</dd></div>
                 <div><dt class="text-slate-500">{{ __('operations.fields.vessel') }}</dt><dd class="font-medium text-slate-800">
-                    @if ($operation->vessel)<a class="text-brand-600 hover:underline" href="{{ route('vessels.show', $operation->vessel) }}">{{ $operation->vessel->name }}</a>@else — @endif
+                    @if ($operation->vessel)@can('view', $operation->vessel)<a class="text-brand-600 hover:underline" href="{{ route('vessels.show', $operation->vessel) }}">{{ $operation->vessel->name }}</a>@else{{ $operation->vessel->name }}@endcan @else — @endif
                     @if ($chain->hasSeveralVessels())<span class="block text-xs font-normal text-slate-500">{{ __('operations.vessels.lead_of', ['count' => count($chain->links)]) }}</span>@endif
                 </dd></div>
             </dl>
@@ -142,7 +142,7 @@
             <dl class="grid gap-4 text-sm sm:grid-cols-2">
                 @foreach (['supplier', 'buyer', 'agent'] as $party)
                     <div><dt class="text-slate-500">{{ __('operations.fields.'.$party) }}</dt><dd class="font-medium text-slate-800">
-                        @if ($operation->{$party})<a class="text-brand-600 hover:underline" href="{{ route('counterparties.show', $operation->{$party}) }}">{{ $operation->{$party}->name }}</a>@else — @endif
+                        @if ($operation->{$party})@can('view', $operation->{$party})<a class="text-brand-600 hover:underline" href="{{ route('counterparties.show', $operation->{$party}) }}">{{ $operation->{$party}->name }}</a>@else{{ $operation->{$party}->name }}@endcan @else — @endif
                     </dd></div>
                 @endforeach
             </dl>

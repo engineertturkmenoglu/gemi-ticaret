@@ -49,7 +49,7 @@
                     </li>
                 @endforeach
             </ul>
-            @if ($case->laytimeCalculation)
+            @if ($case->laytimeCalculation && auth()->user()?->can('view', [App\Models\LaytimeCalculation::class, $case->operation]))
                 <p class="mt-2 text-xs"><a class="text-brand-700 underline" href="{{ route('operations.laytime.show', $case->operation) }}">{{ __('cases.laytime_link', ['fingerprint' => substr($case->laytimeCalculation->fingerprint, 0, 12)]) }}</a></p>
             @endif
         </x-card>

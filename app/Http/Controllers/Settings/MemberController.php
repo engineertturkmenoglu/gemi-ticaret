@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Settings;
 
+use App\Domain\Identity\Enums\Permission;
 use App\Domain\Membership\Actions\ChangeMemberRoles;
 use App\Domain\Membership\Actions\ChangeMembershipStatus;
 use App\Domain\Membership\Exceptions\MembershipRuleViolation;
@@ -25,7 +26,7 @@ use Illuminate\Validation\Rule;
 
 final class MemberController extends Controller
 {
-    public function index(Request $request, TenantContext $tenant): View
+    public function index(Request $request, TenantContext $tenant, MembershipAuthority $authority): View
     {
         Gate::authorize('viewAny', CompanyMembership::class);
 
@@ -65,8 +66,19 @@ final class MemberController extends Controller
             }
         }
 
+        // The members this person may change, by the same rule the edit screen enforces. Each is read on its
+        // own so its permissions load for that one user, never lazily across the whole page.
+        /** @var User $actor */
+        $actor = $request->user();
+        $editable = $actor->can(Permission::UsersManage->value)
+            ? $members->getCollection()
+                ->filter(fn (CompanyMembership $member): bool => $authority->canManage($actor, User::query()->findOrFail($member->user_id), $tenant->requireCompany()))
+                ->pluck('id')->all()
+            : [];
+
         return view('settings.members.index', [
             'members' => $members,
+            'editableIds' => $editable,
             'roleNames' => $roleNames,
             'filters' => $filters,
             'invitations' => $request->user()?->can('create', CompanyInvitation::class)

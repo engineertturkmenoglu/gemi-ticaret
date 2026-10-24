@@ -69,13 +69,13 @@ missing from its document checklist.
 
 | Reference | Voyage | Finished | Result | What to look at |
 |---|---|---|---|---|
-| OP-2025-0001 | MV Kilikya, 6,000 t steam coal | ~300 days ago | ≈ +40.8k USD (5.0 %) | despatch earned |
-| OP-2026-0006 | MV Ege Trader, 5,500 t iron ore fines from Constanța | ~215 days ago | ≈ +23.7k USD (3.5 %) | a second commodity on the same berth |
+| OP-2025-0001 | MV Kilikya, 6,000 t steam coal | ~300 days ago | ≈ +36.8k USD (4.5 %) | despatch owed to the buyer under the sale |
+| OP-2026-0006 | MV Ege Trader, 5,500 t iron ore fines from Constanța | ~215 days ago | ≈ +22.6k USD (3.4 %) | a second commodity on the same berth |
 | OP-2026-0007 | MV Toros, 6,500 t steam coal | ~150 days ago | ≈ −6.6k USD (−0.8 %) | sold forward before the market rose; $11,250 demurrage claimed, settled at 85 % and paid — still a small loss |
 | OP-2026-0008 | MV Ege Trader, 5,000 t steam coal | ~33 days ago | ≈ +21.1k USD (3.0 %) | a $1,750 demurrage claim still being argued |
 
 The other finished voyages: the MV Ege Trader's Q2 cargo (OP-2026-0005) made ≈ +65k USD (4.0 %) and the split cargo
-(OP-2026-0004) ≈ +63.5k USD (3.1 %). The finished cargoes are sold delivered at the steel works (DAP): Atlas ships,
+(OP-2026-0004) ≈ +86.0k USD (4.2 %), including ≈ 11.3k USD of demurrage the buyer owes under the sale. The finished cargoes are sold delivered at the steel works (DAP): Atlas ships,
 discharges and trucks them, so the price carries freight, port costs and about 12 USD/t of haulage on top of the
 purchase price.
 

@@ -1381,3 +1381,13 @@ development compose pins `target: base`. **Backups:** `cargoflow:backup` nightly
 `mysqldump` (triggers included, password via environment, bash `pipefail` so a failed dump fails the command) and an
 archive of stored documents, kept 14 days in `storage/backups`; copying them off the host is the operator's step.
 **CI:** `.github/workflows/ci.yml` — Pint, Larastan, asset build, migrations up/down/up, the MySQL test suite.
+
+## ADR-078 — A front door and a sign-in that look like the product
+
+`/` was a redirect to the dashboard; a visitor met a bare login card. Now `/` (`welcome`) shows a visitor what
+CargoFlow is for — hero with the promise and the ways in, an illustrated sample of a ship under way (labelled as a
+sample, never company data), what it adds up to, six features, the ship → port → truck → site → invoice → P&L chain,
+the security guarantees and a call to action — and sends a signed-in member straight to the dashboard. Every guest
+screen (sign-in, registration, password, two-factor, invitations, errors) uses a split layout on a desk: the brand side
+in the navy/blue/cyan gradient with the promise, three proof points and the same sample card; the form side plain and
+calm. On a phone the brand side becomes a band above the form. All copy in `lang/{en,tr}/welcome.php`.

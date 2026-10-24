@@ -57,9 +57,10 @@ use App\Http\Controllers\Tenancy\SwitchCompanyController;
 use App\Http\Controllers\Trips\CaptureApiController;
 use App\Http\Controllers\Trips\TicketPhotoController;
 use App\Http\Controllers\Trips\TripController;
+use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard');
+Route::get('/', WelcomeController::class)->name('welcome');
 
 Route::get('/locale/{locale}', GuestLocaleController::class)->name('locale.switch');
 

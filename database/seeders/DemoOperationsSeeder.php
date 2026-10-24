@@ -20,8 +20,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 
 /**
- * The flagship MV Aurora coal operation (Taranto → Iskenderun, 18,500 t) currently discharging,
- * plus two operations that intentionally require attention.
+ * The flagship MV Aurora coal operation (Taranto → Iskenderun, 18,500 t) currently discharging, the MV Levant Star
+ * that has just started, and a wheat cargo that intentionally requires attention.
  */
 class DemoOperationsSeeder extends Seeder
 {
@@ -52,24 +52,29 @@ class DemoOperationsSeeder extends Seeder
                 $transition($operationsManager, $aurora, $status);
             }
 
-            // Requires attention: ETA passed, arrival not reported. Everything else about her is on file.
+            // Just started discharging: berthed this morning, the first trucks are rolling and the yard
+            // cannot take cargo off her as fast as the charter party expects — the next demurrage story.
+            // Loaded at Taranto eight days before she arrived; the bill is dated the day loading finished.
+            $levantEta = $now->subHours(30)->startOfHour();
+            $levantBl = $levantEta->subDays(8)->addHours(74);
             $levant = $save($operationsManager, new OperationData(
                 commodity: $coal, loadPort: $taranto, dischargePort: $iskenderun, vessel: $vessel('MV Levant Star'),
                 supplier: $party('Mediterranean Coal Trading'), buyer: $party('Iskenderun Steel Works'),
                 agent: $party('Hatay Port Agency'),
                 blQuantityValue: '30250', blQuantityUnit: UnitOfMeasure::MetricTonne,
-                blDate: $now->subDays(6)->startOfDay(),
-                laycanStart: $now->subDays(9)->startOfDay(), laycanEnd: $now->subDays(5)->startOfDay(),
-                etaDischarge: $now->subHours(10), title: 'MV Levant Star — steam coal',
+                blDate: $levantBl->startOfDay(),
+                laycanStart: $levantEta->subDays(10)->startOfDay(), laycanEnd: $levantEta->subDays(7)->startOfDay(),
+                etaDischarge: $levantEta, title: 'MV Levant Star — steam coal',
             ));
-            $transition($operationsManager, $levant, OperationStatus::Planned);
-            $transition($operationsManager, $levant, OperationStatus::Nominated);
+            foreach ([OperationStatus::Planned, OperationStatus::Nominated, OperationStatus::Arrived, OperationStatus::Berthed, OperationStatus::Discharging] as $status) {
+                $transition($operationsManager, $levant, $status);
+            }
 
             // Requires attention: planned without an ETA. The vessel, the ETA and the port agent stay empty on
             // purpose — a spot cargo nobody has fixed yet has none of them, and that is what puts it on the list.
             $wheatOperation = $save($operationsManager, new OperationData(
                 commodity: $wheat, loadPort: $novorossiysk, dischargePort: $mersin,
-                supplier: $party('Mediterranean Coal Trading'), buyer: $party('Iskenderun Steel Works'),
+                supplier: $party('Pontus Agri Trading'), buyer: $party('Çukurova Flour Mills'),
                 blQuantityValue: '8500', blQuantityUnit: UnitOfMeasure::MetricTonne,
                 laycanStart: $now->addDays(9)->startOfDay(), laycanEnd: $now->addDays(16)->startOfDay(),
                 title: 'Wheat spot cargo',

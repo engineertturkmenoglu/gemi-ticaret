@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Domain\Identity\Actions\CreateCustomRole;
 use App\Domain\Identity\Actions\RegisterCompany;
 use App\Domain\Identity\DTOs\CompanyRegistrationData;
+use App\Domain\Identity\DTOs\CustomRoleData;
+use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Enums\SystemRole;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
+use App\Domain\Membership\Actions\InviteMember;
 use App\Domain\Tenancy\Actions\UpdateCompanySettings;
 use App\Domain\Tenancy\DTOs\CompanySettingsData;
 use App\Domain\Tenancy\Enums\MembershipStatus;
@@ -26,7 +30,7 @@ class DemoCompanySeeder extends Seeder
 {
     public const string PASSWORD = 'password';
 
-    public function run(RegisterCompany $registerCompany, UpdateCompanySettings $updateSettings, TenantContext $tenant): void
+    public function run(RegisterCompany $registerCompany, UpdateCompanySettings $updateSettings, CreateCustomRole $createRole, InviteMember $invite, TenantContext $tenant): void
     {
         $owner = $registerCompany(new CompanyRegistrationData(
             name: 'Deniz Aksoy',
@@ -79,6 +83,22 @@ class DemoCompanySeeder extends Seeder
 
                 $user->assignRole($role->value);
             }
+        });
+
+        // A role of the company's own, and a colleague invited into it who has not accepted yet.
+        $tenant->runForCompany($atlas, function () use ($owner, $createRole, $invite): void {
+            $chartering = $createRole($owner, new CustomRoleData(
+                name: 'Chartering desk',
+                description: 'Fixes ships and follows laytime: charter parties, the statement of facts, laytime and demurrage claims. Sees money, approves nothing.',
+                permissions: array_map(fn (Permission $p): string => $p->value, [
+                    Permission::OperationsView, Permission::CounterpartiesView, Permission::VesselsView, Permission::PortsView, Permission::CargoView,
+                    Permission::ContractsView, Permission::ContractsManage, Permission::DocumentsView, Permission::DocumentsUpload,
+                    Permission::SofView, Permission::SofManage, Permission::LaytimeView, Permission::LaytimeCalculate,
+                    Permission::ClaimsView, Permission::ClaimsManage, Permission::CasesView, Permission::FinanceView, Permission::AiUse,
+                ]),
+            ));
+
+            $invite($owner, 'merve.tan@atlas-commodities.test', [$chartering->ulid]);
         });
     }
 }

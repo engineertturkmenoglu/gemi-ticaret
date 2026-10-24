@@ -51,6 +51,15 @@ class DemoIntegrationsSeeder extends Seeder
                 ['Mediterranean Coal Trading', ScreeningOutcome::Clear, null],
                 ['Iskenderun Steel Works', ScreeningOutcome::Clear, null],
                 ['Anadolu Lojistik', ScreeningOutcome::Clear, null],
+                ['Hatay Nakliyat', ScreeningOutcome::Clear, null],
+                ['Levant Survey Services', ScreeningOutcome::Clear, null],
+                ['Hatay Port Agency', ScreeningOutcome::Clear, null],
+                ['Körfez Stevedoring', ScreeningOutcome::Clear, null],
+                ['Ege Freight Brokers', ScreeningOutcome::Clear, null],
+                ['Marmara Bulk Carriers', ScreeningOutcome::Clear, null],
+                ['Danubia Minerals', ScreeningOutcome::Clear, null],
+                ['Pontus Agri Trading', ScreeningOutcome::Clear, null],
+                ['Çukurova Flour Mills', ScreeningOutcome::Clear, null],
                 ['Aurora Maritime', ScreeningOutcome::Cleared, [
                     'name' => 'Aurora Maritime Services LLC', 'list' => 'OFAC SDN', 'reason' => 'name_contained',
                     'identifier' => null, 'programme' => 'SHIPPING',
@@ -84,10 +93,32 @@ class DemoIntegrationsSeeder extends Seeder
                 ])->save();
             }
 
+            // Every ship we work with, screened by IMO number against the same list: all clear.
+            foreach (Vessel::query()->orderBy('id')->get() as $index => $vessel) {
+                $screening = new SanctionsScreening;
+                $screening->forceFill([
+                    'company_id' => $atlas->id,
+                    'subject_type' => $vessel->getMorphClass(),
+                    'subject_id' => $vessel->id,
+                    'screened_name' => $vessel->name,
+                    'provider' => 'file',
+                    'list_version' => 'b41f7c9a2e05',
+                    'outcome' => ScreeningOutcome::Clear,
+                    'match_count' => 0,
+                    'matches' => null,
+                    'screened_by_user_id' => $owner->id,
+                    'screened_at' => $now->subDays(3)->addMinutes(30 + $index),
+                    'created_at' => $now->subDays(3)->addMinutes(30 + $index),
+                    'updated_at' => $now->subDays(3)->addMinutes(30 + $index),
+                ])->save();
+            }
+
             // A position for each vessel that is still sailing, with the provider's own timestamp.
             foreach ([
                 ['MV Aurora', 36.5901, 36.1731, 0.2, 0.0, 'TRISK', 'Moored', 35],
-                ['MV Levant Star', 35.2104, 33.8802, 11.6, 284.0, 'TRISK', 'Under way using engine', 95],
+                ['MV Levant Star', 36.5884, 36.1752, 0.1, 0.0, 'TRISK', 'Moored', 40],
+                // Her last sighting, from when she was last on an operation: shown with its age, not refreshed.
+                ['MV Ege Trader', 36.6408, 36.0112, 0.0, 0.0, 'TRISK', 'At anchor', 33 * 1440],
                 // The two ships of the split cargo: one sailed away after discharging, one is still at anchor.
                 ['MV Toros', 37.9402, 27.2681, 10.4, 271.0, 'ITTAR', 'Under way using engine', 140],
                 ['MV Kilikya', 36.6612, 35.9955, 0.0, 0.0, 'TRISK', 'At anchor', 60],

@@ -22,23 +22,70 @@ uses the password **`password`**.
 | Field operator | `field@atlas-commodities.test` | The phone capture screen, offline |
 | Auditor | `auditor@atlas-commodities.test` | Read-only plus the audit log |
 
+`merve.tan@atlas-commodities.test` has a pending invitation into the company's own "Chartering desk" role (Settings →
+Members); it has no account until somebody accepts it.
+
 ## What is in the data
 
-**MV Aurora — OP-2026-0001, discharging.** 18,500 t of steam coal from Taranto, about half ashore, 300 truck
-trips. On demurrage with roughly $29.8k running, a handful of open exceptions, a quantity variance inside
-tolerance, a claim against a carrier with its time bar nine days out, and a haulage invoice billing 6.4 % above
-the carrier's own tariff.
+Nine operations: two under way, one planned, and a year of finished voyages behind them. The finished ones were
+recorded on the days they happened, so their status changes, invoices and audit entries carry those dates and the
+home page's twelve months, the vessel records and "detected → recovered" all have a history to show.
 
-**MV Levant Star — OP-2026-0002, nominated**, and a planned wheat cargo — the pipeline.
+**MV Aurora — OP-2026-0001, discharging.** 18,500 t of steam coal from Taranto, about half ashore, 300 truck trips.
+On demurrage with roughly $28k running (one hour of shifting taken out under charter party clause 6 — the override
+and its reason are on the laytime page), a handful of open exceptions, a quantity variance inside tolerance, a claim
+against a carrier with its time bar nine days out, and a haulage invoice billing 6.4 % above the carrier's own
+tariff. One SOF line was corrected once the agent's signed copy arrived (the revision keeps the old value), and a
+late spreadsheet from Hatay Nakliyat waits on its preview screen with two rows it refuses.
 
-**A split cargo off two ships — 23,000 t of steam coal, discharging.** One sale, two vessels: the MV Toros
-with 14,000 t on her bill of lading and the MV Kilikya with 9,000 t. Fourteen trucks, each recorded against the
-ship it was loaded from, so the operation screen shows ship → truck → destination for each vessel and where the
-shortfall sits — noticeable on the Toros, almost nothing on the Kilikya. Try adding a trip here: the form will
-not let you record one without saying which ship it came off.
+**MV Levant Star — OP-2026-0002, discharging since this morning.** 30,250 t of steam coal, berthed about 14 hours
+ago. Load-port SOF, the bill of lading and the surveyor's figure 41 t above it, about 50 trips — the last four hours
+arrived as a carrier spreadsheet with two refused rows — a two-hour stop when the steel works' stockyard was full (a
+company-defined SOF event type), an unregistered plate and one short truck. Still inside laytime, but the trucks are
+moving well under the 7,000 t a day the charter party expects. An AI reading of the agent's running SOF proposes
+five lines for the port operator to confirm (one of them is already on the timeline).
 
-**MV Ege Trader — OP-2026-0004, completed.** A finished voyage with a demurrage claim of $3,500 against the
-owners, for the claims and time-bar story.
+(Its supplier's provisional invoice is approved, so the result page shows the cargo cost against the provisional sale.)
+
+**Wheat spot cargo — OP-2026-0003, planned.** 8,500 t Novorossiysk → Mersin, bought FOB from Pontus Agri Trading and
+sold CFR to Çukurova Flour Mills (the sale is still a draft), the broker's freight indication on file and the costs
+as estimates. No vessel, no ETA and no port agent: nobody has fixed a ship yet, and that is what keeps it on the
+attention list.
+
+**A split cargo off two ships — OP-2026-0004, completed yesterday.** One sale of 15,000 t, two vessels: the MV
+Toros with 9,000 t on her bill of lading and the MV Kilikya with 6,000 t, each with her own load and discharge draft
+surveys and her own trucks (the Kilikya's arrived as a spreadsheet tagged with her parcel). The operation screen
+shows ship → truck → destination for each vessel and where the shortfall sits — noticeable on the Toros, almost
+nothing on the Kilikya. The Toros's worst truck lost 820 kg on the road; the owner has opened a claim against its
+carrier. Invoiced on the outturn surveys, with ≈ $11k of demurrage due from the buyer under the sales contract. Try
+adding a trip to an operation like this: the form will not let you record one without saying which ship it came off.
+
+**MV Ege Trader — OP-2026-0005, completed about 80 days ago.** 12,000 t; her 384 trips came in as the carrier's
+spreadsheet after completion. Reconciled, invoiced on the outturn survey and paid on both sides — and a demurrage
+claim of $3,500 against the buyer still being prepared, ten days from its time bar with the NOR and our invoice
+missing from its document checklist.
+
+**The year before** — finished, reconciled, invoiced and paid:
+
+| Reference | Voyage | Finished | Result | What to look at |
+|---|---|---|---|---|
+| OP-2025-0001 | MV Kilikya, 6,000 t steam coal | ~300 days ago | ≈ +40.8k USD (5.0 %) | despatch earned |
+| OP-2026-0006 | MV Ege Trader, 5,500 t iron ore fines from Constanța | ~215 days ago | ≈ +23.7k USD (3.5 %) | a second commodity on the same berth |
+| OP-2026-0007 | MV Toros, 6,500 t steam coal | ~150 days ago | ≈ −6.6k USD (−0.8 %) | sold forward before the market rose; $11,250 demurrage claimed, settled at 85 % and paid — still a small loss |
+| OP-2026-0008 | MV Ege Trader, 5,000 t steam coal | ~33 days ago | ≈ +21.1k USD (3.0 %) | a $1,750 demurrage claim still being argued |
+
+The other finished voyages: the MV Ege Trader's Q2 cargo (OP-2026-0005) made ≈ +65k USD (4.0 %) and the split cargo
+(OP-2026-0004) ≈ +63.5k USD (3.1 %). The finished cargoes are sold delivered at the steel works (DAP): Atlas ships,
+discharges and trucks them, so the price carries freight, port costs and about 12 USD/t of haulage on top of the
+purchase price.
+
+**Around them:** a year of central bank rates (USD/TRY from about 34 to 41) so every lira cost converts at its own
+date and the P&L's FX line has something to say; last year's and this year's carrier tariffs; tolerance profiles for
+every commodity family; a custom role ("Chartering desk") and a colleague invited into it who has not accepted yet;
+two company-defined SOF event types; time-bar notifications for the owner and the commercial manager; sanctions
+screenings of every counterparty and vessel (one match cleared with a reason); AI readings of three operations and of
+the portfolio; and 64 genuine PDFs — bills of lading, charter parties, survey reports, statements of facts, claim
+letters — that open, download and verify their hash.
 
 ## The identifiers are real in shape, not in fact
 
@@ -51,7 +98,9 @@ They stay invented on purpose: this demo hangs a demurrage claim, a sanctions ma
 these names, and none of that belongs on a real ship or a real owner.
 
 **Three blanks are deliberate**, because they are what puts an operation on the attention list: the wheat spot
-cargo has no vessel, no ETA and no port agent — nobody has fixed it yet. Everything else is filled.
+cargo has no vessel, no ETA and no port agent — nobody has fixed it yet. Everything else is filled. Two notices are
+deliberate too: the sanctions and vessel-position panels say no list or provider is configured, because none is —
+the screenings and positions you see are records of earlier runs.
 
 ## A walkthrough that works
 
@@ -69,7 +118,8 @@ cargo has no vessel, no ETA and no port agent — nobody has fixed it yet. Every
    weighbridge evidence, the exception list, the trip history. Open **Explain this operation** to see the same
    discipline at operation level.
 5. **Vessels and the tonnage chain** — open the split cargo operation: two ships on one sale, each with her own
-   bill of lading, her own trucks and her own two differences, and both ships' last known positions on one map.
+   bill of lading, draft surveys, trucks and two differences, and both ships' last known positions on one map. Then
+   open a vessel — the MV Ege Trader has three voyages on her record.
    The rows always add up to the operation's totals, and the operation's own BL figure is the two ships' papers
    added up rather than one of them.
 6. **Exceptions** — a photo reused on two weighings, a truck over capacity, an edited photo, a stuck trip. Open
@@ -88,10 +138,13 @@ cargo has no vessel, no ETA and no port agent — nobody has fixed it yet. Every
     export, AI) and the audit log.
 12. **Integrations** — `Documents by e-mail` (one filed, one waiting), `Accounting export` (one delivered batch
     and one prepared), a counterparty's sanctions panel with a match somebody cleared and their reason, and a
-    vessel's position with its age.
-13. **Audit log** (`auditor@`) — every state change, hash-chained. `php artisan cargoflow:audit-verify` proves
+    vessel's position with its age (the MV Ege Trader's is a month old, and says so).
+13. **Imports** (`logistics@`) — the MV Aurora's waiting spreadsheet: the mapping the system guessed from Turkish
+    headers, the preview, and the two rows it refuses with their reasons; the Levant Star's committed one with its
+    error report.
+14. **Audit log** (`auditor@`) — every state change, hash-chained. `php artisan cargoflow:audit-verify` proves
     it has not been edited.
-14. **Any list, on paper or in Excel** — the operations list and a trip list both export as CSV with their
+15. **Any list, on paper or in Excel** — the operations list and a trip list both export as CSV with their
     filters applied, and every screen prints without its navigation.
 
 ## Turning the switches on

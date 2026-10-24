@@ -63,6 +63,23 @@ class DemoCounterpartiesSeeder extends Seeder
                 '3907145286', '0390714528600012', 'chartering@ege-brokers.example', '+90 232 555 0172',
                 'https://ege-brokers.example', 'Cumhuriyet Bulvarı 140 Kat 5, 35210 Alsancak, İzmir',
                 [['Deniz Arslan', 'Chartering broker', 'chartering@ege-brokers.example', '+90 537 555 0173']]],
+            ['Marmara Bulk Carriers', 'Marmara Dökme Yük Taşımacılığı A.Ş.', [T::Shipowner], 'TR',
+                '6283014759', '0628301475900016', 'chartering@marmara-bulk.example', '+90 216 555 0181',
+                'https://marmara-bulk.example', 'Kordonboyu Mahallesi Ankara Caddesi 147, 34860 Kartal, İstanbul',
+                [['Cem Uysal', 'Chartering manager', 'cem.uysal@marmara-bulk.example', '+90 532 555 0182']]],
+            ['Danubia Minerals', 'Danubia Minerals S.R.L.', [T::Supplier], 'RO',
+                'RO41827365', 'J13/2841/2019', 'sales@danubia-minerals.example', '+40 241 555 014',
+                'https://danubia-minerals.example', 'Strada Portului 12, 900900 Constanța, România',
+                [['Andrei Popescu', 'Sales', 'a.popescu@danubia-minerals.example', '+40 721 555 015']]],
+            // The wheat trade: a grain house selling FOB Novorossiysk and a flour mill buying CFR Mersin.
+            ['Pontus Agri Trading', 'Pontus Agri Trading SA', [T::Supplier], 'CH',
+                'CHE-284.517.903', 'CH-660.1.284.517-3', 'execution@pontus-agri.example', '+41 22 555 0147',
+                'https://pontus-agri.example', 'Rue du Rhône 62, 1204 Genève, Switzerland',
+                [['Lukas Meier', 'Execution', 'l.meier@pontus-agri.example', '+41 22 555 0148']]],
+            ['Çukurova Flour Mills', 'Çukurova Un Sanayi ve Ticaret A.Ş.', [T::Buyer], 'TR',
+                '2148603957', '0214860395700018', 'satinalma@cukurova-un.example', '+90 324 555 0136',
+                'https://cukurova-un.example', 'Mersin-Tarsus Organize Sanayi Bölgesi 11. Cadde No 4, 33400 Tarsus, Mersin',
+                [['Gökhan Er', 'Purchasing', 'gokhan.er@cukurova-un.example', '+90 532 555 0137']]],
         ];
 
         $tenant->runForCompany($atlas, function () use ($partners, $save, $saveContact, $owner): void {

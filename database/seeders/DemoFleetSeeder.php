@@ -47,8 +47,8 @@ class DemoFleetSeeder extends Seeder
             $saveVessel(new VesselData(
                 name: 'MV Ege Trader', type: VesselType::GeneralCargo, imo: ImoNumber::fromString('9302152'),
                 flagCountryCode: 'TR', mmsi: '271043210', callSign: 'TCAB7', yearBuilt: 2004,
-                deadweight: Quantity::of('8750', UnitOfMeasure::MetricTonne), grossTonnage: 5210,
-                notes: 'Single-deck general cargo, box holds. Coastal and short-sea work.',
+                deadweight: Quantity::of('13600', UnitOfMeasure::MetricTonne), grossTonnage: 8450,
+                notes: 'Single-deck general cargo, box holds, 2 × 30 t cranes. Short-sea work, takes 12,000 t of coal.',
             ));
 
             // The two ships of the split cargo: one sale delivered by two vessels.
@@ -80,6 +80,25 @@ class DemoFleetSeeder extends Seeder
 
             $saveProfile(new ToleranceProfileData(ToleranceScope::Operation, '0.2500', '0.5000', $coal, $taranto, $iskenderun, notes: 'Outturn vs BL per sales contract'));
             $saveProfile(new ToleranceProfileData(ToleranceScope::Leg, '0.0000', '0.5000', $coal, minimumTolerance: Quantity::of('200', UnitOfMeasure::Kilogram), notes: 'Weighbridge accuracy per truck'));
+
+            // The other cargo families the desk trades or quotes: what each is expected to lose and how much
+            // difference the contracts allow before it becomes a claim.
+            $commodity = fn (string $name): Commodity => Commodity::query()->whereNull('company_id')->where('name', $name)->sole();
+            $novorossiysk = Port::query()->whereNull('company_id')->where('unlocode', 'RUNVS')->sole();
+            $mersin = Port::query()->whereNull('company_id')->where('unlocode', 'TRMER')->sole();
+            foreach ([
+                ['Wheat', ToleranceScope::Operation, '0.1500', '0.3000', $novorossiysk, $mersin, null, 'Outturn vs BL, GAFTA 49: handling and dust loss'],
+                ['Wheat', ToleranceScope::Leg, '0.0000', '0.4000', null, null, Quantity::of('150', UnitOfMeasure::Kilogram), 'Weighbridge accuracy per truck'],
+                ['Iron ore fines', ToleranceScope::Operation, '0.2000', '0.5000', null, null, null, 'Draft survey accuracy on a wet cargo'],
+                ['Iron ore fines', ToleranceScope::Leg, '0.0000', '0.5000', null, null, Quantity::of('250', UnitOfMeasure::Kilogram), 'Weighbridge accuracy per truck'],
+                ['Urea, bagged 50 kg', ToleranceScope::Operation, '0.0500', '0.2000', null, null, null, 'Torn bags swept and re-bagged; count governs'],
+                ['Steel coils', ToleranceScope::Operation, '0.0000', '0.0000', null, null, null, 'Every coil is numbered: any missing coil is a claim'],
+                ['Gasoil', ToleranceScope::Operation, '0.1500', '0.3000', null, null, null, 'Ship vs shore at 15 °C, ASTM 54B'],
+                ['Containerized general cargo', ToleranceScope::Operation, '0.0000', '0.0000', null, null, null, 'Container count and seal integrity'],
+                ['Project cargo (heavy lift)', ToleranceScope::Operation, '0.0000', '0.0000', null, null, null, 'Piece by piece against the packing list'],
+            ] as [$name, $scope, $loss, $tolerance, $from, $to, $minimum, $notes]) {
+                $saveProfile(new ToleranceProfileData($scope, $loss, $tolerance, $commodity($name), $from, $to, minimumTolerance: $minimum, notes: $notes));
+            }
         });
     }
 }

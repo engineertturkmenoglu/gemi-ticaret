@@ -8,6 +8,7 @@ use App\Http\Controllers\Cases\CaseController;
 use App\Http\Controllers\Contracts\ContractController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documents\DocumentController;
+use App\Http\Controllers\Documents\GeneratedDocumentController;
 use App\Http\Controllers\Finance\CarrierRateController;
 use App\Http\Controllers\Finance\CostController;
 use App\Http\Controllers\Finance\ExchangeRateController;
@@ -41,6 +42,8 @@ use App\Http\Controllers\Operations\OperationVesselController;
 use App\Http\Controllers\Quantities\VesselFigureController;
 use App\Http\Controllers\Reconciliation\ReconciliationController;
 use App\Http\Controllers\Reporting\ExecutiveDashboardController;
+use App\Http\Controllers\Reporting\LiveBoardController;
+use App\Http\Controllers\Reporting\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Settings\AuditLogController;
 use App\Http\Controllers\Settings\CompanySettingsController;
@@ -77,6 +80,12 @@ Route::middleware(['auth'])->group(function (): void {
 
         Route::post('documents', [DocumentController::class, 'store'])->middleware('throttle:30,1')->name('documents.store');
         Route::get('documents/{document}/download', [DocumentController::class, 'download'])->middleware('throttle:60,1')->name('documents.download');
+
+        // Documents generated from the records on request: never stored, rendered as the figures stand now.
+        Route::get('operations/{operation}/close-out.pdf', [GeneratedDocumentController::class, 'closeOut'])->middleware('throttle:20,1')->name('operations.close-out');
+        Route::get('operations/{operation}/laytime/statement.pdf', [GeneratedDocumentController::class, 'laytimeStatement'])->middleware('throttle:20,1')->name('operations.laytime.statement');
+        Route::get('cases/{case}/pack.pdf', [GeneratedDocumentController::class, 'claimPack'])->middleware('throttle:20,1')->name('cases.pack');
+        Route::get('cases/{case}/pack.zip', [GeneratedDocumentController::class, 'claimPackArchive'])->middleware('throttle:10,1')->name('cases.pack.archive');
         Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 
         Route::resource('contracts', ContractController::class)->except('destroy');
@@ -138,6 +147,18 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('operations/{operation}/pnl', [PnlController::class, 'show'])->name('operations.pnl');
         Route::post('contracts/{contract}/term-proposals', [ContractProposalController::class, 'store'])->middleware('throttle:10,1')->name('contracts.term-proposals.store');
         Route::get('executive', [ExecutiveDashboardController::class, 'show'])->name('executive.show');
+        Route::prefix('reports')->name('reports.')->controller(ReportController::class)->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::get('profitability', 'profitability')->name('profitability');
+            Route::get('profitability/export.csv', 'profitabilityExport')->name('profitability.export');
+            Route::get('carriers', 'carriers')->name('carriers');
+            Route::get('carriers/export.csv', 'carriersExport')->name('carriers.export');
+            Route::get('demurrage', 'demurrage')->name('demurrage');
+            Route::get('demurrage/export.csv', 'demurrageExport')->name('demurrage.export');
+            Route::get('transit-loss', 'transitLoss')->name('transit-loss');
+            Route::get('transit-loss/export.csv', 'transitLossExport')->name('transit-loss.export');
+        });
+        Route::get('live', [LiveBoardController::class, 'show'])->name('live.show');
         Route::post('executive/reading', [ExecutiveDashboardController::class, 'explain'])->middleware('throttle:20,1')->name('executive.reading');
         Route::post('operations/{operation}/sof-proposals', [SofProposalController::class, 'store'])->middleware('throttle:10,1')->name('operations.sof-proposals.store');
         Route::get('sof-proposals/{proposal}', [SofProposalController::class, 'show'])->name('sof-proposals.show');

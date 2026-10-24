@@ -15,6 +15,17 @@ enhanceSelects();
 enhanceDates();
 liveSearch();
 
+// A board that keeps itself current while it is open, visible and nobody is typing on it.
+const refresh = document.querySelector('[data-auto-refresh]');
+if (refresh) {
+    setInterval(() => {
+        const typing = document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
+        if (document.visibilityState === 'visible' && !typing) {
+            window.location.reload();
+        }
+    }, Number(refresh.dataset.autoRefresh || 120) * 1000);
+}
+
 // Vessel position map, only on the pages that render one.
 if (document.querySelector('[data-vessel-map]')) {
     import('./vessel-map.js');

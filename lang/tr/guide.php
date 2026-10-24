@@ -21,6 +21,15 @@ return [
         'actions' => 'Kaydedin veya vazgeçin. Her kayıt değişikliği denetim kaydına yazılır.',
     ],
 
+    'live' => [
+        'show' => [
+            'summary' => 'Şu anda yürüyen her işin canlı özeti: hangi gemi nerede, hangi sözleşmeyle, ne kadarı bitti, ne oluyor.',
+            'shows' => 'Filo haritası; her yürüyen operasyon için rota, yaşam döngüsü, tahliye ilerleme halkası, son 24 saatin hızı, starya ve sürastarya, bağlı sözleşmeler, son SOF olayları, kamyonlar, istisnalar ve geminin son konumu; ardından sıradaki operasyonlar ve son 30 günde bitenler.',
+            'source' => 'Her rakam operasyon ekranının kullandığı servislerden okunur (ilerleme, starya, uyarılar). Konum üçüncü taraf AIS verisidir. Para yalnızca finans yetkisi olanlara gösterilir.',
+            'actions' => 'Bir gemiye veya karta tıklayarak operasyonu açın. Sayfa açık kaldığı sürece her 2 dakikada kendini yeniler.',
+        ],
+    ],
+
     'dashboard' => [
         'summary' => 'Şirketin kısa özeti: seçilen dönemde ne bitti, ne sürüyor, sahaya ne kadar yük ulaştı ve şu anda neye bakmanız gerekiyor.',
         'shows' => 'Biten ve süren operasyon sayısı, sahaya teslim edilen yük ve kamyon seferleri, önceki aynı dönemle karşılaştırma, son on iki ayın grafiği ve açık istisnalar, talepler, zaman aşımları ve onay bekleyen faturalar.',
@@ -419,6 +428,38 @@ return [
             'shows' => 'Şirketinize özel adrese gelen e-postalar, ekleri ve hangi kayda dosyalandıkları.',
             'source' => 'Konudaki referans açıksa otomatik dosyalanır; değilse bir kişinin dosyalamasını bekler.',
             'actions' => 'Bekleyen ekleri doğru operasyona veya dosyaya bağlayın.',
+        ],
+    ],
+    'reports' => [
+        'index' => [
+            'summary' => 'Analiz raporları: kârlılık, nakliyeciler, sürastarya ve talepler, fire.',
+            'shows' => 'Her rapor için neyi okuduğunu ve hangi sorulara cevap verdiğini anlatan bir kart.',
+            'source' => 'Her rapor operasyon ekranlarının kullandığı kayıtlardan hesaplanır (K/Z, kantar, starya, talepler); bu yüzden hiçbir rapor onlarla çelişmez.',
+            'actions' => 'Bir rapor açın; her biri döneme göre filtrelenir ve CSV olarak indirilir.',
+        ],
+        'profitability' => [
+            'summary' => 'Biten operasyonlar yüke, alıcıya, rotaya ve aya göre ne kazandırdı; bir tonun fiyatı nereye gidiyor.',
+            'shows' => 'Gruplara göre sonuç ve marj, ton başına satış fiyatına karşı her maliyet bloğu, en iyi ve en zayıf seferler, aylık sonuç grafiği ve rakamların arkasındaki her sefer.',
+            'source' => 'Her operasyon kendi sonuç (K/Z) hesabıyla, her satır kaydedildiği kurla okunur; ton, faturalanan miktardır. Kuru olmayan satırlar sıfır sayılmaz, ayrıca listelenir.',
+            'actions' => 'Dönemi veya yükü değiştirin, bir seferin sonucunu açın, seferleri CSV olarak indirin.',
+        ],
+        'carriers' => [
+            'summary' => 'Her nakliyecinin performansı: fire, tolerans dışı ve takılan seferler, istisnalar ve tarifeye göre faturalar.',
+            'shows' => 'Her nakliyeci için not (A–D), puan, taşıma firesi, kurala göre istisnalar ve finans yetkisiyle faturalanan-beklenen karşılaştırması.',
+            'source' => 'Dönemde yola çıkan seferlerin kantar kayıtları, istisna motorunun bulguları ve faturaların nakliyeci tarifesiyle kontrolü. Not kuralı sayfada yazılıdır.',
+            'actions' => 'Dönemi değiştirin, nakliyecinin kartını açın, karneyi CSV olarak indirin.',
+        ],
+        'demurrage' => [
+            'summary' => 'Limanda geçen zamanın nerede paraya dönüştüğü, nedeni ve talep ettiğimizin ne kadarının geri geldiği.',
+            'shows' => 'Sözleşme yönüne göre her liman ziyaretinin sürastarya ve despatch\'i, nedene göre kayıp zaman, limana göre toplamlar, talep hunisi ve bize karşı talepler.',
+            'source' => 'Her liman ziyaretinin son kayıtlı laytime hesabı, olgu tutanağındaki yük operasyonu dışı süreler ve dönemde açılan talep dosyaları.',
+            'actions' => 'Dönemi değiştirin, bir hesabı açın, liman ziyaretlerini CSV olarak indirin.',
+        ],
+        'transit-loss' => [
+            'summary' => 'Liman ile varış arasında ne kadar yük kayboluyor ve nerede.',
+            'shows' => 'Aya, nakliyeciye, rotaya ve yüke göre fire oranı; tolerans dışı seferler.',
+            'source' => 'Hem liman hem varış kantar neti olan teslim edilmiş seferler; geçersiz kılınan tartımlar hariç.',
+            'actions' => 'Dönem, yük veya nakliyeciye göre filtreleyin; tüm grupları CSV olarak indirin.',
         ],
     ],
 ];

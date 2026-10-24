@@ -15,6 +15,14 @@ final class LaytimeCalculationPolicy
         return $user->can(Permission::LaytimeView->value) && $user->can('view', $operation);
     }
 
+    /**
+     * The laytime statement sent to the counterparty: the same calculation the screen shows, as a document.
+     */
+    public function exportStatement(User $user, Operation $operation): bool
+    {
+        return $user->can(Permission::ReportsExport->value) && $this->view($user, $operation);
+    }
+
     public function calculate(User $user, Operation $operation): bool
     {
         return $user->can(Permission::LaytimeCalculate->value) && $user->can('view', $operation);

@@ -20,6 +20,14 @@ final class OperationPolicy
         return $user->can(Permission::OperationsView->value);
     }
 
+    /**
+     * The close-out report: a reading of the operation as a document, for someone who may export reports.
+     */
+    public function exportCloseOut(User $user, Operation $operation): bool
+    {
+        return $user->can(Permission::ReportsExport->value) && $this->view($user, $operation);
+    }
+
     public function create(User $user): bool
     {
         return $user->can(Permission::OperationsCreate->value);

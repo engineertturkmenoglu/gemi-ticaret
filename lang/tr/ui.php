@@ -28,6 +28,8 @@ return [
         'anomalies' => 'İstisnalar',
         'executive' => 'Yönetim',
         'operations' => 'Operasyonlar',
+        'live' => 'Canlı durum',
+        'reports' => 'Raporlar',
         'contracts' => 'Sözleşmeler',
         'logistics' => 'Lojistik',
         'counterparties' => 'Karşı taraflar',

@@ -28,6 +28,8 @@ return [
         'anomalies' => 'Exceptions',
         'executive' => 'Executive',
         'operations' => 'Operations',
+        'live' => 'Live board',
+        'reports' => 'Reports',
         'contracts' => 'Contracts',
         'logistics' => 'Logistics',
         'counterparties' => 'Counterparties',

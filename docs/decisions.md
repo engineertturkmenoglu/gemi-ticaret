@@ -1339,3 +1339,45 @@ the form would send is fetched, only `main#content` (plus the page title and the
 the typed value and caret survive, Select2 and Flatpickr are re-applied, and the address bar carries the query so
 the result can be linked and reloaded. The header box opens the search screen in place (a history step back can
 return from). Any failure falls back to an ordinary page load.
+
+## ADR-075 — Analysis reports read the services that own the figures
+
+A Reports area (`reports.index`) offers four analyses: **profitability** (finished operations by commodity, buyer,
+route and month, plus a per-tonne waterfall of sale price against cargo, freight, port, inland, laytime and other
+costs), a **carrier scorecard** (trips, transit loss, trips beyond leg tolerance, stuck trips, exceptions by rule and
+invoices against the carrier's own tariff, with a stated A–D grade rule), **demurrage & claims** (laytime per port call
+in the direction of its contract, lost time by SOF cause, the detected → claimed → agreed → recovered funnel,
+write-offs and time-barred claims) and **transit loss** (by month, route, carrier and commodity). Every figure comes
+from the code that owns it: `OperationPnl`, `InvoiceQuantityResolver`, the anomaly engine's leg findings,
+`InvoiceReconciliation`, the latest saved `LaytimeCalculation`. Weighbridge aggregates run in SQL with the tenant
+applied explicitly (`LegWeighings`). Caps are stated on screen, never silent; lines without an exchange rate are
+listed, never counted as zero. Viewing needs `reports.view`, CSV export also `reports.export`, every amount (screen
+and CSV) `finance.view`. Filters are plain GET forms, so they answer as you type.
+
+## ADR-076 — Documents generated from the records; the owner's Monday letter
+
+The voyage close-out report, the laytime statement and the claim pack are rendered on request by dompdf
+(`PdfRenderer`: A4, DejaVu Sans, table-based views with embedded CSS, company, title, reference and page numbers on
+every page, a footer saying when and how the figures were produced). They are never stored, so each shows the
+records as they stand, and every figure is read through the service that owns it. A section prints only when the
+reader may open it on screen, money only with `finance.view`; access needs `reports.export` plus view rights on the
+subject. Generated documents are readings (like CSV exports) and are not audited; originals leaving inside a
+claim-pack ZIP are fingerprint-checked and audited as `DocumentDownloaded`. `cargoflow:weekly-summary` runs hourly
+and sends once per company and week, Monday 07:00 in the company's time zone, to active members holding
+`dashboard.executive`, each in their own locale, money only for `finance.view`.
+
+## ADR-077 — A live board; production image, nightly backup and CI
+
+**Live board** (`live.show`): every ship under way with route, lifecycle, a discharge progress ring, last-24-hour
+rate against the contract, laytime and demurrage, contracts, latest SOF events, trucks, exceptions and last AIS
+sighting; a fleet map with ships working in port (blue) and ships at sea or loading (violet); what is coming and what
+finished in the last 30 days. Read through `OperationProgressReport`, `OperationAttention` and the extracted
+`OperationLifecycle` (shared with the operation screen); refreshes itself every two minutes while visible.
+
+**Production.** `docker/php/Dockerfile` gains `production` (code, `--no-dev` Composer dependencies and built assets
+baked in; only `storage` writable) and `web` (nginx with the public directory of the same build) stages;
+`compose.prod.yaml` runs app, queue, scheduler, web, MySQL (UTC, utf8mb4, trigger trust) and Redis on one host. The
+development compose pins `target: base`. **Backups:** `cargoflow:backup` nightly at 02:40 — a single-transaction
+`mysqldump` (triggers included, password via environment, bash `pipefail` so a failed dump fails the command) and an
+archive of stored documents, kept 14 days in `storage/backups`; copying them off the host is the operator's step.
+**CI:** `.github/workflows/ci.yml` — Pint, Larastan, asset build, migrations up/down/up, the MySQL test suite.

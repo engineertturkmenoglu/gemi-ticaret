@@ -1,0 +1,85 @@
+# Every push and pull request runs the same gate a slice must pass locally (CLAUDE.md):
+# style → static analysis → front-end build → migrations up and down → the MySQL-backed test suite.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: cargoflow_testing
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: cargoflow_testing
+      DB_USERNAME: root
+      DB_PASSWORD: root
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, intl, bcmath, gd, zip, exif, mbstring
+          coverage: none
+
+      - name: Composer cache
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build front-end assets
+        run: npm ci && npm run build
+
+      - name: Environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          echo "AUDIT_HMAC_KEY=$(openssl rand -base64 32)" >> .env
+
+      - name: Code style
+        run: vendor/bin/pint --test
+
+      - name: Static analysis
+        run: composer analyse
+
+      - name: Migrations run up, roll back and run again
+        run: |
+          php artisan migrate --force --database=mysql
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+
+      - name: Tests
+        run: php artisan test

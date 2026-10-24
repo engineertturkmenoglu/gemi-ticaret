@@ -181,6 +181,10 @@ on any third party.
 | 10.7 | Cursor pagination on every list (and on documents of an operation or contract): unique tie-breakers, stored sort keys for the lists that sorted on an expression or a nullable column, counts loaded after the page is cut, previous/next with the records on the page | ✅ |
 | 10.8 | The owner's home page as a company overview (live banner, work and money bands, three-way twelve-month chart, operations board, deadlines, finished results), Flatpickr on every date field, a fuller colour treatment across every screen | ✅ |
 | 10.9 | Laytime money in the contract's direction (demurrage receivable / despatch payable under a sale), a finished operation's average rate measured to its last weighing, record links only for readers who may open them, search and filters that answer as you type | ✅ |
+| 11.1 | Reports: profitability (by commodity, buyer, route, month; per-tonne waterfall), carrier scorecard, demurrage & claims funnel, transit loss trend — each with CSV export, money only for finance | ✅ |
+| 11.2 | Generated documents: voyage close-out PDF, laytime statement PDF, claim pack (PDF + ZIP of originals); the owner's weekly summary e-mail | ✅ |
+| 11.3 | Live board: every ship under way with contracts, lifecycle, progress, laytime, latest events and a fleet map of ships in port and at sea; five more ships in the demo fleet | ✅ |
+| 11.4 | Production image and single-host compose, nightly database + document backup, CI on every push | ✅ |
 
 ## Later (moat)
 Anonymized cross-tenant benchmarking (aggregate only) · tamper-evident audit anchoring

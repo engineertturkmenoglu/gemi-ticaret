@@ -113,7 +113,7 @@ final readonly class CompanyPulseReport
      * Operations that reached "completed" inside the window — the company's own definition of a
      * finished job, taken from the status history rather than from where an operation stands now.
      */
-    private function completedBetween(int $companyId, CarbonImmutable $from, CarbonImmutable $to): int
+    public function completedBetween(int $companyId, CarbonImmutable $from, CarbonImmutable $to): int
     {
         return $this->db->table('operation_status_changes')
             ->where('company_id', $companyId)
@@ -122,7 +122,7 @@ final readonly class CompanyPulseReport
             ->distinct()->count('operation_id');
     }
 
-    private function deliveredBetween(int $companyId, CarbonImmutable $from, CarbonImmutable $to): Quantity
+    public function deliveredBetween(int $companyId, CarbonImmutable $from, CarbonImmutable $to): Quantity
     {
         $total = $this->db->table('measurement_events as m')
             ->join('transport_legs as l', 'l.id', '=', 'm.transport_leg_id')
@@ -136,7 +136,7 @@ final readonly class CompanyPulseReport
         return Quantity::fromStorage((string) ($total ?: '0'), Dimension::Mass);
     }
 
-    private function tripsBetween(int $companyId, CarbonImmutable $from, CarbonImmutable $to): int
+    public function tripsBetween(int $companyId, CarbonImmutable $from, CarbonImmutable $to): int
     {
         return $this->db->table('transport_legs')
             ->where('company_id', $companyId)

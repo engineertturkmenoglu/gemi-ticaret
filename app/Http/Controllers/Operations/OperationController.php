@@ -12,6 +12,7 @@ use App\Domain\Operation\Actions\TransitionOperation;
 use App\Domain\Operation\Enums\OperationStatus;
 use App\Domain\Operation\Exceptions\InvalidOperation;
 use App\Domain\Operation\Services\OperationAttention;
+use App\Domain\Operation\Services\OperationLifecycle;
 use App\Domain\Operation\Services\OperationProgressReport;
 use App\Domain\Operation\Services\OperationStateMachine;
 use App\Domain\Operation\Services\OperationVesselRegistry;
@@ -24,7 +25,6 @@ use App\Http\Requests\Operations\OperationRequest;
 use App\Models\Commodity;
 use App\Models\Counterparty;
 use App\Models\Operation;
-use App\Models\OperationStatusChange;
 use App\Models\Port;
 use App\Models\User;
 use App\Models\Vessel;
@@ -137,7 +137,7 @@ final class OperationController extends Controller
         return redirect()->route('operations.show', $operation)->with('status', __('operations.flash.created', ['reference' => $operation->reference]));
     }
 
-    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention, PortCallProgress $progress, StatusSuggestion $suggestion, OperationProgressReport $report, CargoChainReport $chain, OperationVesselRegistry $vessels, DisplayTime $time): View
+    public function show(Operation $operation, OperationStateMachine $machine, OperationAttention $attention, PortCallProgress $progress, StatusSuggestion $suggestion, OperationProgressReport $report, CargoChainReport $chain, OperationVesselRegistry $vessels, OperationLifecycle $lifecycle): View
     {
         Gate::authorize('view', $operation);
 
@@ -168,7 +168,7 @@ final class OperationController extends Controller
             'suggestion' => $suggestion->next($operation, $discharge),
             'suggestionEvidence' => $suggestion->evidence($discharge),
             'progress' => $report->for($operation),
-            ...$this->lifecycle($operation, $time),
+            ...$lifecycle->for($operation),
             'chain' => $chain->for($operation),
             ...$this->positions($operation),
             // Ships not already on the operation; a vessel appears on it once.
@@ -248,43 +248,6 @@ final class OperationController extends Controller
         }
 
         return ['positions' => $positions, 'fleet' => $fleet];
-    }
-
-    /**
-     * The operation's own lifecycle as a strip: what is done (and when), where it stands, what is ahead.
-     *
-     * @return array{steps: list<array{status: OperationStatus, state: string, date: string|null}>, stepNumber: int, stepperPct: int, nextStep: OperationStatus|null}
-     */
-    private function lifecycle(Operation $operation, DisplayTime $time): array
-    {
-        $flow = array_filter(OperationStatus::cases(), fn (OperationStatus $status) => $status !== OperationStatus::Cancelled);
-        // The first time each status was reached; the history is loaded newest first, so the earliest wins.
-        $reached = $operation->statusChanges->keyBy(fn (OperationStatusChange $change): string => $change->to_status->value);
-        $current = $operation->status;
-        $position = $current === OperationStatus::Cancelled ? count($flow) - 1 : $current->order();
-
-        $steps = [];
-        foreach ($flow as $index => $status) {
-            $change = $reached->get($status->value);
-            $steps[] = [
-                'status' => $status,
-                'state' => match (true) {
-                    $index < $position => 'done',
-                    $index === $position => 'current',
-                    default => 'ahead',
-                },
-                'date' => $change instanceof OperationStatusChange ? $time->local($change->changed_at)->isoFormat('D MMM') : null,
-            ];
-        }
-
-        $next = $flow[$position + 1] ?? null;
-
-        return [
-            'steps' => $steps,
-            'stepNumber' => $position + 1,
-            'stepperPct' => (int) round($position / (count($flow) - 1) * 100),
-            'nextStep' => $current->isTerminal() ? null : $next,
-        ];
     }
 
     /**

@@ -65,6 +65,21 @@ spreadsheet after completion. Reconciled, invoiced on the outturn survey and pai
 claim of $3,500 against the buyer still being prepared, ten days from its time bar with the NOR and our invoice
 missing from its document checklist.
 
+**The live board (`/live`, "Canlı durum")** has a fleet to show: besides the Aurora and the Levant Star alongside
+Iskenderun, five more ships are on operations of their own (DemoLiveFleetSeeder — additive, it can be run on an
+existing demo database with `php artisan db:seed --class=DemoLiveFleetSeeder` and skips what is already there):
+
+| Reference | Vessel | Status | Where she is |
+|---|---|---|---|
+| OP-2026-0009 | MV Aegean Pioneer (Malta), 28,000 t steam coal Taranto → Iskenderun | nominated | laden south-west of Gavdos, 12.3 kn, ETA about two days |
+| OP-2026-0010 | MV Amanos (Türkiye), 21,500 t iron ore fines Constanța → Iskenderun | arrived | at anchor in Iskenderun roads; NOR tendered, laytime just started |
+| OP-2026-0011 | MV Ionian Grace (Greece), 30,000 t steam coal Taranto → Iskenderun | nominated | alongside at Taranto, loading since this morning |
+| OP-2026-0012 | MV Pontic Dawn (Liberia), 24,000 t wheat Constanța → Mersin | discharging | alongside at Mersin, the first trucks on the road to the mill at Tarsus |
+| OP-2026-0013 | MV Bosphorus Light (Marshall Islands), 25,000 t wheat Novorossiysk → Mersin | planned | in ballast just north of the Bosporus, heading for Novorossiysk |
+
+Each has its purchase and sale (and a voyage charter where Atlas fixed the ship), its signed copies, an AIS sighting
+from a few minutes to two hours old, and — where she has loaded — her bill of lading and load port survey.
+
 **The year before** — finished, reconciled, invoiced and paid:
 
 | Reference | Voyage | Finished | Result | What to look at |

@@ -21,6 +21,15 @@ return [
         'actions' => 'Save or cancel. Every change to a record is written to the audit log.',
     ],
 
+    'live' => [
+        'show' => [
+            'summary' => 'A live summary of everything under way: which ship is where, under which contracts, how much is done and what is happening.',
+            'shows' => 'A fleet map; for each operation under way its route, lifecycle, discharge progress ring, last-24-hour rate, laytime and demurrage, linked contracts, latest SOF events, trucks, exceptions and the ship\'s last position; then what is coming up and what finished in the last 30 days.',
+            'source' => 'Every figure is read from the services the operation screen uses (progress, laytime, attention). Positions are third-party AIS data. Money is shown only to readers with finance rights.',
+            'actions' => 'Click a ship or a card to open the operation. While open, the page refreshes itself every 2 minutes.',
+        ],
+    ],
+
     'dashboard' => [
         'summary' => 'The company at a glance: what finished in the chosen period, what is under way, how much cargo reached the site and what needs your attention now.',
         'shows' => 'Operations finished and under way, cargo delivered and truck trips, a comparison with the same period before, twelve months drawn, and open exceptions, claims, time bars and invoices awaiting a decision.',
@@ -419,6 +428,38 @@ return [
             'shows' => 'E-mails to your company\'s own address, their attachments and which record they were filed to.',
             'source' => 'Filed automatically when the subject carries an unambiguous reference; otherwise they wait for a person.',
             'actions' => 'File waiting attachments to the right operation or case.',
+        ],
+    ],
+    'reports' => [
+        'index' => [
+            'summary' => 'The analysis reports: profitability, carriers, demurrage & claims, transit loss.',
+            'shows' => 'One card per report with what it reads and the questions it answers.',
+            'source' => 'Every report is calculated from the records the operation screens use — P&L, weighbridge, laytime, claims — so a report can never disagree with them.',
+            'actions' => 'Open a report; each one can be filtered by period and exported as CSV.',
+        ],
+        'profitability' => [
+            'summary' => 'What the finished operations made, by commodity, buyer, route and month, and where a tonne\'s price goes.',
+            'shows' => 'Result and margin per group, the sale price per tonne against each block of cost, the best and weakest voyages, a monthly result chart and every voyage behind the figures.',
+            'source' => 'Each operation is read through its own result (P&L) at the rate each line was booked at; tonnes are the invoiced quantity. Lines without a rate are listed, never counted as zero.',
+            'actions' => 'Change the period or commodity, open a voyage\'s result, export the voyages as CSV.',
+        ],
+        'carriers' => [
+            'summary' => 'How each carrier performed: loss, trips beyond tolerance, stuck trips, exceptions and invoices against their tariff.',
+            'shows' => 'A card per carrier with a grade (A–D), its score, transit loss, exceptions by rule and — with finance rights — billed against expected.',
+            'source' => 'Weighbridge readings of the trips that left in the period, the anomaly engine\'s own findings and the invoice check against the carrier tariff. The grade rule is printed on the page.',
+            'actions' => 'Change the period, open a carrier\'s card, export the scorecard as CSV.',
+        ],
+        'demurrage' => [
+            'summary' => 'Where time in port turned into money, what caused it and how much of what we claimed came back.',
+            'shows' => 'Demurrage and despatch per port call in each contract\'s direction, lost time by cause, totals by port, the claims funnel and claims against us.',
+            'source' => 'The latest saved laytime calculation of each port call, statement-of-facts periods outside cargo work and the claim files opened in the period.',
+            'actions' => 'Change the period, open a calculation, export the port calls as CSV.',
+        ],
+        'transit-loss' => [
+            'summary' => 'How much cargo is lost between port and destination, and where.',
+            'shows' => 'Loss rate by month, by carrier, by route and by commodity, with trips beyond tolerance.',
+            'source' => 'Delivered trips with both a port and a destination weighbridge net; superseded readings are left out.',
+            'actions' => 'Filter by period, commodity or carrier; export every group as CSV.',
         ],
     ],
 ];

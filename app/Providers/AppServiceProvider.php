@@ -151,6 +151,9 @@ class AppServiceProvider extends ServiceProvider
         // Stable polymorphic names: audit rows (hashed) and role assignments must survive class renames.
         // The executive dashboard is a permission, not a role: whoever holds it sees the portfolio.
         Gate::define('viewExecutiveDashboard', fn (User $user): bool => $user->can(Permission::DashboardExecutive->value));
+        // Analysis reports likewise: reading them and taking their tables away are two permissions.
+        Gate::define('viewReports', fn (User $user): bool => $user->can(Permission::ReportsView->value));
+        Gate::define('exportReports', fn (User $user): bool => $user->can(Permission::ReportsView->value) && $user->can(Permission::ReportsExport->value));
 
         Relation::enforceMorphMap([
             'user' => User::class,

@@ -4,6 +4,8 @@ x-app: &app
   build:
     context: .
     dockerfile: docker/php/Dockerfile
+    # The development image: code is mounted, not baked in. `production` is the deployable one.
+    target: base
     args:
       UID: ${DOCKER_UID:-1000}
       GID: ${DOCKER_GID:-1000}

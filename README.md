@@ -35,7 +35,9 @@ provider never delays operations work. The scheduler (`php artisan schedule:work
 `schedule:run`) runs `cargoflow:detect-anomalies` hourly for time-based exceptions, `cargoflow:time-bar-alerts` daily (claim deadline
 notifications by mail and in-app), `cargoflow:sync-exchange-rates` daily (when a rate feed is configured),
 `cargoflow:screen-sanctions` weekly (when a list is configured), `cargoflow:refresh-positions` hourly (when an
-AIS provider is configured) and the daily audit check. Mail must be configured for alerts to leave the system.
+AIS provider is configured), `cargoflow:weekly-summary` hourly (each company's executive readers get last week's
+summary at 07:00 on Monday in the company's time zone, once per week; `--now` sends immediately) and the daily audit
+check. Mail must be configured for alerts and summaries to leave the system.
 
 Integrations are off until configured: `EXCHANGE_RATE_FEED=tcmb` pulls the Turkish central bank's daily bulletin
 into the platform exchange rates (scheduled daily at 06:20, or `php artisan cargoflow:sync-exchange-rates`), and a
@@ -70,6 +72,31 @@ Required secrets: `APP_KEY`, `AUDIT_HMAC_KEY` (+ `AUDIT_KEY_ID`), optionally `AN
 
 Demo accounts and a walkthrough that shows the whole product in ten screens: [`docs/demo.md`](docs/demo.md).
 Every demo account uses the password `password`; `owner@atlas-commodities.test` sees everything.
+
+## Production on one host
+
+```sh
+cp .env.example .env    # APP_KEY, AUDIT_HMAC_KEY, DB_* and MAIL_* for this host; APP_ENV=production, APP_DEBUG=false
+docker compose -f compose.prod.yaml up -d --build
+docker compose -f compose.prod.yaml exec app php artisan migrate --force
+docker compose -f compose.prod.yaml exec app php artisan cargoflow:sync-permissions
+docker compose -f compose.prod.yaml exec app php artisan config:cache && \
+  docker compose -f compose.prod.yaml exec app php artisan route:cache && \
+  docker compose -f compose.prod.yaml exec app php artisan view:cache
+```
+
+The `production` image bakes in the code, production-only Composer dependencies and the built assets; the `web`
+image is nginx with the public directory of the same build, so a deploy never serves assets from an older release.
+Only `storage` is writable, on its own volume.
+
+**Backups.** `cargoflow:backup` runs every night at 02:40: a consistent `mysqldump` of the whole database (audit
+triggers included) and an archive of every stored document, written to `storage/backups` and kept 14 days
+(`--keep=`). Copy that folder off the host — that is the one step this command cannot do for you. Restore with
+`gunzip < database-….sql.gz | mysql …` and `tar -xzf files-….tar.gz -C storage/app`, then
+`php artisan cargoflow:audit-verify`.
+
+**CI.** `.github/workflows/ci.yml` runs on every push and pull request: Pint, Larastan, the asset build,
+migrations up, down and up again, and the MySQL-backed test suite.
 
 ## Quality gates
 

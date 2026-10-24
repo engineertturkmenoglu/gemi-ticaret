@@ -472,3 +472,133 @@ html.cf-loading body::before {
         @apply bg-brand-50;
     }
 }
+
+/* ===========================================================================================================
+ * Public pages (welcome, sign-in): motion.
+ *
+ * Every rule here is decoration. The resting state is the finished state — a ring at its value, a bar at its
+ * height, every section visible — and animations only ever start from somewhere else and arrive there. Nothing
+ * moves for a reader who asked for reduced motion, and scroll reveals only apply once public-motion.js has
+ * marked the page (`.cf-motion`), so content is never hidden without JavaScript.
+ * =========================================================================================================== */
+@keyframes cf-float {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(0, -26px, 0) scale(1.05); }
+}
+
+@keyframes cf-drift {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(34px, 20px, 0); }
+}
+
+@keyframes cf-wave {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@keyframes cf-shimmer {
+    from { background-position: 0 0; }
+    to { background-position: 28px 28px; }
+}
+
+@keyframes cf-fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes cf-ring {
+    from { stroke-dashoffset: var(--cf-ring-full); }
+}
+
+@keyframes cf-grow {
+    from { transform: scaleY(0); }
+}
+
+@keyframes cf-sail {
+    from { left: 7%; }
+    to { left: 93%; }
+}
+
+@keyframes cf-bob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-3px) rotate(3deg); }
+}
+
+@keyframes cf-ping {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(2.6); opacity: 0; }
+}
+
+@keyframes cf-travel {
+    from { top: 0; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    to { top: 100%; opacity: 0; }
+}
+
+@keyframes cf-word {
+    from { opacity: 0; transform: translateY(0.35em); filter: blur(4px); }
+    to { opacity: 1; transform: none; filter: none; }
+}
+
+/* The ship's resting place on the route when nothing moves. */
+.cf-ship { left: 62%; }
+
+[data-public-nav] {
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease;
+}
+
+[data-public-nav].is-scrolled {
+    background-color: rgb(10 23 48 / 0.86);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 8px 30px -12px rgb(2 6 23 / 0.5);
+}
+
+/* A rotating list shows one line at a time once the script runs; without it, every line is listed. */
+[data-rotate].is-rotating > li { display: none; }
+[data-rotate].is-rotating > li.is-current { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .cf-float { animation: cf-float 14s ease-in-out infinite; }
+    .cf-drift { animation: cf-drift 19s ease-in-out infinite; }
+    .cf-wave { animation: cf-wave 24s linear infinite; }
+    .cf-wave-slow { animation: cf-wave 38s linear infinite; }
+    .cf-shimmer { animation: cf-shimmer 7s linear infinite; }
+    .cf-enter { animation: cf-fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--cf-delay, 0s); }
+    .cf-ring-anim { animation: cf-ring 1.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both; }
+    .cf-bar { transform-origin: bottom; animation: cf-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.7s + var(--i, 0) * 70ms); }
+    .cf-ship { animation: cf-sail 11s ease-in-out infinite alternate; }
+    .cf-ship-hull { animation: cf-bob 2.6s ease-in-out infinite; }
+    .cf-ping { animation: cf-ping 2.2s ease-out infinite; }
+    .cf-word { display: inline-block; animation: cf-word 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    [data-rotate].is-rotating > li.is-current { animation: cf-fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+    /* Scroll reveal: sections rise into place as they come into view. */
+    .cf-motion [data-reveal] {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.75s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+        transition-delay: var(--cf-delay, 0s);
+    }
+    .cf-motion [data-reveal].is-visible { opacity: 1; transform: none; }
+
+    /* The ship → P&L chain fills in, step by step. */
+    .cf-motion [data-chain] .cf-chain-fill { transform: scaleX(0); transform-origin: left; transition: transform 2.6s cubic-bezier(0.4, 0, 0.2, 1) 0.2s; }
+    .cf-motion [data-chain].is-visible .cf-chain-fill { transform: scaleX(1); }
+    .cf-motion [data-chain] .cf-chain-step {
+        opacity: 0.3;
+        transform: translateY(10px) scale(0.96);
+        transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+        transition-delay: calc(var(--i, 0) * 0.4s + 0.2s);
+    }
+    .cf-motion [data-chain].is-visible .cf-chain-step { opacity: 1; transform: none; }
+
+    /* The audit chain links itself, row by row, and a pulse runs down it. */
+    .cf-motion [data-hash] .cf-hash-row { opacity: 0; transform: translateX(-12px); transition: opacity 0.5s ease, transform 0.5s ease; transition-delay: calc(var(--i, 0) * 0.35s + 0.2s); }
+    .cf-motion [data-hash].is-visible .cf-hash-row { opacity: 1; transform: none; }
+    .cf-hash-pulse { animation: cf-travel 3.2s ease-in-out infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cf-hash-pulse { display: none; }
+}

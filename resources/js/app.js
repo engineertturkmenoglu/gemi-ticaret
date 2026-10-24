@@ -26,6 +26,11 @@ if (refresh) {
     }, Number(refresh.dataset.autoRefresh || 120) * 1000);
 }
 
+// Motion for the welcome and sign-in pages, only there.
+if (document.querySelector('[data-public-motion]')) {
+    import('./public-motion.js');
+}
+
 // Vessel position map, only on the pages that render one.
 if (document.querySelector('[data-vessel-map]')) {
     import('./vessel-map.js');

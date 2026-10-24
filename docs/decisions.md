@@ -1416,3 +1416,13 @@ The Incoterm was stored on contracts but no calculation read it.
   reports the port weighbridge stays the measure. `OperationProgress` says which (`dischargedSource`).
 - Unchanged on purpose: reconciliation and invoicing already end at the discharge draft survey or tally when there
   are no trucks; "delivered to site" and transit loss count only our trucks, which is what they mean.
+
+## ADR-080 — Public pages that move, and stay readable when they don't
+
+The welcome and sign-in pages tell the product's story with motion: a rotating headline word, a ship sailing a
+route line, waves, a sample card whose ring and bars grow into their values, count-up figures, sections that reveal in
+turn, an audit chain that links up. `resources/js/public-motion.js` loads only on pages marked `[data-public-motion]`;
+every element's resting state is its finished state, reveal classes are applied only once the script runs, and under
+`prefers-reduced-motion: reduce` nothing moves — so the content is complete without JavaScript and without motion.
+The welcome page adds where money leaks (illustrative amounts, labelled as such), who it is for, a day with CargoFlow
+and an FAQ; the sign-in side cycles product facts, never testimonials attributed to people. No external libraries.

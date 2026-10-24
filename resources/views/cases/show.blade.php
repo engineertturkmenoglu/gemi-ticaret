@@ -19,7 +19,7 @@
         </div>
         <div class="flex flex-wrap gap-2 self-start">
             <span @class(['rounded-full px-3 py-1 text-xs font-semibold', 'bg-emerald-100 text-emerald-900' => ! $payable, 'bg-orange-100 text-orange-900' => $payable]) data-case-direction="{{ $case->direction->value }}">{{ $case->direction->label() }}</span>
-            <span class="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white" data-case-status="{{ $case->status->value }}">{{ $case->status->label() }}</span>
+            <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200" data-case-status="{{ $case->status->value }}">{{ $case->status->label() }}</span>
         </div>
     </div>
 

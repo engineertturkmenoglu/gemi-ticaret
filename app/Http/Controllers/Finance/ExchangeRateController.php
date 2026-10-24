@@ -38,8 +38,8 @@ final class ExchangeRateController extends Controller
                     $q->where('base_currency', $base)->when($quote !== '', fn ($w) => $w->where('quote_currency', $quote));
                 })
                 ->with('createdBy:id,name')
-                ->orderByDesc('rate_date')->orderBy('base_currency')->orderBy('quote_currency')
-                ->paginate(50)->withQueryString(),
+                ->orderByDesc('rate_date')->orderBy('base_currency')->orderBy('quote_currency')->orderBy('id')
+                ->cursorPaginate(50)->withQueryString(),
             'filters' => ['pair' => $pair],
             'reportingCurrency' => $tenant->requireCompany()->reporting_currency,
             'today' => CarbonImmutable::now('UTC')->toDateString(),

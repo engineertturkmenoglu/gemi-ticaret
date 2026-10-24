@@ -17,7 +17,7 @@
     ];
 @endphp
 <x-layouts.app :title="__('trips.offline.title').' · '.$operation->reference">
-    <div x-data="offlineCapture(@js($config))" class="space-y-4" data-offline-capture>
+    <div x-data="offlineCapture(@js($config))" class="space-y-4" data-offline-capture data-no-select2>
         <div class="flex flex-wrap items-center justify-between gap-2">
             <a href="{{ route('operations.trips.index', $operation) }}" class="text-sm text-brand-600 hover:underline">← {{ __('trips.open_trips') }}</a>
             <span class="text-xs text-slate-500">{{ $operation->reference }} · {{ $operation->dischargePort->name }}</span>

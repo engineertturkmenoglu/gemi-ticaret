@@ -21,7 +21,7 @@
         <p class="text-sm text-emerald-700">{{ __('operations.attention_none') }}</p>
     @endif
 
-    <form method="GET" action="{{ route('operations.index') }}" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_14rem_auto_auto] lg:items-end">
+    <form method="GET" action="{{ route('operations.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-[1fr_14rem_auto_auto] lg:items-end">
         <x-input name="q" type="search" :label="__('operations.search')" :value="$filters['q'] ?? null" />
         <x-select name="status" :label="__('operations.fields.status')" :options="$statusOptions" :selected="$filters['status'] ?? null" :placeholder="__('operations.all_open')" />
         <label class="flex min-h-11 items-center gap-2 text-sm text-slate-700">
@@ -36,13 +36,13 @@
     @else
         {{-- One list, hairline-separated: a page of operations reads as a list, not a stack of cards.
              The vessel leads each row because that is what people look for. --}}
-        <ul class="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <ul class="divide-y divide-slate-200 overflow-hidden surface">
             @foreach ($operations as $operation)
                 @php($reasons = $attention->reasons($operation))
                 <li>
                     <a href="{{ route('operations.show', $operation) }}" class="block px-4 py-4 transition-colors hover:bg-slate-50 sm:px-5">
                         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                            <p class="font-serif text-lg font-semibold text-slate-900">
+                            <p class="text-lg font-semibold text-slate-900">
                                 {{ $operation->vessel?->name ?? __('operations.no_vessel') }}@if (($operation->operation_vessels_count ?? 0) > 1) <span class="align-middle font-sans text-xs font-medium text-brass-700">{{ __('operations.vessels.and_more', ['count' => $operation->operation_vessels_count - 1]) }}</span>@endif
                                 <span class="text-slate-300">·</span> <span class="font-sans text-base font-normal text-slate-600">{{ $operation->commodity->name }}</span>
                             </p>

@@ -53,9 +53,10 @@ final class AnomalyController extends Controller
             ->when($filters['severity'] ?? null, fn ($q, string $s) => $q->where('severity', $s))
             ->when($filters['rule'] ?? null, fn ($q, string $r) => $q->where('rule', $r))
             ->with(['operation:id,ulid,reference,vessel_id', 'operation.vessel:id,name', 'statusChangedBy:id,name'])
-            ->orderByRaw("field(severity, 'critical', 'high', 'medium', 'low')")
+            ->orderBy('severity_rank')
             ->orderByDesc('last_detected_at')
-            ->paginate(50)->withQueryString();
+            ->orderByDesc('id')
+            ->cursorPaginate(50)->withQueryString();
 
         $caseLinks = CaseEvidence::query()->where('evidence_type', 'anomaly')->whereIn('evidence_id', $anomalies->pluck('id'))
             ->with('caseFile:id,ulid,reference')->get()->mapWithKeys(fn (CaseEvidence $e) => [$e->evidence_id => $e->caseFile])->all();

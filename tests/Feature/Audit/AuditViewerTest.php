@@ -98,6 +98,6 @@ final class AuditViewerTest extends TestCase
             $this->record($atlas, AuditEvent::RoleUpdated, ['n' => (string) $i]);
         }
 
-        $this->actingAs($owner)->get('/settings/audit')->assertOk()->assertSee('page=2', false);
+        $this->actingAs($owner)->get('/settings/audit')->assertOk()->assertSee('cursor=', false);
     }
 }

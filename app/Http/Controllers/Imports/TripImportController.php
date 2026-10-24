@@ -34,7 +34,7 @@ final class TripImportController extends Controller
 
         return view('imports.create', [
             'operation' => $operation,
-            'batches' => ImportBatch::query()->where('operation_id', $operation->id)->with('createdBy:id,name')->latest('id')->limit(20)->get(),
+            'batches' => ImportBatch::query()->where('operation_id', $operation->id)->with('createdBy:id,name')->latest('id')->cursorPaginate(20),
         ]);
     }
 
@@ -65,7 +65,7 @@ final class TripImportController extends Controller
             'dateFormats' => CellParser::DATE_FORMATS,
             'rowFilter' => $status,
             'vessels' => $vessels->options($batch->operation),
-            'rows' => $batch->rows()->when($status, fn ($q, ImportRowStatus $s) => $q->where('status', $s))->orderBy('row_number')->paginate(50)->withQueryString(),
+            'rows' => $batch->rows()->when($status, fn ($q, ImportRowStatus $s) => $q->where('status', $s))->orderBy('row_number')->cursorPaginate(50)->withQueryString(),
         ]);
     }
 

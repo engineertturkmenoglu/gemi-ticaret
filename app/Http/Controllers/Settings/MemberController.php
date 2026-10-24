@@ -43,7 +43,8 @@ final class MemberController extends Controller
                 ->orWhere('email', 'like', '%'.addcslashes($term, '%_\\').'%')))
             ->orderBy('status')
             ->orderBy('joined_at')
-            ->paginate(25)
+            ->orderBy('id')
+            ->cursorPaginate(25)
             ->withQueryString();
 
         $companyId = $tenant->requireCompanyId();

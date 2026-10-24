@@ -21,6 +21,7 @@
                     </li>
                 @endforeach
             </ul>
+            {{ $batches->links(null, ['inline' => true]) }}
         @endif
     </x-card>
 </x-layouts.app>

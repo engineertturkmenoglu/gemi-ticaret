@@ -52,9 +52,9 @@
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($pnl->exposure as $code => $net)
                             <tr data-exposure="{{ $code }}">
-                                <td class="px-2 py-1 font-medium text-slate-700">{{ $code }}</td>
-                                <td class="px-2 py-1 text-right tabular-nums">{{ App\Domain\Money\ValueObjects\Money::of($net, $code)->format() }}</td>
-                                <td class="px-2 py-1 text-xs text-slate-500">{{ $code === $pnl->currency ? __('finance.pnl.no_fx_risk') : __('finance.pnl.fx_risk') }}</td>
+                                <td class="px-2 py-2.5 font-medium text-slate-700">{{ $code }}</td>
+                                <td class="px-2 py-2.5 text-right tabular-nums">{{ App\Domain\Money\ValueObjects\Money::of($net, $code)->format() }}</td>
+                                <td class="px-2 py-2.5 text-xs text-slate-500">{{ $code === $pnl->currency ? __('finance.pnl.no_fx_risk') : __('finance.pnl.fx_risk') }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -81,19 +81,19 @@
             <x-card :title="__('finance.pnl.sections.'.$section)">
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[34rem] text-left text-sm">
-                        <thead class="text-xs text-slate-500">
+                        <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
                             <tr>
-                                <th class="px-2 py-1">{{ __('finance.pnl.fields.line') }}</th>
-                                <th class="px-2 py-1">{{ __('finance.fields.incurred_on') }}</th>
-                                <th class="px-2 py-1 text-right">{{ __('finance.original_currency') }}</th>
-                                <th class="px-2 py-1 text-right">{{ __('finance.pnl.fields.at_own_rate') }}</th>
-                                <th class="px-2 py-1 text-right">{{ __('finance.pnl.fields.at_report_rate') }}</th>
+                                <th class="px-2 py-2.5">{{ __('finance.pnl.fields.line') }}</th>
+                                <th class="px-2 py-2.5">{{ __('finance.fields.incurred_on') }}</th>
+                                <th class="px-2 py-2.5 text-right">{{ __('finance.original_currency') }}</th>
+                                <th class="px-2 py-2.5 text-right">{{ __('finance.pnl.fields.at_own_rate') }}</th>
+                                <th class="px-2 py-2.5 text-right">{{ __('finance.pnl.fields.at_report_rate') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($rows as $line)
                                 <tr data-pnl-line="{{ $section }}">
-                                    <td class="px-2 py-1">
+                                    <td class="px-2 py-2.5">
                                         <span class="font-medium text-slate-800">{{ $line->label }}</span>
                                         <br><span class="text-xs text-slate-500">{{ $line->category?->label() ?? __('finance.pnl.sections.revenue') }}@if ($line->note) · {{ $line->note }}@endif</span>
                                     </td>

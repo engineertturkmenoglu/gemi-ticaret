@@ -6,7 +6,7 @@
         @endcan
     </div>
 
-    <form method="GET" action="{{ route('contracts.index') }}" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_14rem_12rem_auto] lg:items-end">
+    <form method="GET" action="{{ route('contracts.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-[1fr_14rem_12rem_auto] lg:items-end">
         <x-input name="q" type="search" :label="__('contracts.search')" :value="$filters['q'] ?? null" />
         <x-select name="type" :label="__('contracts.fields.contract_type')" :options="$typeOptions" :selected="$filters['type'] ?? null" :placeholder="__('contracts.all_types')" />
         <x-select name="status" :label="__('contracts.fields.status')" :options="$statusOptions" :selected="$filters['status'] ?? null" :placeholder="__('contracts.all_statuses')" />
@@ -16,7 +16,7 @@
     @if ($contracts->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('contracts.empty') }}</p></x-card>
     @else
-        <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <ul class="divide-y divide-slate-100 surface">
             @foreach ($contracts as $contract)
                 <li>
                     <a href="{{ route('contracts.show', $contract) }}" class="flex flex-col gap-1 p-4 hover:bg-slate-50 md:flex-row md:items-center md:justify-between">

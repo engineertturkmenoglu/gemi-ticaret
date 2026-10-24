@@ -26,7 +26,7 @@ final class AiSettingsController extends Controller
 
         $since = $gateway->monthStart();
         $budget = BigDecimal::of((string) config('cargoflow.ai.monthly_budget_usd', '0'));
-        $interactions = AiInteraction::query()->with('user:id,name')->latest('id')->limit(50)->get();
+        $interactions = AiInteraction::query()->with('user:id,name')->latest('id')->cursorPaginate(25);
         $monthly = AiInteraction::query()->since($since)->get();
 
         return view('settings.ai', [

@@ -11,7 +11,7 @@
         </div>
     </div>
 
-    <form method="GET" action="{{ route('counterparties.index') }}" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_auto_auto] lg:items-end">
+    <form method="GET" action="{{ route('counterparties.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_auto_auto] lg:items-end">
         <x-input name="q" type="search" :label="__('counterparties.search')" :value="$filters['q'] ?? null" />
         <x-select name="type" :label="__('counterparties.fields.types')" :options="$typeOptions" :selected="$filters['type'] ?? null" :placeholder="__('counterparties.all_types')" />
         <label class="flex min-h-11 items-center gap-2 text-sm text-slate-700">
@@ -24,7 +24,7 @@
     @if ($counterparties->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('counterparties.empty') }}</p></x-card>
     @else
-        <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <ul class="divide-y divide-slate-100 surface">
             @foreach ($counterparties as $counterparty)
                 <li>
                     <a href="{{ route('counterparties.show', $counterparty) }}" class="flex flex-col gap-2 p-4 hover:bg-slate-50 md:flex-row md:items-center md:justify-between">

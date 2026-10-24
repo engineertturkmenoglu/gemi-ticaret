@@ -16,7 +16,7 @@
         @error($key)<div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
     @endforeach
 
-    <form method="GET" action="{{ route('invoices.index') }}" class="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+    <form method="GET" action="{{ route('invoices.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
         <x-select name="operation" :label="__('invoices.fields.operation')" :options="$operations" :selected="$filters['operation'] ?? null" :placeholder="__('anomalies.all')" />
         <x-select name="direction" :label="__('invoices.fields.direction')" :options="collect(InvoiceDirection::cases())->mapWithKeys(fn ($d) => [$d->value => $d->label()])->all()" :selected="$filters['direction'] ?? null" :placeholder="__('anomalies.all')" />
         <x-select name="status" :label="__('invoices.fields.status')" :options="collect(InvoiceStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()" :selected="$filters['status'] ?? null" :placeholder="__('anomalies.all')" />
@@ -57,7 +57,7 @@
     @if ($invoices->isEmpty())
         <x-card><p class="text-sm text-slate-500" data-empty>{{ __('invoices.none') }}</p></x-card>
     @else
-        <ul class="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <ul class="divide-y divide-slate-200 overflow-hidden surface">
             @foreach ($invoices as $invoice)
                 <li data-invoice="{{ $invoice->number }}">
                     <a href="{{ route('invoices.show', $invoice) }}" class="block px-4 py-4 transition-colors hover:bg-slate-50 sm:px-5">

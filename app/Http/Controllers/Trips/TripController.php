@@ -65,7 +65,8 @@ final class TripController extends Controller
                 ->orWhereHas('measurements', fn ($m) => $m->where('ticket_number', $term))))
             ->when($filters['status'] ?? null, fn ($q, string $status) => $q->where('status', $status))
             ->orderByDesc('sequence')
-            ->paginate(50)->withQueryString();
+            ->orderByDesc('id')
+            ->cursorPaginate(50)->withQueryString();
 
         return view('trips.index', [
             'operation' => $operation->loadMissing(['dischargePort', 'vessel']),

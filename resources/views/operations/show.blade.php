@@ -164,7 +164,7 @@
 
         @can(App\Domain\Identity\Enums\Permission::DocumentsView->value)
             <div class="lg:col-span-2">
-                @include('documents.panel', ['parent' => $operation, 'documents' => $operation->documents])
+                @include('documents.panel', ['parent' => $operation, 'documents' => $documents])
             </div>
         @endcan
 

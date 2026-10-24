@@ -42,7 +42,7 @@
         </x-card>
     @endif
 
-    <form method="GET" action="{{ route('cases.index') }}" class="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+    <form method="GET" action="{{ route('cases.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <x-select name="status" :label="__('cases.fields.status')" :options="['active' => __('cases.filter_active'), 'closed' => __('cases.filter_closed')] + collect(CaseStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()" :selected="$filters['status'] ?? null" :placeholder="__('anomalies.all')" />
         <x-select name="type" :label="__('cases.fields.type')" :options="CaseType::options()" :selected="$filters['type'] ?? null" :placeholder="__('anomalies.all')" />
         <x-button variant="secondary">{{ __('ui.filter') }}</x-button>
@@ -51,7 +51,7 @@
     @if ($cases->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('cases.none') }}</p></x-card>
     @else
-        <ul class="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <ul class="divide-y divide-slate-200 overflow-hidden surface">
             @foreach ($cases as $case)
                 <li data-case="{{ $case->reference }}">
                     <a href="{{ route('cases.show', $case) }}" class="block px-4 py-4 transition-colors hover:bg-slate-50 sm:px-5">

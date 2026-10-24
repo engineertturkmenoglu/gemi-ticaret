@@ -28,7 +28,7 @@ final class ErpExportController extends Controller
         Gate::authorize('viewAny', ErpExport::class);
 
         return view('integrations.erp', [
-            'exports' => ErpExport::query()->with('createdBy:id,name')->latest('id')->paginate(25),
+            'exports' => ErpExport::query()->with('createdBy:id,name')->latest('id')->cursorPaginate(25),
             'kinds' => ErpExportKind::options(),
             'endpointConfigured' => trim((string) config('cargoflow.integrations.erp_endpoint', '')) !== '',
             'signingConfigured' => trim((string) config('cargoflow.integrations.erp_secret', '')) !== '',

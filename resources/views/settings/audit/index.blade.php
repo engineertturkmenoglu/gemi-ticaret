@@ -37,7 +37,7 @@
         </ul>
 
         {{-- md+: table --}}
-        <div class="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm md:block">
+        <div class="hidden overflow-x-auto surface md:block">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
                     <tr>

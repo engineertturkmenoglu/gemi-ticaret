@@ -78,7 +78,7 @@ final readonly class CompanyPulseReport
             [$claimed, $invoiced, $result, $unconverted] = $this->money($company->id, $currency, $from, $to, $now, $gaps);
         }
 
-        $series = $this->series($company->id, $now, $zone);
+        $series = $this->series($company->id, $now, $zone, $withMoney ? $currency : null, $unconverted);
 
         return new CompanyPulse(
             period: $period,
@@ -149,9 +149,12 @@ final readonly class CompanyPulseReport
      * Twelve calendar months, each bounded in the company's own time zone so a month is a month and
      * not a 24-hour offset from one — counted in a single pass per figure.
      *
-     * @return list<array{month: string, label: string, completed: int, delivered: Quantity}>
+     * With a currency (a reader who may see money) each month also carries what the operations finished in
+     * it made, read through the same P&L the operation screen shows; a line without a rate is a gap.
+     *
+     * @return list<array{month: string, label: string, completed: int, delivered: Quantity, trips: int, result: ?Money}>
      */
-    private function series(int $companyId, CarbonImmutable $now, DateTimeZone $zone): array
+    private function series(int $companyId, CarbonImmutable $now, DateTimeZone $zone, ?string $currency, int &$unconverted): array
     {
         $local = $now->setTimezone($zone)->startOfMonth();
         $months = [];
@@ -175,13 +178,26 @@ final readonly class CompanyPulseReport
             ->distinct()
             ->pluck('changed_at', 'operation_id');
 
+        $results = [];
+        if ($currency !== null) {
+            foreach (Operation::query()->whereIn('id', $completions->keys())->orderByDesc('id')->limit(self::RESULT_LIMIT)->get() as $operation) {
+                $pnl = $this->pnl->for($operation, $currency, $now);
+                $unconverted += count($pnl->unconverted);
+                $results[$operation->id] = $pnl->result;
+            }
+        }
+
         $series = [];
         foreach ($months as $month) {
             $completed = 0;
-            foreach ($completions as $changedAt) {
+            $result = $currency !== null ? Money::zero($currency) : null;
+            foreach ($completions as $operationId => $changedAt) {
                 $at = CarbonImmutable::parse((string) $changedAt, 'UTC');
                 if ($at->greaterThanOrEqualTo($month['from']) && $at->lessThan($month['to'])) {
                     $completed++;
+                    if ($result !== null && isset($results[$operationId])) {
+                        $result = $result->plus($results[$operationId]);
+                    }
                 }
             }
 
@@ -190,6 +206,8 @@ final readonly class CompanyPulseReport
                 'label' => $month['label'],
                 'completed' => $completed,
                 'delivered' => $this->deliveredBetween($companyId, $month['from'], $month['to']),
+                'trips' => $this->tripsBetween($companyId, $month['from'], $month['to']),
+                'result' => $result,
             ];
         }
 

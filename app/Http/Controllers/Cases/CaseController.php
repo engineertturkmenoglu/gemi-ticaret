@@ -68,7 +68,7 @@ final class CaseController extends Controller
             ->when($filters['type'] ?? null, fn ($q, string $type) => $q->where('type', $type))
             ->when($operation, fn ($q, Operation $o) => $q->where('operation_id', $o->id))
             ->with(['operation:id,ulid,reference', 'counterparty:id,name', 'owner:id,name'])
-            ->latest('id')->paginate(30)->withQueryString();
+            ->latest('id')->cursorPaginate(30)->withQueryString();
 
         $timeBars = CaseFile::query()->whereNotNull('time_bar_on')->whereNotIn('status', [CaseStatus::Recovered, CaseStatus::WrittenOff])
             ->where(fn ($q) => $q->where('direction', 'payable')->orWhereIn('status', [CaseStatus::Open, CaseStatus::EvidenceGathering]))

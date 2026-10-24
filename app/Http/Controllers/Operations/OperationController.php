@@ -31,6 +31,7 @@ use App\Models\Vessel;
 use App\Models\VesselPositionReport;
 use App\Support\Export\CsvStream;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -51,7 +52,6 @@ final class OperationController extends Controller
 
         $query = Operation::query()
             ->with(['vessel:id,name', 'commodity:id,name,primary_measure,cargo_type,default_unit', 'loadPort:id,name,unlocode', 'dischargePort:id,name,unlocode,timezone', 'sofEvents.type'])
-            ->withCount('operationVessels')
             ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where(fn ($w) => $w
                 ->where('reference', 'like', '%'.addcslashes($term, '%_\\').'%')
                 ->orWhere('title', 'like', '%'.addcslashes($term, '%_\\').'%')
@@ -59,8 +59,13 @@ final class OperationController extends Controller
             ->when($filters['status'] ?? null, fn ($q, string $status) => $q->where('status', $status), fn ($q) => ($filters['q'] ?? null) ? $q : $q->open())
             ->when((bool) ($filters['attention'] ?? false), fn ($q) => $attention->scope($q));
 
+        // Soonest ETA first and operations without one last, through the stored sort key a cursor can walk.
+        $operations = $query->orderBy('eta_sort')->orderByDesc('id')->cursorPaginate(25)->withQueryString();
+        // Counted after the page is cut: a counted subselect cannot be part of a cursor's sort columns.
+        EloquentCollection::make($operations->items())->loadCount('operationVessels');
+
         return view('operations.index', [
-            'operations' => $query->orderByRaw('eta_discharge is null')->orderBy('eta_discharge')->orderByDesc('id')->paginate(25)->withQueryString(),
+            'operations' => $operations,
             'attentionCount' => $attention->scope(Operation::query()->open())->count(),
             'filters' => $filters,
             'statusOptions' => OperationStatus::options(),
@@ -140,7 +145,6 @@ final class OperationController extends Controller
             'commodity', 'vessel', 'loadPort', 'dischargePort', 'supplier', 'buyer', 'agent',
             'operationVessels.vessel:id,ulid,name',
             'statusChanges' => fn ($q) => $q->with('changedBy:id,name')->orderByDesc('changed_at'),
-            'documents' => fn ($q) => $q->with('uploadedBy:id,name')->latest('id'),
             'contracts' => fn ($q) => $q->with('counterparty:id,name'),
             'sofEvents.type',
         ]);
@@ -148,11 +152,15 @@ final class OperationController extends Controller
         $discharge = $progress->snapshot($operation->sofEvents, PortSide::Discharge);
         $load = $progress->snapshot($operation->sofEvents, PortSide::Load);
 
-        // Documents belong to this operation: reuse it instead of loading the parent per document.
-        $operation->documents->each(fn ($document) => $document->setRelation('documentable', $operation));
+        // Every ticket photo is a document, so an operation can hold hundreds: they are walked a page at a
+        // time on their own cursor, and reuse this operation instead of loading the parent per document.
+        $documents = $operation->documents()->with('uploadedBy:id,name')->latest('id')
+            ->cursorPaginate(10, ['*'], 'documents_cursor')->withQueryString()->fragment('documents');
+        EloquentCollection::make($documents->items())->each(fn ($document) => $document->setRelation('documentable', $operation));
 
         return view('operations.show', [
             'operation' => $operation,
+            'documents' => $documents,
             'transitions' => $machine->available($operation),
             'attentionReasons' => $attention->reasons($operation),
             'dischargeCall' => $discharge,

@@ -1216,3 +1216,100 @@ chips for navigation, and list pages built from floating cards. More containers,
 
 Every `data-*` hook the tests hang on survived the repaint, and the 375/768/1440 sweep still reports no
 overflow, no console error and no non-200.
+
+## ADR-071 — Corporate and soft: one sans face, a navy frame, Select2 everywhere, a guide on every screen
+
+**Context.** ADR-070's bone-paper, serif and muted-colour reading was judged too editorial for the people
+who use the product daily. The owner asked for a softer, more corporate look, aligned layouts, saturated
+but readable colour, searchable drop-downs (Select2 by name) and, on every screen, enough explanation of
+what each tab holds and what its figures show. This supersedes the visual parts of ADR-070; its structural
+choices (one surface, figures in a band, lists as lists) stay.
+
+**Decision.**
+
+- **Type.** Inter (self-hosted through Vite, `@fontsource-variable/inter`) for headings and text alike;
+  the serif is gone. Labels above figures are sentence case at 12 px rather than tracked 11 px capitals.
+  `--font-serif` now points at the sans so any markup still naming it stays legible.
+- **Colour.** A cool canvas (`--color-canvas`), a deep navy sidebar (`navy-*`), one saturated blue for
+  every action (`brand-*`) and a cyan accent (`brass-*`, name kept so markup did not churn). The custom
+  slate/amber/emerald/red/sky ramps were removed: Tailwind's own full-chroma ramps are used as tinted
+  grounds with dark text, so status colour reads at a glance without shouting.
+- **Surfaces.** `surface` (a Tailwind `@utility`) is a 2xl radius, hairline and soft shadow; cards, list
+  panels, KPI bands and filter bars all use it, so every list page reads filter bar → band → panel in the
+  same rhythm. Buttons match input height (46 px on a phone, 42 px from `sm`) so a row of fields and a
+  button share one baseline.
+- **Select2 on every `<select>`** (`resources/js/select.js`): search appears once a list has more than eight
+  options, the placeholder option becomes a clearable placeholder, an invalid select marks its container.
+  Select2 reports changes through jQuery only, so each change is re-dispatched as a native `change` event —
+  Alpine, `x-model` and plain listeners keep working. The offline capture screen opts out
+  (`data-no-select2`): it must stay as light as possible on a phone in a port with no signal. The sidebar
+  company switcher opts out too and auto-submits through `data-autosubmit` instead of inline script.
+- **"About this screen."** `lang/{en,tr}/guide.php` holds, per route name, a one-line summary plus *what is
+  here*, *where the figures come from* and *what you can do*. `<x-screen-guide>` renders it at the top of
+  the screen — under the section tabs inside an operation — with the details open on demand and the choice
+  remembered per browser. Create/edit screens without their own entry share a form guide. Operation tabs
+  carry the same summary as a tooltip.
+- **Operation tabs** are a segmented bar: the current section raised on white, wrapping inside the bar on a
+  desk and scrolling on a phone. Trips on a desk are one table-like panel with column heads; on a phone each
+  trip keeps its own labelled card.
+
+**Consequences.** jQuery (~30 kB gzip) and Select2 join the bundle; acceptable for a desk application and
+loaded from our own build, never a CDN. A new screen gets its guide by adding its route name to both guide
+files; `TranslationParityTest` keeps the two languages in step.
+
+## ADR-072 — Lists are walked by cursor
+
+**Context.** Every list used offset pagination (`?page=n`): each page counted the whole filtered set and
+skipped `n × size` rows, which slows down as trips, audit entries and documents grow into the
+thousands, and shows duplicated or missing rows when records arrive while someone is paging.
+
+**Decision.** Every list screen uses `cursorPaginate` — operations, trips, exceptions, invoices, claims,
+contracts, counterparties, vessels, ports, commodities, vehicles, drivers, carrier tariffs, exchange
+rates, notifications, members, the audit log, inbound mail, accounting batches, import rows and batches,
+AI usage — and the documents on an operation or contract, which can be hundreds once ticket photos are
+counted, on their own `documents_cursor`.
+
+- **Every sort ends in a unique key** (`id`, or `sequence` then `id`), so a cursor never skips or repeats a
+  row that ties on the visible sort.
+- **Sort keys are plain, never-null columns.** Four lists sorted on an expression or a nullable column got a
+  stored generated key that keeps their order exactly: `operations.eta_sort` (no ETA last),
+  `contracts.contract_date_sort` (undated last), `anomalies.severity_rank` (critical → low) and
+  `drivers.is_anonymized` — each indexed with the tenant and the tie-breaker.
+- **Counts come after the cut.** A `withCount` subselect cannot be a cursor column, so those counts are
+  loaded onto the page's models (`loadCount`) once the page is known.
+- **No page numbers.** A cursor list says how many records this page holds and offers *previous* and
+  *next* (`resources/views/vendor/pagination/simple-tailwind.blade.php`); inside a card the same control is
+  a footer row. It is shown even when the list fits on one page, both ways out resting, so every list says
+  where it ends. Reference lists (vehicles, drivers, vessels, ports, counterparties, commodities) page by 15,
+  working lists by 25–50.
+
+**Consequences.** Totals are no longer shown under a list; where a total matters it already sits in the
+screen's own summary band. `CursorPaginationTest` walks the operations list forwards and back across the
+ETA/no-ETA boundary.
+
+## ADR-073 — The owner's home page as a company overview; a real date picker; colour that fills the page
+
+**Context.** After ADR-071 the owner found the screens correct but too empty, the home page too thin to
+read the company from, and the browser's own date control out of place.
+
+**Decision.**
+
+- **Home page = the company's trajectory.** A gradient banner (who, which window, four live figures: under
+  way, open exceptions, deadlines coming, demurrage running); *work of the period* (finished, under way,
+  delivered, trips, each against the window before); *money* (period result, last-90-days result, claimed
+  and recovered, demurrage running, invoices awaiting a decision); twelve months read three ways (delivered,
+  trips, result — a loss draws below the line); what is open by severity; an **operations board** (each ship
+  under way with discharge progress, behind-rate warning, estimated completion in port time, exceptions,
+  demurrage, then those waiting); deadlines that void a claim; recently finished operations with revenue,
+  result and margin. Every figure is read through the service that owns it (`CompanyPulseReport`,
+  `PortfolioReport`, new `OperationBoardReport` over `OperationProgressReport`); money is gathered and shown
+  only for a reader with finance rights.
+- **Flatpickr for every date and date-time field** (`resources/js/datepicker.js`): Turkish locale and
+  Monday weeks in Turkish, a readable display format (`d.m.Y` / `d M Y`) over an unchanged submitted value
+  (`Y-m-d`, `Y-m-d\TH:i`), so no server code changed. Labels, `aria-*` and `required` follow the visible
+  field. The offline capture screen keeps native controls.
+- **Colour that fills the page.** A soft blue/cyan wash behind every screen, a gradient accent on card
+  titles and along the top of every figure band, coloured icon chips on figures (`<x-stat icon accent>`),
+  the current section's icon beside the page title, and tinted status pills.
+- **Select2 clear button** pinned right beside the arrow: in Select2 4.1 it is its own element and a flex
+  row put it left of the text.

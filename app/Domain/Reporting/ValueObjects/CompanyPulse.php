@@ -18,7 +18,7 @@ use Carbon\CarbonImmutable;
 final readonly class CompanyPulse
 {
     /**
-     * @param  list<array{month: string, label: string, completed: int, delivered: Quantity}>  $series  the last twelve months, oldest first
+     * @param  list<array{month: string, label: string, completed: int, delivered: Quantity, trips: int, result: ?Money}>  $series  the last twelve months, oldest first; result only for a reader who may see money
      * @param  list<string>  $gaps
      */
     public function __construct(
@@ -81,6 +81,22 @@ final readonly class CompanyPulse
         }
 
         return $peak ?? $this->delivered;
+    }
+
+    /**
+     * The largest monthly result either side of zero, so a result chart can scale gains and losses alike.
+     */
+    public function peakResult(): ?BigDecimal
+    {
+        $peak = null;
+        foreach ($this->series as $month) {
+            $amount = $month['result']?->amount->abs();
+            if ($amount !== null && ($peak === null || $amount->isGreaterThan($peak))) {
+                $peak = $amount;
+            }
+        }
+
+        return $peak !== null && $peak->isPositive() ? $peak : null;
     }
 
     public function hasSeries(): bool

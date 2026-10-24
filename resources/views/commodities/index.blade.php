@@ -6,7 +6,7 @@
         @endcan
     </div>
 
-    <form method="GET" action="{{ route('commodities.index') }}" class="grid gap-2 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
+    <form method="GET" action="{{ route('commodities.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
         <x-input name="q" type="search" :label="__('cargo.search')" :value="$filters['q'] ?? null" />
         <x-select name="cargo_type" :label="__('cargo.fields.cargo_type')" :options="$typeOptions" :selected="$filters['cargo_type'] ?? null" :placeholder="__('cargo.all_types')" />
         <x-button variant="secondary">{{ __('ui.filter') }}</x-button>
@@ -15,7 +15,7 @@
     @if ($commodities->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('cargo.empty') }}</p></x-card>
     @else
-        <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <ul class="divide-y divide-slate-100 surface">
             @foreach ($commodities as $commodity)
                 <li>
                     <a href="{{ route('commodities.show', $commodity) }}" class="flex flex-col gap-1 p-4 hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between">

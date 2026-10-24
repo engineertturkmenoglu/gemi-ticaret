@@ -32,7 +32,7 @@ final class CarrierRateController extends Controller
 
         return view('finance.carrier-rates', [
             'rates' => CarrierRate::query()->with(['carrier:id,name', 'commodity:id,name', 'loadPort:id,name', 'dischargePort:id,name'])
-                ->orderBy('carrier_id')->orderByDesc('valid_from')->paginate(50),
+                ->orderBy('carrier_id')->orderByDesc('valid_from')->orderByDesc('id')->cursorPaginate(50),
             'carriers' => Counterparty::query()->active()->ofType(CounterpartyType::Carrier)->orderBy('name')->pluck('name', 'ulid')->all(),
             'commodities' => Commodity::query()->orderBy('name')->pluck('name', 'ulid')->all(),
             'ports' => Port::query()->orderBy('name')->limit(300)->pluck('name', 'ulid')->all(),

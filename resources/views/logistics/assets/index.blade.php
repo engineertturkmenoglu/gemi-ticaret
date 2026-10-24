@@ -10,7 +10,7 @@
         @endcan
     </div>
 
-    <form method="GET" action="{{ route('logistics.assets.index') }}" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_14rem_auto] lg:items-end">
+    <form method="GET" action="{{ route('logistics.assets.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_14rem_auto] lg:items-end">
         <x-input name="q" type="search" :label="__('logistics.assets.search')" :value="$filters['q'] ?? null" />
         <x-select name="kind" :label="__('logistics.fields.kind')" :options="$kinds" :selected="$filters['kind'] ?? null" :placeholder="__('logistics.assets.all_kinds')" />
         <x-select name="carrier" :label="__('logistics.fields.carrier')" :options="$carriers" :selected="$filters['carrier'] ?? null" :placeholder="__('logistics.assets.all_carriers')" />
@@ -20,7 +20,7 @@
     @if ($assets->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('logistics.assets.empty') }}</p></x-card>
     @else
-        <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <ul class="divide-y divide-slate-100 surface">
             @foreach ($assets as $asset)
                 <li class="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="min-w-0">

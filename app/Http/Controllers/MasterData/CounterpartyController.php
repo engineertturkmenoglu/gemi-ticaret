@@ -14,6 +14,7 @@ use App\Models\Counterparty;
 use App\Models\SanctionsScreening;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -34,13 +35,15 @@ final class CounterpartyController extends Controller
 
         $counterparties = Counterparty::query()
             ->with('typeAssignments')
-            ->withCount('contacts')
             ->when($filters['q'] ?? null, fn ($q, string $term) => $q->search($term))
             ->when($filters['type'] ?? null, fn ($q, string $type) => $q->ofType(CounterpartyType::from($type)))
             ->when((bool) ($filters['archived'] ?? false), fn ($q) => $q->whereNotNull('archived_at'), fn ($q) => $q->active())
             ->orderBy('name')
-            ->paginate(25)
+            ->orderBy('id')
+            ->cursorPaginate(15)
             ->withQueryString();
+        // Counted after the page is cut: a counted subselect cannot be part of a cursor's sort columns.
+        EloquentCollection::make($counterparties->items())->loadCount('contacts');
 
         return view('counterparties.index', [
             'counterparties' => $counterparties,

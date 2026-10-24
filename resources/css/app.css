@@ -1,92 +1,58 @@
 @import 'tailwindcss';
 
-/* Display face, self-hosted through Vite: no CDN, no third-party request, works offline. */
-@import '@fontsource-variable/source-serif-4/wght.css' layer(base);
+/* Text face, self-hosted through Vite: no CDN, no third-party request, works offline. */
+@import '@fontsource-variable/inter/wght.css' layer(base);
+@import 'select2/dist/css/select2.css' layer(components);
+@import 'flatpickr/dist/flatpickr.css' layer(components);
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views';
 
 /*
- * A shipping desk on good paper: bone stock rather than cold grey, deep marine for anything you can
- * act on, brass only where it means something, and ink dark enough to read all day.
- *
- * The ramps replace Tailwind's own, so every screen changes together and no view hard-codes a hex.
- * Semantic colours stay muted — an exception should read as serious, never as a traffic light — and
- * every pairing keeps at least AA contrast on its own ground.
+ * A corporate desk: a cool, quiet canvas, white surfaces lifted by a soft shadow, a deep navy frame
+ * and one saturated blue for everything you can act on. Status colours are Tailwind's own full-chroma
+ * ramps — readable at a glance — used as tinted grounds with dark text, so a screen stays calm even
+ * when it carries several of them. The ramps are defined once here, so no view hard-codes a hex.
  */
 @theme {
-    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
-    --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
-    --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'IBM Plex Mono', Menlo, Consolas, monospace;
+    --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    /* Headings use the same face as running text; the token is kept so older markup stays legible. */
+    --font-serif: var(--font-sans);
+    --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
 
-    /* Neutrals: bone paper, warm-grey rules, marine-dark ink. */
-    --color-slate-50: #f7f6f3;
-    --color-slate-100: #edece7;
-    --color-slate-200: #e2e0d9;
-    --color-slate-300: #c4c2b9;
-    --color-slate-400: #8e928c;
-    --color-slate-500: #646d69;
-    --color-slate-600: #4b5551;
-    --color-slate-700: #333d39;
-    --color-slate-800: #1e2b27;
-    --color-slate-900: #12201d;
+    /* The page behind every surface: a cool, faintly blue grey. */
+    --color-canvas: #f3f5f9;
 
-    /* Marine: links, primary actions, the page you are on. */
-    --color-brand-50: #eef4f3;
-    --color-brand-100: #d7e5e3;
-    --color-brand-300: #8fb4b6;
-    --color-brand-500: #1a5f66;
-    --color-brand-600: #124c52;
-    --color-brand-700: #0d3b41;
-    --color-brand-900: #07272b;
+    /* Primary: links, primary actions, the page you are on. */
+    --color-brand-50: #eef4ff;
+    --color-brand-100: #dce7fe;
+    --color-brand-200: #bfd3fe;
+    --color-brand-300: #93b4fd;
+    --color-brand-400: #6090fa;
+    --color-brand-500: #3b6ef5;
+    --color-brand-600: #2557e3;
+    --color-brand-700: #1d45c2;
+    --color-brand-800: #1e3a9b;
+    --color-brand-900: #1e337a;
+    --color-brand-950: #152150;
 
-    /* Brass: the wordmark, the active rule, a figure that leads. Never a large surface. */
-    --color-brass-50: #faf5ea;
-    --color-brass-100: #f2e6cd;
-    --color-brass-300: #d9bd83;
-    --color-brass-500: #b08d47;
-    --color-brass-600: #96773a;
-    --color-brass-700: #7a5f2c;
+    /* Accent: the wordmark, the active rule, a figure that leads. Never a large surface. */
+    --color-brass-50: #ecfeff;
+    --color-brass-100: #cffafe;
+    --color-brass-300: #67e8f9;
+    --color-brass-500: #06b6d4;
+    --color-brass-600: #0891b2;
+    --color-brass-700: #0e7490;
 
-    /* Attention: ochre rather than yellow. */
-    --color-amber-50: #fbf5e8;
-    --color-amber-100: #f4e8cd;
-    --color-amber-200: #e7d3a5;
-    --color-amber-300: #d6b878;
-    --color-amber-700: #8a6a20;
-    --color-amber-800: #6f551b;
-    --color-amber-900: #574315;
+    /* The frame: sidebar and anything that sits on it. */
+    --color-navy-700: #243b66;
+    --color-navy-800: #182c52;
+    --color-navy-900: #10213f;
+    --color-navy-950: #0a1730;
 
-    /* Settled, recovered, in order: sea green. */
-    --color-emerald-50: #edf4f0;
-    --color-emerald-100: #d7e7de;
-    --color-emerald-200: #b6d2c2;
-    --color-emerald-400: #5c9479;
-    --color-emerald-700: #1f5c46;
-    --color-emerald-800: #174736;
-    --color-emerald-900: #113729;
-
-    /* Wrong, refused, overdue: oxblood. */
-    --color-red-50: #fbf1f0;
-    --color-red-100: #f5ddda;
-    --color-red-200: #e9bdb8;
-    --color-red-300: #d99b94;
-    --color-red-400: #c06f66;
-    --color-red-500: #a54a41;
-    --color-red-600: #8e3a32;
-    --color-red-700: #742f28;
-    --color-red-800: #5c2620;
-    --color-red-900: #481e19;
-
-    /* A suggestion the system makes: slate blue, quieter than the accent. */
-    --color-sky-50: #eff3f7;
-    --color-sky-200: #c6d5e3;
-    --color-sky-800: #33506b;
-    --color-sky-900: #263c51;
-
-    --color-orange-100: #f4e3d2;
-    --color-orange-900: #6b3f1c;
+    --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 14px -4px rgb(15 23 42 / 0.07);
+    --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 12px 32px -8px rgb(15 23 42 / 0.14);
 }
 
 [x-cloak] {
@@ -99,18 +65,22 @@
     }
 
     body {
-        @apply bg-slate-50 text-slate-900 antialiased;
+        @apply text-slate-900 antialiased;
+        /* A soft wash of colour across the top of every screen, so the canvas never reads as empty. */
+        background:
+            radial-gradient(1100px 420px at 85% -160px, rgb(59 110 245 / 0.13), transparent 70%),
+            radial-gradient(900px 380px at 10% -200px, rgb(6 182 212 / 0.10), transparent 70%),
+            var(--color-canvas);
+        background-attachment: fixed;
         line-height: 1.55;
+        font-feature-settings: 'cv11', 'ss01';
     }
 
-    /* Headings and card titles carry the serif; running text and controls stay on the system sans. */
     h1,
     h2,
     h3 {
-        @apply font-serif;
-        font-feature-settings: 'ss01';
-        letter-spacing: -0.012em;
-        line-height: 1.2;
+        letter-spacing: -0.015em;
+        line-height: 1.25;
         text-wrap: balance;
     }
 
@@ -119,6 +89,11 @@
     dd,
     .tabular {
         font-variant-numeric: tabular-nums;
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--color-brand-600);
     }
 
     ::selection {
@@ -135,6 +110,7 @@
 @media print {
     [data-app-shell],
     [data-operation-nav],
+    [data-page-guide],
     [data-period],
     form {
         display: none !important;
@@ -161,73 +137,304 @@
     }
 }
 
-@layer components {
-    /*
-     * One surface, one rule, one way to label a figure. Screens that read as expensive do it by
-     * restraint: a single hairline instead of a border and a shadow, and figures allowed to be large
-     * on a quiet ground rather than each boxed off on its own.
-     */
+/* A white surface on the canvas: one hairline and a soft shadow, the same everywhere. */
+@utility surface {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft;
+}
 
-    /* A small caps label above a title — the one place brass appears by default. */
+@layer components {
+    /* A small label above a title. */
     .eyebrow {
-        @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-brass-700;
+        @apply text-xs font-semibold uppercase tracking-[0.08em] text-brand-600;
     }
 
     /* The name of a screen. */
     .page-title {
-        @apply font-serif text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px];
+        @apply text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px];
     }
 
     /* One sentence under it saying what the screen is for. */
     .page-lede {
-        @apply max-w-2xl text-sm leading-relaxed text-slate-600;
+        @apply max-w-3xl text-[15px] leading-relaxed text-slate-600;
     }
 
-    /* The label of a figure: quiet, small, never competing with the number. */
+    /* The label of a figure: quiet and small, but readable. */
     .field-label {
-        @apply text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500;
+        @apply text-xs font-medium text-slate-500;
+    }
+
+    /* Rows of a table follow the pointer, so a long line of figures stays easy to read across. */
+    main table tbody tr {
+        @apply transition-colors hover:bg-slate-50/80;
     }
 
     /* A figure that leads a panel. */
     .stat-value {
-        @apply font-serif text-[26px] font-semibold leading-none tracking-tight text-slate-900;
+        @apply text-[21px] font-semibold leading-tight tracking-tight text-slate-900 sm:text-[26px] sm:leading-none;
     }
 
     .stat-note {
         @apply text-xs leading-snug text-slate-500;
     }
 
-    /*
-     * A group of figures reading as one object: one surface, whitespace between them rather than a
-     * box around each. Whitespace survives any number of figures; a grid of boxes does not.
-     */
+    /* A group of figures reading as one object: one surface, whitespace between the figures. */
     .stat-band {
-        @apply grid grid-cols-2 gap-x-6 gap-y-6 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-4 sm:p-6;
+        @apply surface grid grid-cols-2 gap-x-6 gap-y-6 p-5 sm:grid-cols-4 sm:p-6;
     }
 
     .stat-band > * {
         @apply flex min-w-0 flex-col gap-1.5;
     }
 
-    /* A figure you can open: only its number reacts, so the band stays calm. */
+    /* A thin band of the brand colours along the top edge: the figures read as one instrument panel. */
+    .stat-band {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-band::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--color-brand-500), var(--color-brass-500) 55%, var(--color-emerald-400));
+    }
+
     a.stat-band-item:hover .stat-value {
         @apply text-brand-700;
     }
 
-    /* Navigation that reads as navigation: a rule under the page you are on, not a filled chip. */
+    /* Section navigation: a soft segmented bar, the page you are on raised on white. */
     .tab {
-        @apply inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-1 text-sm font-medium transition-colors;
+        @apply inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors;
     }
 
     .tab-on {
-        @apply border-brand-600 text-slate-900;
+        @apply bg-white text-brand-700 shadow-sm ring-1 ring-slate-200;
     }
 
     .tab-off {
-        @apply border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800;
+        @apply text-slate-600 hover:bg-white/70 hover:text-slate-900;
     }
 
     .tab-count {
         @apply rounded-full px-1.5 text-[11px] font-semibold tabular-nums;
+    }
+
+    /*
+     * Select2, dressed as the form controls around it: same height, radius, border and focus ring as
+     * <x-input>, so a row of fields lines up whatever mix of inputs and selects it holds.
+     */
+    .select2.select2-container {
+        @apply mt-1 text-base sm:text-sm;
+    }
+
+    .select2-container .select2-selection--single,
+    .select2-container .select2-selection--multiple {
+        @apply flex min-h-[46px] items-center rounded-lg border border-slate-300 bg-white shadow-sm shadow-slate-900/[0.03] transition-colors sm:min-h-[42px];
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        @apply truncate pl-3 pr-9 leading-normal text-slate-900;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__placeholder {
+        @apply text-slate-400;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        @apply right-2 top-0 h-full w-6;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        @apply border-t-slate-500;
+    }
+
+    /* The clear button is its own element in Select2 4.1; in a flex row it would land left of the text,
+       so it is pinned to the right, just before the arrow, and the text leaves room for both. */
+    .select2-container--default .select2-selection--single {
+        @apply relative;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__clear {
+        @apply absolute right-8 top-1/2 m-0 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md p-0 text-lg leading-none font-normal text-slate-400 hover:bg-slate-100 hover:text-slate-700;
+        float: none;
+    }
+
+    .select2-container--default .select2-selection--single:has(.select2-selection__clear) .select2-selection__rendered {
+        @apply pr-16;
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-selection__clear {
+        @apply absolute right-2 top-1/2 m-0 h-6 w-6 -translate-y-1/2 p-0 text-lg leading-none text-slate-400 hover:text-slate-700;
+        float: none;
+    }
+
+    .select2-container--default .select2-selection--multiple {
+        @apply relative pr-9;
+    }
+
+    .select2-container--default.select2-container--focus .select2-selection,
+    .select2-container--default.select2-container--open .select2-selection {
+        @apply border-brand-500 ring-2 ring-brand-500/30 outline-none;
+    }
+
+    .select2-container--default.select2-container--disabled .select2-selection {
+        @apply cursor-not-allowed bg-slate-50 text-slate-500;
+    }
+
+    .select2-container.is-invalid .select2-selection {
+        @apply border-red-400;
+    }
+
+    .select2-container--default .select2-selection--multiple {
+        @apply flex-wrap gap-1 px-2 py-1.5;
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        @apply m-0 flex items-center gap-1 rounded-md border-0 bg-brand-50 px-2 py-0.5 text-sm text-brand-800;
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        @apply static border-0 bg-transparent p-0 text-brand-400 hover:bg-transparent hover:text-brand-800;
+    }
+
+    .select2-container--default .select2-search--inline .select2-search__field {
+        @apply m-0 h-7 font-sans text-sm;
+    }
+
+    .select2-dropdown {
+        @apply z-50 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lift;
+    }
+
+    .select2-container--open .select2-dropdown--below {
+        @apply mt-1 rounded-t-xl border-t;
+    }
+
+    .select2-container--open .select2-dropdown--above {
+        @apply -mt-1 rounded-b-xl border-b;
+    }
+
+    .select2-search--dropdown {
+        @apply border-b border-slate-100 p-2;
+    }
+
+    .select2-container--default .select2-search--dropdown .select2-search__field {
+        @apply rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30;
+    }
+
+    .select2-container--default .select2-results > .select2-results__options {
+        @apply max-h-72 py-1;
+    }
+
+    .select2-results__option {
+        @apply mx-1 rounded-md px-3 py-2 text-sm text-slate-700;
+    }
+
+    .select2-container--default .select2-results__option--selected {
+        @apply bg-slate-100 font-medium text-slate-900;
+    }
+
+    .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+        @apply bg-brand-600 text-white;
+    }
+
+    .select2-container--default .select2-results__group {
+        @apply px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-500;
+    }
+
+    .select2-container--default .select2-results__option[role='group'] {
+        @apply mx-0 p-0;
+    }
+
+    .select2-results__message {
+        @apply text-slate-500;
+    }
+
+    /* Flatpickr, in the same dress: the visible field carries a calendar mark, the calendar is a lifted
+       white surface, and the chosen day is the one saturated blue. */
+    .cf-date-input {
+        @apply cursor-pointer bg-white bg-[length:18px_18px] bg-[right_0.75rem_center] bg-no-repeat pr-10;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.6' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5'/%3E%3C/svg%3E");
+    }
+
+    .flatpickr-calendar {
+        @apply rounded-xl border border-slate-200 font-sans shadow-lift;
+    }
+
+    .flatpickr-calendar::before,
+    .flatpickr-calendar::after {
+        @apply hidden;
+    }
+
+    .flatpickr-months {
+        @apply items-center px-1 pt-2;
+    }
+
+    .flatpickr-months .flatpickr-month {
+        @apply h-10 text-slate-900;
+    }
+
+    .flatpickr-current-month {
+        @apply pt-2 text-[15px] font-semibold;
+    }
+
+    .flatpickr-current-month .flatpickr-monthDropdown-months,
+    .flatpickr-current-month input.cur-year {
+        @apply font-semibold;
+    }
+
+    .flatpickr-months .flatpickr-prev-month,
+    .flatpickr-months .flatpickr-next-month {
+        @apply top-2 flex h-8 w-8 items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900;
+    }
+
+    .flatpickr-months .flatpickr-prev-month svg,
+    .flatpickr-months .flatpickr-next-month svg {
+        @apply h-5 w-5 fill-current;
+    }
+
+    span.flatpickr-weekday {
+        @apply text-xs font-semibold text-slate-400;
+    }
+
+    .flatpickr-day {
+        @apply rounded-lg text-sm text-slate-700;
+    }
+
+    .flatpickr-day:hover,
+    .flatpickr-day:focus {
+        @apply border-brand-50 bg-brand-50 text-brand-800;
+    }
+
+    .flatpickr-day.today {
+        @apply border-brand-300;
+    }
+
+    .flatpickr-day.selected,
+    .flatpickr-day.selected:hover,
+    .flatpickr-day.startRange,
+    .flatpickr-day.endRange {
+        @apply border-brand-600 bg-brand-600 text-white;
+    }
+
+    .flatpickr-day.flatpickr-disabled,
+    .flatpickr-day.prevMonthDay,
+    .flatpickr-day.nextMonthDay {
+        @apply text-slate-300;
+    }
+
+    .flatpickr-time {
+        @apply border-t border-slate-100;
+    }
+
+    .flatpickr-time input,
+    .flatpickr-time .flatpickr-am-pm {
+        @apply font-sans text-base font-semibold text-slate-800;
+    }
+
+    .flatpickr-time input:hover,
+    .flatpickr-time input:focus {
+        @apply bg-brand-50;
     }
 }

@@ -35,19 +35,19 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-left text-sm">
-                    <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('finance.fields.carrier') }}</th><th class="px-2 py-1">{{ __('finance.fields.scope_columns') }}</th><th class="px-2 py-1 text-right">{{ __('finance.fields.amount') }}</th><th class="px-2 py-1">{{ __('finance.fields.validity') }}</th><th class="px-2 py-1"></th></tr></thead>
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-2 py-2.5">{{ __('finance.fields.carrier') }}</th><th class="px-2 py-2.5">{{ __('finance.fields.scope_columns') }}</th><th class="px-2 py-2.5 text-right">{{ __('finance.fields.amount') }}</th><th class="px-2 py-2.5">{{ __('finance.fields.validity') }}</th><th class="px-2 py-2.5"></th></tr></thead>
                     <tbody>
                         @foreach ($rates as $rate)
                             <tr class="border-t border-slate-100" data-carrier-rate="{{ $rate->ulid }}">
-                                <td class="px-2 py-1"><span class="font-medium">{{ $rate->carrier->name }}</span><br><span class="text-xs text-slate-500">{{ $rate->mode->label() }} · {{ $rate->basis->label() }}</span></td>
-                                <td class="px-2 py-1 text-xs text-slate-600">
+                                <td class="px-2 py-2.5"><span class="font-medium">{{ $rate->carrier->name }}</span><br><span class="text-xs text-slate-500">{{ $rate->mode->label() }} · {{ $rate->basis->label() }}</span></td>
+                                <td class="px-2 py-2.5 text-xs text-slate-600">
                                     {{ $rate->commodity?->name ?? __('finance.any_commodity') }}
                                     @if ($rate->loadPort || $rate->dischargePort) · {{ $rate->loadPort?->name ?? '—' }} → {{ $rate->dischargePort?->name ?? '—' }} @endif
                                     @if ($rate->destination) · {{ $rate->destination }} @endif
                                 </td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $rate->money()->format() }}@if ($rate->minimum())<br><span class="text-xs text-slate-500">{{ __('finance.minimum', ['amount' => $rate->minimum()?->format()]) }}</span>@endif</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-xs">{{ $rate->valid_from->format('d.m.Y') }} – {{ $rate->valid_to?->format('d.m.Y') ?? '…' }}</td>
-                                <td class="px-2 py-1 text-right">
+                                <td class="px-2 py-2.5 text-right">
                                     @can('delete', $rate)
                                         <form method="POST" action="{{ route('logistics.carrier-rates.destroy', $rate) }}">
                                             @csrf
@@ -61,7 +61,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="mt-3">{{ $rates->links() }}</div>
+            {{ $rates->links(null, ['inline' => true]) }}
         @endif
     </x-card>
 </x-layouts.app>

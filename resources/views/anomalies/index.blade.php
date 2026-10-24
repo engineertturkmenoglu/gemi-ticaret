@@ -44,7 +44,7 @@
         @endforeach
     </dl>
 
-    <form method="GET" action="{{ $listRoute() }}" class="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+    <form method="GET" action="{{ $listRoute() }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
         <x-select name="status" :label="__('anomalies.fields.status')" :options="['active' => __('anomalies.active')] + collect(AnomalyStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()" :selected="$filters['status']" />
         <x-select name="severity" :label="__('anomalies.fields.severity')" :options="collect(AnomalySeverity::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()" :selected="$filters['severity'] ?? null" :placeholder="__('anomalies.all')" />
         <x-select name="rule" :label="__('anomalies.fields.rule')" :options="collect(AnomalyRule::cases())->mapWithKeys(fn ($r) => [$r->value => $r->label()])->all()" :selected="$filters['rule'] ?? null" :placeholder="__('anomalies.all')" />

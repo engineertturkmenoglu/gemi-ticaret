@@ -41,12 +41,12 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-left text-sm">
-                    <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('finance.fields.category') }}</th><th class="px-2 py-1">{{ __('finance.original_currency') }}</th><th class="px-2 py-1 text-right">{{ __('finance.in_currency', ['currency' => $currency]) }}</th></tr></thead>
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-2 py-2.5">{{ __('finance.fields.category') }}</th><th class="px-2 py-2.5">{{ __('finance.original_currency') }}</th><th class="px-2 py-2.5 text-right">{{ __('finance.in_currency', ['currency' => $currency]) }}</th></tr></thead>
                     <tbody>
                         @foreach ($byCategory as $row)
                             <tr class="border-t border-slate-100" data-category="{{ $row['category']->value }}">
-                                <td class="px-2 py-1">{{ $row['category']->label() }}@if ($row['category']->isCredit())<span class="ml-1 rounded bg-emerald-50 px-1 text-xs text-emerald-800">{{ __('finance.credit') }}</span>@endif</td>
-                                <td class="px-2 py-1 text-xs">@foreach ($row['currencies'] as $code => $amount){{ App\Domain\Money\ValueObjects\Money::of($amount, $code)->format() }}@if (! $loop->last) · @endif @endforeach</td>
+                                <td class="px-2 py-2.5">{{ $row['category']->label() }}@if ($row['category']->isCredit())<span class="ml-1 rounded bg-emerald-50 px-1 text-xs text-emerald-800">{{ __('finance.credit') }}</span>@endif</td>
+                                <td class="px-2 py-2.5 text-xs">@foreach ($row['currencies'] as $code => $amount){{ App\Domain\Money\ValueObjects\Money::of($amount, $code)->format() }}@if (! $loop->last) · @endif @endforeach</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right font-medium">{{ $row['converted']?->format() ?? __('finance.no_rate') }}</td>
                             </tr>
                         @endforeach

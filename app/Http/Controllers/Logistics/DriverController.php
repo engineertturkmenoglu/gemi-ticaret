@@ -29,7 +29,7 @@ final class DriverController extends Controller
                 ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where(fn ($w) => $w
                     ->where('full_name', 'like', '%'.addcslashes($term, '%_\\').'%')
                     ->orWhere('national_id_last4', $term)))
-                ->orderByRaw('anonymized_at is not null')->orderBy('full_name')->paginate(30)->withQueryString(),
+                ->orderBy('is_anonymized')->orderBy('full_name')->orderBy('id')->cursorPaginate(15)->withQueryString(),
             'filters' => $filters,
         ]);
     }

@@ -43,23 +43,23 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-left text-sm">
-                    <thead class="text-xs text-slate-500">
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th class="px-2 py-1">{{ __('ai.fields.purpose') }}</th>
-                            <th class="px-2 py-1 text-right">{{ __('ai.fields.calls') }}</th>
-                            <th class="px-2 py-1 text-right">{{ __('ai.fields.failed') }}</th>
-                            <th class="px-2 py-1 text-right">{{ __('ai.fields.tokens') }}</th>
-                            <th class="px-2 py-1 text-right">{{ __('ai.fields.cost') }}</th>
+                            <th class="px-2 py-2.5">{{ __('ai.fields.purpose') }}</th>
+                            <th class="px-2 py-2.5 text-right">{{ __('ai.fields.calls') }}</th>
+                            <th class="px-2 py-2.5 text-right">{{ __('ai.fields.failed') }}</th>
+                            <th class="px-2 py-2.5 text-right">{{ __('ai.fields.tokens') }}</th>
+                            <th class="px-2 py-2.5 text-right">{{ __('ai.fields.cost') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($byPurpose as $row)
                             <tr data-ai-purpose="{{ $row['purpose']?->value }}">
-                                <td class="px-2 py-1 font-medium text-slate-800">{{ $row['purpose']?->label() }}</td>
-                                <td class="px-2 py-1 text-right tabular-nums">{{ $row['calls'] }}</td>
+                                <td class="px-2 py-2.5 font-medium text-slate-800">{{ $row['purpose']?->label() }}</td>
+                                <td class="px-2 py-2.5 text-right tabular-nums">{{ $row['calls'] }}</td>
                                 <td @class(['px-2 py-1 text-right tabular-nums', 'text-red-700 font-medium' => $row['failed'] > 0])>{{ $row['failed'] }}</td>
-                                <td class="px-2 py-1 text-right tabular-nums">{{ number_format($row['tokens']) }}</td>
-                                <td class="px-2 py-1 text-right tabular-nums">${{ $row['cost'] }}</td>
+                                <td class="px-2 py-2.5 text-right tabular-nums">{{ number_format($row['tokens']) }}</td>
+                                <td class="px-2 py-2.5 text-right tabular-nums">${{ $row['cost'] }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -74,27 +74,27 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-left text-sm">
-                    <thead class="text-xs text-slate-500">
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th class="px-2 py-1">{{ __('ai.fields.when') }}</th>
-                            <th class="px-2 py-1">{{ __('ai.fields.purpose') }}</th>
-                            <th class="px-2 py-1">{{ __('ai.fields.who') }}</th>
-                            <th class="px-2 py-1">{{ __('ai.fields.model') }}</th>
-                            <th class="px-2 py-1 text-right">{{ __('ai.fields.tokens') }}</th>
-                            <th class="px-2 py-1 text-right">{{ __('ai.fields.latency') }}</th>
-                            <th class="px-2 py-1">{{ __('ai.fields.result') }}</th>
+                            <th class="px-2 py-2.5">{{ __('ai.fields.when') }}</th>
+                            <th class="px-2 py-2.5">{{ __('ai.fields.purpose') }}</th>
+                            <th class="px-2 py-2.5">{{ __('ai.fields.who') }}</th>
+                            <th class="px-2 py-2.5">{{ __('ai.fields.model') }}</th>
+                            <th class="px-2 py-2.5 text-right">{{ __('ai.fields.tokens') }}</th>
+                            <th class="px-2 py-2.5 text-right">{{ __('ai.fields.latency') }}</th>
+                            <th class="px-2 py-2.5">{{ __('ai.fields.result') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($interactions as $interaction)
                             <tr data-ai-interaction="{{ $interaction->purpose->value }}">
-                                <td class="whitespace-nowrap px-2 py-1 text-slate-600"><x-datetime :value="$interaction->created_at" /></td>
-                                <td class="px-2 py-1">{{ $interaction->purpose->label() }}<br><span class="text-xs text-slate-500">{{ $interaction->prompt_version }}</span></td>
-                                <td class="px-2 py-1 text-slate-600">{{ $interaction->user?->name ?? '—' }}</td>
-                                <td class="px-2 py-1 text-slate-600">{{ $interaction->model }}</td>
-                                <td class="px-2 py-1 text-right tabular-nums">{{ number_format($interaction->tokens()) }}</td>
-                                <td class="px-2 py-1 text-right tabular-nums">{{ number_format($interaction->latency_ms) }} ms</td>
-                                <td class="px-2 py-1">
+                                <td class="whitespace-nowrap px-2 py-2.5 text-slate-600"><x-datetime :value="$interaction->created_at" /></td>
+                                <td class="px-2 py-2.5">{{ $interaction->purpose->label() }}<br><span class="text-xs text-slate-500">{{ $interaction->prompt_version }}</span></td>
+                                <td class="px-2 py-2.5 text-slate-600">{{ $interaction->user?->name ?? '—' }}</td>
+                                <td class="px-2 py-2.5 text-slate-600">{{ $interaction->model }}</td>
+                                <td class="px-2 py-2.5 text-right tabular-nums">{{ number_format($interaction->tokens()) }}</td>
+                                <td class="px-2 py-2.5 text-right tabular-nums">{{ number_format($interaction->latency_ms) }} ms</td>
+                                <td class="px-2 py-2.5">
                                     <span @class(['text-sm', 'text-emerald-700' => $interaction->status === App\Domain\Intelligence\Enums\AiStatus::Succeeded, 'text-red-700' => $interaction->status !== App\Domain\Intelligence\Enums\AiStatus::Succeeded])>{{ $interaction->status->label() }}</span>
                                     @if ($interaction->error_key)<br><span class="text-xs text-slate-500">{{ __($interaction->error_key, ['detail' => (string) $interaction->error_detail]) }}</span>@endif
                                 </td>
@@ -103,6 +103,7 @@
                     </tbody>
                 </table>
             </div>
+            {{ $interactions->links(null, ['inline' => true]) }}
         @endif
     </x-card>
 </x-layouts.app>

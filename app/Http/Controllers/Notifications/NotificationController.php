@@ -22,7 +22,7 @@ final class NotificationController extends Controller
         $user = $request->user();
 
         return view('notifications.index', [
-            'notifications' => $user->notifications()->where('company_id', $tenant->requireCompanyId())->latest()->paginate(30),
+            'notifications' => $user->notifications()->where('company_id', $tenant->requireCompanyId())->latest()->orderByDesc('id')->cursorPaginate(30),
         ]);
     }
 

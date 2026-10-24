@@ -21,7 +21,7 @@
                 @endif
             </p>
         </div>
-        <span class="self-start rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white" data-invoice-status="{{ $invoice->status->value }}">{{ $invoice->status->label() }}</span>
+        <span class="self-start rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200" data-invoice-status="{{ $invoice->status->value }}">{{ $invoice->status->label() }}</span>
     </div>
 
     @foreach (['status', 'reason', 'amount', 'description'] as $key)
@@ -45,15 +45,15 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-left text-sm">
-                    <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('invoices.fields.description') }}</th><th class="px-2 py-1">{{ __('invoices.fields.quantity') }}</th><th class="px-2 py-1 text-right">{{ __('invoices.fields.unit_price') }}</th><th class="px-2 py-1 text-right">{{ __('invoices.fields.amount') }}</th><th class="px-2 py-1"></th></tr></thead>
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-2 py-2.5">{{ __('invoices.fields.description') }}</th><th class="px-2 py-2.5">{{ __('invoices.fields.quantity') }}</th><th class="px-2 py-2.5 text-right">{{ __('invoices.fields.unit_price') }}</th><th class="px-2 py-2.5 text-right">{{ __('invoices.fields.amount') }}</th><th class="px-2 py-2.5"></th></tr></thead>
                     <tbody>
                         @foreach ($invoice->lines as $line)
                             <tr class="border-t border-slate-100" data-invoice-line="{{ $line->category->value }}">
-                                <td class="px-2 py-1"><span class="font-medium">{{ $line->description }}</span><br><span class="text-xs text-slate-500">{{ $line->category->label() }}@if ($line->basis) · {{ __('invoices.bases.'.$line->basis) }}@endif</span></td>
+                                <td class="px-2 py-2.5"><span class="font-medium">{{ $line->description }}</span><br><span class="text-xs text-slate-500">{{ $line->category->label() }}@if ($line->basis) · {{ __('invoices.bases.'.$line->basis) }}@endif</span></td>
                                 <td class="whitespace-nowrap px-2 py-1">{{ $line->quantity() ? $quantities->format($line->quantity(), scale: 3) : '—' }}</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $line->unit_price !== null ? rtrim(rtrim($line->unit_price, '0'), '.').' '.$invoice->currency.($line->unit ? '/'.$line->unit : '') : '—' }}</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right font-medium">{{ $line->money()->format() }}</td>
-                                <td class="px-2 py-1 text-right">
+                                <td class="px-2 py-2.5 text-right">
                                     @if ($canManage && $invoice->status->isEditable())
                                         <form method="POST" action="{{ route('invoice-lines.destroy', $line) }}">
                                             @csrf
@@ -96,7 +96,7 @@
             @endif
             <div class="overflow-x-auto">
                 <table class="mt-3 w-full min-w-[34rem] text-sm">
-                    <thead class="text-left text-xs uppercase tracking-wide text-slate-500">
+                    <thead class="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="py-2 pr-3">{{ __('invoices.fields.category') }}</th>
                             <th class="py-2 pr-3 text-right">{{ __('invoices.check.billed') }}</th>

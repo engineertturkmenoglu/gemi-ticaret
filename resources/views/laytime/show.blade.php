@@ -65,7 +65,7 @@
     @else
         <section class="rounded-xl border bg-white p-4 shadow-sm {{ $result->isOnDemurrage() ? 'border-red-300' : 'border-slate-200' }}" data-laytime-summary data-stage="{{ $result->stage->value }}">
             <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-full bg-slate-900 px-2 py-0.5 text-xs font-semibold text-white">{{ $result->stage->label() }}</span>
+                <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200">{{ $result->stage->label() }}</span>
                 <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{{ $loaded->contract->reference }} · {{ $loaded->inputs->basis->label() }}</span>
                 <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{{ __('reconciliation.confidence_label') }}: {{ $result->confidence->label() }}</span>
                 @if ($loaded->overrides !== [])<span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900" data-overrides-active>{{ __('laytime.overrides_active', ['count' => count($loaded->overrides)]) }}</span>@endif
@@ -142,15 +142,15 @@
         <x-card :title="__('laytime.timeline_title')">
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-left text-sm">
-                    <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('laytime.from') }}</th><th class="px-2 py-1">{{ __('laytime.to') }}</th><th class="px-2 py-1 text-right">{{ __('laytime.duration_label') }}</th><th class="px-2 py-1">{{ __('laytime.kind') }}</th><th class="px-2 py-1">{{ __('laytime.why') }}</th></tr></thead>
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-2 py-2.5">{{ __('laytime.from') }}</th><th class="px-2 py-2.5">{{ __('laytime.to') }}</th><th class="px-2 py-2.5 text-right">{{ __('laytime.duration_label') }}</th><th class="px-2 py-2.5">{{ __('laytime.kind') }}</th><th class="px-2 py-2.5">{{ __('laytime.why') }}</th></tr></thead>
                     <tbody>
                         @foreach ($result->segments as $segment)
                             <tr class="border-t border-slate-100" data-segment="{{ $segment->kind->value }}">
                                 <td class="whitespace-nowrap px-2 py-1">{{ $local($segment->from) }}</td>
                                 <td class="whitespace-nowrap px-2 py-1">{{ $local($segment->to) }}</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $duration($segment->minutes()) }}</td>
-                                <td class="px-2 py-1"><span class="rounded-full px-2 py-0.5 text-xs {{ $kindClass[$segment->kind->value] }}">{{ $segment->kind->label() }}</span></td>
-                                <td class="px-2 py-1 text-xs text-slate-600">{{ implode(', ', array_map($reasonLabel, $segment->reasons)) }}</td>
+                                <td class="px-2 py-2.5"><span class="rounded-full px-2 py-0.5 text-xs {{ $kindClass[$segment->kind->value] }}">{{ $segment->kind->label() }}</span></td>
+                                <td class="px-2 py-2.5 text-xs text-slate-600">{{ implode(', ', array_map($reasonLabel, $segment->reasons)) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -217,16 +217,16 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-left text-sm">
-                    <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('reconciliation.run_at') }}</th><th class="px-2 py-1">{{ __('reconciliation.stage') }}</th><th class="px-2 py-1 text-right">{{ __('laytime.used') }}</th><th class="px-2 py-1 text-right">{{ __('laytime.demurrage') }}</th><th class="px-2 py-1 text-right">{{ __('laytime.despatch') }}</th><th class="px-2 py-1">{{ __('reconciliation.fingerprint') }}</th></tr></thead>
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-2 py-2.5">{{ __('reconciliation.run_at') }}</th><th class="px-2 py-2.5">{{ __('reconciliation.stage') }}</th><th class="px-2 py-2.5 text-right">{{ __('laytime.used') }}</th><th class="px-2 py-2.5 text-right">{{ __('laytime.demurrage') }}</th><th class="px-2 py-2.5 text-right">{{ __('laytime.despatch') }}</th><th class="px-2 py-2.5">{{ __('reconciliation.fingerprint') }}</th></tr></thead>
                     <tbody>
                         @foreach ($history as $calc)
                             <tr class="border-t border-slate-100" data-history-row>
                                 <td class="whitespace-nowrap px-2 py-1">{{ $time->format($calc->created_at ?? now()) }}<br><span class="text-xs text-slate-500">{{ $calc->calculatedBy?->name }}</span></td>
-                                <td class="px-2 py-1">{{ $calc->stage->label() }}@if (count($calc->inputs['overrides'] ?? []) > 0)<br><span class="text-xs text-amber-800">{{ __('laytime.overrides_active', ['count' => count($calc->inputs['overrides'])]) }}</span>@endif</td>
+                                <td class="px-2 py-2.5">{{ $calc->stage->label() }}@if (count($calc->inputs['overrides'] ?? []) > 0)<br><span class="text-xs text-amber-800">{{ __('laytime.overrides_active', ['count' => count($calc->inputs['overrides'])]) }}</span>@endif</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $duration($calc->used_minutes) }}</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $calc->demurrage()?->format() ?? '—' }}</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $calc->despatch_minutes > 0 ? ($calc->despatch()?->format() ?? '—') : '—' }}</td>
-                                <td class="px-2 py-1 font-mono text-xs text-slate-500" title="{{ $calc->fingerprint }}">{{ substr($calc->fingerprint, 0, 12) }}… · {{ $calc->engine_version }}
+                                <td class="px-2 py-2.5 font-mono text-xs text-slate-500" title="{{ $calc->fingerprint }}">{{ substr($calc->fingerprint, 0, 12) }}… · {{ $calc->engine_version }}
                                     @if ($calc->demurrage_minutes > 0 || $calc->despatch_minutes > 0)
                                         @can('create', [App\Models\CaseFile::class, $operation])
                                             <br><a class="font-sans text-brand-700 underline" href="{{ route('cases.create', ['laytime' => $calc->ulid]) }}" data-open-claim>{{ __('laytime.open_claim') }}</a>

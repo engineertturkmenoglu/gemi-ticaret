@@ -78,7 +78,7 @@ final class InboundMailController extends Controller
             'inboundAddress' => $addresses->for($tenant->requireCompany()),
             'messages' => InboundMessage::query()->where('status', $status)
                 ->with(['attachments.document:id,ulid', 'operation:id,ulid,reference', 'handledBy:id,name'])
-                ->latest('received_at')->paginate(25)->withQueryString(),
+                ->latest('received_at')->orderByDesc('id')->cursorPaginate(25)->withQueryString(),
             'status' => $status,
             'operations' => Operation::query()->open()->orderByDesc('id')->limit(200)
                 ->get(['id', 'ulid', 'reference', 'title'])

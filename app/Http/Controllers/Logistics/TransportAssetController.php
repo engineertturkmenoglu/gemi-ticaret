@@ -39,7 +39,7 @@ final class TransportAssetController extends Controller
                 ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where('identifier', 'like', '%'.$normalizer->normalize($term).'%'))
                 ->when($filters['kind'] ?? null, fn ($q, string $kind) => $q->where('kind', $kind))
                 ->when($filters['carrier'] ?? null, fn ($q, string $carrier) => $q->whereHas('carrier', fn ($c) => $c->where('ulid', $carrier)))
-                ->orderBy('identifier')->paginate(30)->withQueryString(),
+                ->orderBy('identifier')->orderBy('id')->cursorPaginate(15)->withQueryString(),
             'filters' => $filters,
             'kinds' => AssetKind::options(),
             'carriers' => $this->carriers(),

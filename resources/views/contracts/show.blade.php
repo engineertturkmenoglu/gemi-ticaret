@@ -102,6 +102,6 @@
     @endcan
 
     @can(App\Domain\Identity\Enums\Permission::DocumentsView->value)
-        @include('documents.panel', ['parent' => $contract, 'documents' => $contract->documents])
+        @include('documents.panel', ['parent' => $contract, 'documents' => $documents])
     @endcan
 </x-layouts.app>

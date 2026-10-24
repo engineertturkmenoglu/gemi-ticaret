@@ -30,7 +30,8 @@ final class AuditLogController extends Controller
             ->with('actor:id,name')
             ->when($validated['event'] ?? null, fn ($query, string $event) => $query->where('event', $event))
             ->orderByDesc('sequence')
-            ->paginate(25)
+            ->orderByDesc('id')
+            ->cursorPaginate(25)
             ->withQueryString();
 
         return view('settings.audit.index', [

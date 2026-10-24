@@ -44,7 +44,8 @@ final class VesselController extends Controller
                 ->when($filters['q'] ?? null, fn ($q, string $term) => $q->search($term))
                 ->when($filters['type'] ?? null, fn ($q, string $type) => $q->where('vessel_type', $type))
                 ->orderBy('name')
-                ->paginate(25)
+                ->orderBy('id')
+                ->cursorPaginate(15)
                 ->withQueryString(),
             'filters' => $filters,
             'typeOptions' => VesselType::options(),

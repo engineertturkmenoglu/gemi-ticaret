@@ -51,20 +51,20 @@
 
         <div class="mt-5 overflow-x-auto">
             <table class="w-full min-w-[34rem] text-left text-sm">
-                <thead class="text-xs text-slate-500">
+                <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
-                        <th class="px-2 py-1">{{ __('vessels.record.voyage') }}</th>
-                        <th class="px-2 py-1">{{ __('operations.fields.status') }}</th>
-                        <th class="px-2 py-1 text-right">{{ __('vessels.record.quantity') }}</th>
-                        <th class="px-2 py-1 text-right">{{ __('vessels.record.rate') }}</th>
-                        @if ($record->showsMoney)<th class="px-2 py-1 text-right">{{ __('vessels.record.laytime') }}</th>@endif
-                        <th class="px-2 py-1 text-right">{{ __('vessels.record.exceptions') }}</th>
+                        <th class="px-2 py-2.5">{{ __('vessels.record.voyage') }}</th>
+                        <th class="px-2 py-2.5">{{ __('operations.fields.status') }}</th>
+                        <th class="px-2 py-2.5 text-right">{{ __('vessels.record.quantity') }}</th>
+                        <th class="px-2 py-2.5 text-right">{{ __('vessels.record.rate') }}</th>
+                        @if ($record->showsMoney)<th class="px-2 py-2.5 text-right">{{ __('vessels.record.laytime') }}</th>@endif
+                        <th class="px-2 py-2.5 text-right">{{ __('vessels.record.exceptions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @foreach ($record->voyages as $voyage)
                         <tr data-voyage="{{ $voyage['reference'] }}">
-                            <td class="px-2 py-1">
+                            <td class="px-2 py-2.5">
                                 <a href="{{ route('operations.show', $voyage['ulid']) }}" class="font-medium text-brand-600 hover:underline">{{ $voyage['reference'] }}</a>
                                 <span class="block text-xs text-slate-500">{{ $voyage['route'] }} · {{ $voyage['cargo'] }}@if ($voyage['shared']) · <span data-voyage-shared>{{ __('vessels.record.shared') }}</span>@endif</span>
                             </td>

@@ -9,7 +9,7 @@
         @endcan
     </div>
 
-    <form method="GET" action="{{ route('logistics.drivers.index') }}" class="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
+    <form method="GET" action="{{ route('logistics.drivers.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-[1fr_auto] sm:items-end">
         <x-input name="q" type="search" :label="__('logistics.drivers.search')" :value="$filters['q'] ?? null" />
         <x-button variant="secondary">{{ __('ui.filter') }}</x-button>
     </form>
@@ -17,7 +17,7 @@
     @if ($drivers->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('logistics.drivers.empty') }}</p></x-card>
     @else
-        <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <ul class="divide-y divide-slate-100 surface">
             @foreach ($drivers as $driver)
                 <li class="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="min-w-0">

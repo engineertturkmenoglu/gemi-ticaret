@@ -29,24 +29,24 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-left text-sm">
-                    <thead class="text-xs text-slate-500">
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th class="px-2 py-1">{{ __('integrations.erp.kind') }}</th>
-                            <th class="px-2 py-1">{{ __('integrations.erp.period') }}</th>
-                            <th class="px-2 py-1 text-right">{{ __('integrations.erp.items') }}</th>
-                            <th class="px-2 py-1">{{ __('integrations.erp.checksum') }}</th>
-                            <th class="px-2 py-1">{{ __('integrations.erp.state') }}</th>
-                            <th class="px-2 py-1"></th>
+                            <th class="px-2 py-2.5">{{ __('integrations.erp.kind') }}</th>
+                            <th class="px-2 py-2.5">{{ __('integrations.erp.period') }}</th>
+                            <th class="px-2 py-2.5 text-right">{{ __('integrations.erp.items') }}</th>
+                            <th class="px-2 py-2.5">{{ __('integrations.erp.checksum') }}</th>
+                            <th class="px-2 py-2.5">{{ __('integrations.erp.state') }}</th>
+                            <th class="px-2 py-2.5"></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($exports as $export)
                             <tr data-export="{{ $export->status->value }}">
-                                <td class="px-2 py-1 font-medium text-slate-800">{{ $export->kind->label() }}</td>
+                                <td class="px-2 py-2.5 font-medium text-slate-800">{{ $export->kind->label() }}</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-slate-600">{{ $export->period_from->toDateString() }} – {{ $export->period_to->toDateString() }}</td>
-                                <td class="px-2 py-1 text-right tabular-nums">{{ $export->item_count }}</td>
-                                <td class="px-2 py-1 font-mono text-xs text-slate-600" data-checksum>{{ $export->shortChecksum() }}</td>
-                                <td class="px-2 py-1">
+                                <td class="px-2 py-2.5 text-right tabular-nums">{{ $export->item_count }}</td>
+                                <td class="px-2 py-2.5 font-mono text-xs text-slate-600" data-checksum>{{ $export->shortChecksum() }}</td>
+                                <td class="px-2 py-2.5">
                                     <span @class([
                                         'text-sm',
                                         'text-emerald-700' => $export->status === App\Domain\Integrations\Enums\ErpExportStatus::Delivered,
@@ -73,7 +73,7 @@
                 </table>
             </div>
 
-            {{ $exports->links() }}
+            {{ $exports->links(null, ['inline' => true]) }}
         @endif
     </x-card>
 </x-layouts.app>

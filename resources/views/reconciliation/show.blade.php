@@ -47,7 +47,7 @@
         @php($headline = $result->headline())
         <section class="rounded-xl border bg-white p-4 shadow-sm {{ $result->withinTolerance === false ? 'border-amber-300' : 'border-slate-200' }}" data-headline data-stage="{{ $result->stage->value }}">
             <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-full bg-slate-900 px-2 py-0.5 text-xs font-semibold text-white">{{ $result->stage->label() }}</span>
+                <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200">{{ $result->stage->label() }}</span>
                 <span class="rounded-full border px-2 py-0.5 text-xs font-medium {{ $verdictClass }}" data-verdict>{{ __($verdictKey) }}</span>
                 <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{{ __('reconciliation.confidence_label') }}: {{ $result->confidence->label() }}</span>
                 @if ($stale)<span class="rounded-full bg-sky-50 px-2 py-0.5 text-xs text-sky-900" data-stale>{{ __('reconciliation.stale') }}</span>@endif
@@ -70,14 +70,14 @@
         <x-card :title="__('reconciliation.chain_title')" :description="__('reconciliation.chain_help')">
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-left text-sm">
-                    <thead class="text-xs text-slate-500">
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th class="px-2 py-1">{{ __('reconciliation.link') }}</th>
-                            <th class="px-2 py-1 text-right">{{ __('reconciliation.reference') }}</th>
-                            <th class="px-2 py-1 text-right">{{ __('reconciliation.observed') }}</th>
-                            <th class="px-2 py-1 text-right">{{ __('reconciliation.variance') }}</th>
-                            <th class="px-2 py-1">{{ __('reconciliation.verdict_label') }}</th>
-                            <th class="px-2 py-1">{{ __('reconciliation.confidence_label') }}</th>
+                            <th class="px-2 py-2.5">{{ __('reconciliation.link') }}</th>
+                            <th class="px-2 py-2.5 text-right">{{ __('reconciliation.reference') }}</th>
+                            <th class="px-2 py-2.5 text-right">{{ __('reconciliation.observed') }}</th>
+                            <th class="px-2 py-2.5 text-right">{{ __('reconciliation.variance') }}</th>
+                            <th class="px-2 py-2.5">{{ __('reconciliation.verdict_label') }}</th>
+                            <th class="px-2 py-2.5">{{ __('reconciliation.confidence_label') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -130,7 +130,7 @@
             <x-card :title="__('reconciliation.legs_title')" :description="__('reconciliation.legs_help')">
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[34rem] text-left text-sm">
-                        <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('trips.fields.vehicle') }}</th><th class="px-2 py-1 text-right">{{ __('trips.port') }}</th><th class="px-2 py-1 text-right">{{ __('trips.destination') }}</th><th class="px-2 py-1 text-right">{{ __('trips.difference') }}</th><th class="px-2 py-1">{{ __('reconciliation.verdict_label') }}</th></tr></thead>
+                        <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-2 py-2.5">{{ __('trips.fields.vehicle') }}</th><th class="px-2 py-2.5 text-right">{{ __('trips.port') }}</th><th class="px-2 py-2.5 text-right">{{ __('trips.destination') }}</th><th class="px-2 py-2.5 text-right">{{ __('trips.difference') }}</th><th class="px-2 py-2.5">{{ __('reconciliation.verdict_label') }}</th></tr></thead>
                         <tbody>
                             @foreach ($legRows as $row)
                                 @php([$vKey, $vClass] = $verdict($row['within']))
@@ -139,7 +139,7 @@
                                     <td class="whitespace-nowrap px-2 py-1 text-right">{{ $quantities->format($row['leg']->portNet, scale: 3) }}</td>
                                     <td class="whitespace-nowrap px-2 py-1 text-right">{{ $row['leg']->destinationNet ? $quantities->format($row['leg']->destinationNet, scale: 3) : '—' }}</td>
                                     <td @class(['whitespace-nowrap px-2 py-1 text-right', 'text-amber-700' => $row['variance']->base->isNegative()])>{{ ($row['variance']->base->isPositive() ? '+' : '').$quantities->format($row['variance'], App\Domain\Measurement\Enums\UnitOfMeasure::Kilogram, 0) }}</td>
-                                    <td class="px-2 py-1"><span class="rounded-full border px-2 py-0.5 text-xs {{ $vClass }}">{{ __($vKey) }}</span></td>
+                                    <td class="px-2 py-2.5"><span class="rounded-full border px-2 py-0.5 text-xs {{ $vClass }}">{{ __($vKey) }}</span></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -155,17 +155,17 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-left text-sm">
-                    <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('reconciliation.run_at') }}</th><th class="px-2 py-1">{{ __('reconciliation.stage') }}</th><th class="px-2 py-1 text-right">{{ __('reconciliation.variance') }}</th><th class="px-2 py-1">{{ __('reconciliation.verdict_label') }}</th><th class="px-2 py-1 text-right">{{ __('reconciliation.exposure') }}</th><th class="px-2 py-1">{{ __('reconciliation.fingerprint') }}</th></tr></thead>
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-2 py-2.5">{{ __('reconciliation.run_at') }}</th><th class="px-2 py-2.5">{{ __('reconciliation.stage') }}</th><th class="px-2 py-2.5 text-right">{{ __('reconciliation.variance') }}</th><th class="px-2 py-2.5">{{ __('reconciliation.verdict_label') }}</th><th class="px-2 py-2.5 text-right">{{ __('reconciliation.exposure') }}</th><th class="px-2 py-2.5">{{ __('reconciliation.fingerprint') }}</th></tr></thead>
                     <tbody>
                         @foreach ($runs as $run)
                             @php([$vKey, $vClass] = $verdict($run->within_tolerance))
                             <tr class="border-t border-slate-100" data-run-row>
                                 <td class="whitespace-nowrap px-2 py-1">{{ $time->format($run->created_at ?? now()) }}<br><span class="text-xs text-slate-500">{{ $run->runBy?->name }}</span></td>
-                                <td class="px-2 py-1">{{ $run->stage->label() }}</td>
+                                <td class="px-2 py-2.5">{{ $run->stage->label() }}</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $signed($run->variance()) }}<br><span class="text-xs">{{ $pct($run->variance_pct) }}</span></td>
-                                <td class="px-2 py-1"><span class="rounded-full border px-2 py-0.5 text-xs {{ $vClass }}">{{ __($vKey) }}</span></td>
+                                <td class="px-2 py-2.5"><span class="rounded-full border px-2 py-0.5 text-xs {{ $vClass }}">{{ __($vKey) }}</span></td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right">{{ $run->exposure()?->format() ?? '—' }}</td>
-                                <td class="px-2 py-1 font-mono text-xs text-slate-500" title="{{ $run->fingerprint }}">{{ substr($run->fingerprint, 0, 12) }}… · {{ $run->engine_version }}
+                                <td class="px-2 py-2.5 font-mono text-xs text-slate-500" title="{{ $run->fingerprint }}">{{ substr($run->fingerprint, 0, 12) }}… · {{ $run->engine_version }}
                                     @can('create', [App\Models\CaseFile::class, $operation])
                                         <br><a class="font-sans text-brand-700 underline" href="{{ route('cases.create', ['run' => $run->ulid]) }}" data-open-case-run>{{ __('cases.open_from_run') }}</a>
                                     @endcan

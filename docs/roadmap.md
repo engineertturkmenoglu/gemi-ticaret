@@ -177,6 +177,9 @@ on any third party.
 
 | 10.5 | The same booking for claims and laytime: a claim is valued at the rate chosen when it is opened, a calculation at the rate chosen when it is closed, derived cost lines inherit it, and leaving the field empty on an edit keeps what was already booked rather than quietly re-valuing it | ✅ |
 | 10.4 | The rate is part of the transaction: a cost and an invoice are booked at the rate a person chooses at the moment of entry — the bank's, the customs rate, the one agreed — kept on the record with the currency it converts to and where it came from, used as the historical value in the result, and falling back to the stored rate only when nobody types one | ✅ |
+| 10.6 | A corporate reading: Inter, a navy frame and one saturated blue, soft surfaces, Select2 on every drop-down, aligned filter bars and tables, and an "About this screen" guide (what is here, where the figures come from, what you can do) on every screen and operation tab, in English and Turkish | ✅ |
+| 10.7 | Cursor pagination on every list (and on documents of an operation or contract): unique tie-breakers, stored sort keys for the lists that sorted on an expression or a nullable column, counts loaded after the page is cut, previous/next with the records on the page | ✅ |
+| 10.8 | The owner's home page as a company overview (live banner, work and money bands, three-way twelve-month chart, operations board, deadlines, finished results), Flatpickr on every date field, a fuller colour treatment across every screen | ✅ |
 
 ## Later (moat)
 Anonymized cross-tenant benchmarking (aggregate only) · tamper-evident audit anchoring

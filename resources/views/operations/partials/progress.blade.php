@@ -14,12 +14,12 @@
 @if ($p->hasActivity())
     <section class="space-y-4" data-progress aria-label="{{ __('operations.progress.title') }}">
         {{-- The headline: how much is ashore, and how far that is through the cargo. --}}
-        <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+        <div class="surface p-5 sm:p-6">
             <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <p class="field-label">{{ __('operations.progress.discharged') }}</p>
                 {!! $conf($p->dischargedConfidence) !!}
             </div>
-            <p class="mt-2 font-serif text-4xl font-semibold leading-none tracking-tight text-slate-900" data-progress-discharged>
+            <p class="mt-2 text-4xl font-semibold leading-none tracking-tight text-slate-900" data-progress-discharged>
                 {{ $quantities->format($p->discharged, scale: 3) }}@if ($p->progressPct !== null)<span class="ml-2 align-baseline text-xl font-normal text-slate-500">{{ $pct($p->progressPct) }} %</span>@endif
             </p>
             @if ($p->reference)

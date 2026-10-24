@@ -12,7 +12,7 @@
                     <li>
                         <a href="{{ $section->url }}" data-settings-section="{{ $section->key }}"
                            class="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.03] transition-colors hover:border-slate-300">
-                            <span class="font-serif text-base font-semibold text-slate-900">{{ $section->label }}</span>
+                            <span class="text-base font-semibold text-slate-900">{{ $section->label }}</span>
                             <span class="mt-1 text-sm text-slate-500">{{ $section->description }}</span>
                         </a>
                     </li>

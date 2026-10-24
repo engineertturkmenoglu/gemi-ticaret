@@ -7,7 +7,7 @@
         @endcan
     </div>
 
-    <form method="GET" action="{{ route('vessels.index') }}" class="grid gap-2 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
+    <form method="GET" action="{{ route('vessels.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
         <x-input name="q" type="search" :label="__('vessels.search')" :value="$filters['q'] ?? null" />
         <x-select name="type" :label="__('vessels.fields.vessel_type')" :options="$typeOptions" :selected="$filters['type'] ?? null" :placeholder="__('vessels.all_types')" />
         <x-button variant="secondary">{{ __('ui.filter') }}</x-button>
@@ -16,7 +16,7 @@
     @if ($vessels->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('vessels.empty') }}</p></x-card>
     @else
-        <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <ul class="divide-y divide-slate-100 surface">
             @foreach ($vessels as $vessel)
                 <li>
                     <a href="{{ route('vessels.show', $vessel) }}" class="flex flex-col gap-1 p-4 hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between">

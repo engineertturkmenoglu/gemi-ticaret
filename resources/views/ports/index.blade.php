@@ -6,7 +6,7 @@
         @endcan
     </div>
 
-    <form method="GET" action="{{ route('ports.index') }}" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_14rem_12rem_auto] lg:items-end">
+    <form method="GET" action="{{ route('ports.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-[1fr_14rem_12rem_auto] lg:items-end">
         <x-input name="q" type="search" :label="__('ports.search')" :value="$filters['q'] ?? null" />
         <x-select name="country" :label="__('ports.fields.country_code')" :options="$countries" :selected="$filters['country'] ?? null" :placeholder="__('ports.all_countries')" />
         <x-select name="scope" :label="__('ports.title')" :options="['global' => __('ports.scope_global'), 'company' => __('ports.scope_company')]" :selected="$filters['scope'] ?? null" :placeholder="__('ports.all_scopes')" />
@@ -16,7 +16,7 @@
     @if ($ports->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('ports.empty') }}</p></x-card>
     @else
-        <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <ul class="divide-y divide-slate-100 surface">
             @foreach ($ports as $port)
                 <li>
                     <a href="{{ route('ports.show', $port) }}" class="flex flex-col gap-1 p-4 hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between">

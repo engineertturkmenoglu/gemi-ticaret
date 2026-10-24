@@ -15,6 +15,7 @@ use App\Http\Requests\MasterData\CommodityRequest;
 use App\Models\Commodity;
 use App\Models\Port;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -31,15 +32,19 @@ final class CommodityController extends Controller
             'cargo_type' => ['nullable', Rule::enum(CargoType::class)],
         ]);
 
+        $commodities = Commodity::query()
+            ->active()
+            ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where('name', 'like', '%'.addcslashes($term, '%_\\').'%'))
+            ->when($filters['cargo_type'] ?? null, fn ($q, string $type) => $q->where('cargo_type', $type))
+            ->orderBy('name')
+            ->orderBy('id')
+            ->cursorPaginate(15)
+            ->withQueryString();
+        // Counted after the page is cut: a counted subselect cannot be part of a cursor's sort columns.
+        EloquentCollection::make($commodities->items())->loadCount('toleranceProfiles');
+
         return view('commodities.index', [
-            'commodities' => Commodity::query()
-                ->active()
-                ->withCount('toleranceProfiles')
-                ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where('name', 'like', '%'.addcslashes($term, '%_\\').'%'))
-                ->when($filters['cargo_type'] ?? null, fn ($q, string $type) => $q->where('cargo_type', $type))
-                ->orderBy('name')
-                ->paginate(30)
-                ->withQueryString(),
+            'commodities' => $commodities,
             'filters' => $filters,
             'typeOptions' => CargoType::options(),
         ]);

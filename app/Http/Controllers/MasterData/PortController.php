@@ -33,7 +33,8 @@ final class PortController extends Controller
             ->when(($filters['scope'] ?? null) === 'global', fn ($q) => $q->whereNull('company_id'))
             ->when(($filters['scope'] ?? null) === 'company', fn ($q) => $q->whereNotNull('company_id'))
             ->orderBy('name')
-            ->paginate(30)
+            ->orderBy('id')
+            ->cursorPaginate(15)
             ->withQueryString();
 
         return view('ports.index', [

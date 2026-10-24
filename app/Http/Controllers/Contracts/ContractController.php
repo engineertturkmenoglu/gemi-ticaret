@@ -28,6 +28,7 @@ use App\Models\Operation;
 use App\Models\Port;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -46,17 +47,20 @@ final class ContractController extends Controller
             'status' => ['nullable', Rule::enum(ContractStatus::class)],
         ]);
 
+        $contracts = Contract::query()
+            ->with(['counterparty:id,name', 'commodity:id,name'])
+            ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where(fn ($w) => $w
+                ->where('reference', 'like', '%'.addcslashes($term, '%_\\').'%')
+                ->orWhereHas('counterparty', fn ($c) => $c->where('name', 'like', '%'.addcslashes($term, '%_\\').'%'))))
+            ->when($filters['type'] ?? null, fn ($q, string $type) => $q->where('contract_type', $type))
+            ->when($filters['status'] ?? null, fn ($q, string $status) => $q->where('status', $status))
+            ->orderByDesc('contract_date_sort')->orderByDesc('id')
+            ->cursorPaginate(25)->withQueryString();
+        // Counted after the page is cut: a counted subselect cannot be part of a cursor's sort columns.
+        EloquentCollection::make($contracts->items())->loadCount('operations');
+
         return view('contracts.index', [
-            'contracts' => Contract::query()
-                ->with(['counterparty:id,name', 'commodity:id,name'])
-                ->withCount('operations')
-                ->when($filters['q'] ?? null, fn ($q, string $term) => $q->where(fn ($w) => $w
-                    ->where('reference', 'like', '%'.addcslashes($term, '%_\\').'%')
-                    ->orWhereHas('counterparty', fn ($c) => $c->where('name', 'like', '%'.addcslashes($term, '%_\\').'%'))))
-                ->when($filters['type'] ?? null, fn ($q, string $type) => $q->where('contract_type', $type))
-                ->when($filters['status'] ?? null, fn ($q, string $status) => $q->where('status', $status))
-                ->orderByDesc('contract_date')->orderByDesc('id')
-                ->paginate(25)->withQueryString(),
+            'contracts' => $contracts,
             'filters' => $filters,
             'typeOptions' => ContractType::options(),
             'statusOptions' => $this->options(ContractStatus::cases()),
@@ -88,12 +92,14 @@ final class ContractController extends Controller
         $contract->load([
             'counterparty', 'commodity', 'loadPort', 'dischargePort',
             'operations' => fn ($q) => $q->with(['vessel:id,name'])->orderByDesc('operations.id'),
-            'documents' => fn ($q) => $q->with('uploadedBy:id,name')->latest('id'),
         ]);
-        $contract->documents->each(fn ($document) => $document->setRelation('documentable', $contract));
+        $documents = $contract->documents()->with('uploadedBy:id,name')->latest('id')
+            ->cursorPaginate(10, ['*'], 'documents_cursor')->withQueryString()->fragment('documents');
+        EloquentCollection::make($documents->items())->each(fn ($document) => $document->setRelation('documentable', $contract));
 
         return view('contracts.show', [
             'contract' => $contract,
+            'documents' => $documents,
             'linkableOperations' => Operation::query()->open()
                 ->when($contract->commodity_id, fn ($q, int $commodityId) => $q->where('commodity_id', $commodityId))
                 ->whereNotIn('id', $contract->operations->modelKeys())
@@ -102,7 +108,7 @@ final class ContractController extends Controller
             'aiEnabled' => app(AiGateway::class)->isEnabled(),
             'openProposal' => AiProposal::query()->where('subject_type', $contract->getMorphClass())->where('subject_id', $contract->id)
                 ->where('status', ProposalStatus::Pending)->with('fields')->latest('id')->first(),
-            'readableDocuments' => $contract->documents
+            'readableDocuments' => $contract->documents()->latest('id')->limit(100)->get()
                 ->filter(fn (Document $document) => AiAttachment::supports($document->mime_type))
                 ->mapWithKeys(fn (Document $document) => [$document->ulid => $document->title])->all(),
         ]);

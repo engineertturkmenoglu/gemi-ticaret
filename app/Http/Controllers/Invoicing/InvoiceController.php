@@ -54,7 +54,7 @@ final class InvoiceController extends Controller
                 ->when($filters['status'] ?? null, fn ($q, string $s) => $q->where('status', $s))
                 ->when($operation, fn ($q, Operation $o) => $q->where('operation_id', $o->id))
                 ->with(['operation:id,ulid,reference', 'counterparty:id,name'])
-                ->latest('id')->paginate(30)->withQueryString(),
+                ->latest('id')->cursorPaginate(30)->withQueryString(),
             'filters' => $filters,
             'operation' => $operation,
             'operations' => Operation::query()->orderByDesc('id')->limit(100)->pluck('reference', 'ulid')->all(),

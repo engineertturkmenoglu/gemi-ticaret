@@ -22,18 +22,18 @@
         @endcan
     </div>
 
-    <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="rounded-xl border border-slate-200 bg-white p-4"><dt class="text-xs text-slate-500">{{ __('trips.summary.legs') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $summary['legs'] }}</dd><dd class="text-xs text-slate-500">{{ __('trips.summary.in_transit') }}: {{ $summary['in_transit'] }} · {{ __('trips.summary.delivered') }}: {{ $summary['delivered'] }}</dd></div>
-        <div class="rounded-xl border border-slate-200 bg-white p-4"><dt class="text-xs text-slate-500">{{ __('trips.summary.port_net') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $quantities->format($summary['port_net'], scale: 3) }}</dd></div>
-        <div class="rounded-xl border border-slate-200 bg-white p-4"><dt class="text-xs text-slate-500">{{ __('trips.summary.destination_net') }}</dt><dd class="mt-1 text-xl font-semibold">{{ $quantities->format($summary['destination_net_delivered'], scale: 3) }}</dd></div>
-        <div @class(['rounded-xl border bg-white p-4', 'border-amber-300' => $difference->base->isNegative(), 'border-slate-200' => ! $difference->base->isNegative()])>
-            <dt class="text-xs text-slate-500">{{ __('trips.summary.difference') }}</dt>
-            <dd class="mt-1 text-xl font-semibold {{ $difference->base->isNegative() ? 'text-amber-700' : '' }}">{{ $quantities->format($difference, scale: 3) }}</dd>
-            @if ($pct !== null)<dd class="text-xs text-slate-500">{{ $pct }} %</dd>@endif
+    <dl class="stat-band">
+        <div><dt class="field-label">{{ __('trips.summary.legs') }}</dt><dd class="stat-value">{{ $summary['legs'] }}</dd><dd class="stat-note">{{ __('trips.summary.in_transit') }}: {{ $summary['in_transit'] }} · {{ __('trips.summary.delivered') }}: {{ $summary['delivered'] }}</dd></div>
+        <div><dt class="field-label">{{ __('trips.summary.port_net') }}</dt><dd class="stat-value">{{ $quantities->format($summary['port_net'], scale: 3) }}</dd></div>
+        <div><dt class="field-label">{{ __('trips.summary.destination_net') }}</dt><dd class="stat-value">{{ $quantities->format($summary['destination_net_delivered'], scale: 3) }}</dd></div>
+        <div>
+            <dt class="field-label">{{ __('trips.summary.difference') }}</dt>
+            <dd class="stat-value {{ $difference->base->isNegative() ? 'text-amber-600' : '' }}">{{ $quantities->format($difference, scale: 3) }}</dd>
+            @if ($pct !== null)<dd class="stat-note">{{ $pct }} %</dd>@endif
         </div>
     </dl>
 
-    <form method="GET" action="{{ route('operations.trips.index', $operation) }}" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_12rem_auto] lg:items-end">
+    <form method="GET" action="{{ route('operations.trips.index', $operation) }}" class="surface grid gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[1fr_14rem_14rem_auto] lg:items-end">
         <x-input name="q" type="search" :label="__('trips.search')" :value="$filters['q'] ?? null" />
         <x-select name="status" :label="__('operations.fields.status')" :options="collect(App\Domain\Logistics\Enums\LegStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()" :selected="$filters['status'] ?? null" :placeholder="__('trips.all_statuses')" />
         @if (count($vessels) > 1)
@@ -53,7 +53,17 @@
     @if ($legs->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('trips.empty') }}</p></x-card>
     @else
-        <ul class="space-y-2">
+        @php
+            $cols = 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_10rem]';
+        @endphp
+        <div class="surface overflow-hidden">
+        {{-- Column heads on a desk; on a phone every figure carries its own label instead. --}}
+        <div class="hidden border-b border-slate-200 bg-slate-50 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 lg:grid lg:gap-4 {{ $cols }}">
+            <span>{{ __('trips.fields.vehicle') }}</span>
+            <span class="grid grid-cols-3 gap-2"><span>{{ __('trips.port') }}</span><span>{{ __('trips.destination') }}</span><span>{{ __('trips.difference') }}</span></span>
+            <span class="text-right">{{ __('operations.fields.status') }}</span>
+        </div>
+        <ul class="divide-y divide-slate-100">
             @foreach ($legs as $leg)
                 @php
                     $out = $leg->measurementAt($port);
@@ -62,20 +72,31 @@
                 @endphp
                 {{-- Correcting a weight or attaching a ticket photo is rare; on a list of hundreds of trips
                      those controls hide behind one button so a row stays the height of what it says. --}}
-                <li class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm shadow-slate-900/[0.03]" x-data="{ panel: null, actions: false }">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p><span class="font-mono font-semibold text-slate-900">{{ $leg->vehicle_display }}</span> <span class="text-sm text-slate-500">#{{ $leg->sequence }}</span>
-                            @if ($leg->asset_id === null)<span class="ml-1 rounded bg-amber-50 px-1.5 text-xs text-amber-800">{{ __('trips.unmatched_vehicle') }}</span>@endif
-                        </p>
-                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{{ $leg->status->label() }}</span>
+                <li class="px-4 py-3.5 transition-colors hover:bg-slate-50/70 sm:px-5" x-data="{ panel: null, actions: false }">
+                    <div class="grid gap-2 lg:items-center lg:gap-4 {{ $cols }}">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center justify-between gap-2 lg:justify-start">
+                            <p><span class="font-mono font-semibold text-slate-900">{{ $leg->vehicle_display }}</span> <span class="text-sm text-slate-500">#{{ $leg->sequence }}</span>
+                                @if ($leg->asset_id === null)<span class="ml-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200">{{ __('trips.unmatched_vehicle') }}</span>@endif
+                            </p>
+                            <span @class(['rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset lg:hidden', 'bg-emerald-50 text-emerald-700 ring-emerald-200' => $leg->status->value === 'delivered', 'bg-sky-50 text-sky-700 ring-sky-200' => $leg->status->value === 'in_transit', 'bg-slate-100 text-slate-700 ring-slate-200' => ! in_array($leg->status->value, ['delivered', 'in_transit'], true)])>{{ $leg->status->label() }}</span>
+                        </div>
+                        @if ($leg->operationVessel)<p class="text-xs font-medium text-slate-600" data-leg-vessel="{{ $leg->operationVessel->vessel->ulid }}">{{ $leg->operationVessel->vessel->name }}</p>@endif
+                        <p class="truncate text-xs text-slate-500">{{ $leg->carrier?->name }} @if ($leg->driver) · {{ $leg->driver->displayName() }} @endif @if ($leg->seal_numbers) · {{ __('trips.seals', ['seals' => implode(', ', $leg->seal_numbers)]) }} @endif</p>
                     </div>
-                    @if ($leg->operationVessel)<p class="text-xs text-slate-600" data-leg-vessel="{{ $leg->operationVessel->vessel->ulid }}">{{ $leg->operationVessel->vessel->name }}</p>@endif
-                    <p class="text-xs text-slate-500">{{ $leg->carrier?->name }} @if ($leg->driver) · {{ $leg->driver->displayName() }} @endif @if ($leg->seal_numbers) · {{ __('trips.seals', ['seals' => implode(', ', $leg->seal_numbers)]) }} @endif</p>
-                    <dl class="mt-2 grid grid-cols-3 gap-2 text-sm">
-                        <div><dt class="text-xs text-slate-500">{{ __('trips.port') }}</dt><dd class="font-medium">{{ $out ? $quantities->format($out->quantity(), scale: 3) : '—' }}</dd>@if ($out)<dd class="text-xs text-slate-500">{{ $out->measured_at->setTimezone($zone)->format('d.m H:i') }}</dd>@endif</div>
-                        <div><dt class="text-xs text-slate-500">{{ __('trips.destination') }}</dt><dd class="font-medium">{{ $in ? $quantities->format($in->quantity(), scale: 3) : '—' }}</dd>@if ($in)<dd class="text-xs text-slate-500">{{ $in->measured_at->setTimezone($zone)->format('d.m H:i') }}</dd>@endif</div>
-                        <div><dt class="text-xs text-slate-500">{{ __('trips.difference') }}</dt><dd @class(['font-medium', 'text-amber-700' => $variance?->base->isNegative()])>{{ $variance ? $quantities->format($variance, App\Domain\Measurement\Enums\UnitOfMeasure::Kilogram, 0) : '—' }}</dd></div>
+                    <dl class="grid grid-cols-3 gap-2 text-sm">
+                        <div><dt class="text-xs text-slate-500 lg:sr-only">{{ __('trips.port') }}</dt><dd class="font-medium">{{ $out ? $quantities->format($out->quantity(), scale: 3) : '—' }}</dd>@if ($out)<dd class="text-xs text-slate-500">{{ $out->measured_at->setTimezone($zone)->format('d.m H:i') }}</dd>@endif</div>
+                        <div><dt class="text-xs text-slate-500 lg:sr-only">{{ __('trips.destination') }}</dt><dd class="font-medium">{{ $in ? $quantities->format($in->quantity(), scale: 3) : '—' }}</dd>@if ($in)<dd class="text-xs text-slate-500">{{ $in->measured_at->setTimezone($zone)->format('d.m H:i') }}</dd>@endif</div>
+                        <div><dt class="text-xs text-slate-500 lg:sr-only">{{ __('trips.difference') }}</dt><dd @class(['font-medium', 'text-amber-700' => $variance?->base->isNegative()])>{{ $variance ? $quantities->format($variance, App\Domain\Measurement\Enums\UnitOfMeasure::Kilogram, 0) : '—' }}</dd></div>
                     </dl>
+                    <div class="hidden flex-col items-end gap-1.5 lg:flex">
+                        <span @class(['rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset', 'bg-emerald-50 text-emerald-700 ring-emerald-200' => $leg->status->value === 'delivered', 'bg-sky-50 text-sky-700 ring-sky-200' => $leg->status->value === 'in_transit', 'bg-slate-100 text-slate-700 ring-slate-200' => ! in_array($leg->status->value, ['delivered', 'in_transit'], true)])>{{ $leg->status->label() }}</span>
+                        <button type="button" class="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-800" @click="actions = !actions" :aria-expanded="actions.toString()">
+                            <span x-text="actions ? @js(__('trips.actions.hide')) : @js(__('trips.actions.show'))"></span>
+                            <span aria-hidden="true" x-text="actions ? '▴' : '▾'"></span>
+                        </button>
+                    </div>
+                    </div>
                     @foreach (array_filter([$out, $in]) as $m)
                         @include('trips.partials.photo-evidence', ['measurement' => $m, 'leg' => $leg, 'collapsed' => true])
                     @endforeach
@@ -84,7 +105,7 @@
                         <p class="text-xs text-slate-500">{{ __('trips.superseded', ['reason' => $old->supersede_reason]) }}</p>
                     @endforeach
 
-                    <button type="button" class="mt-1 inline-flex min-h-11 items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800"
+                    <button type="button" class="mt-1 inline-flex min-h-9 items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-800 lg:hidden"
                             @click="actions = !actions" :aria-expanded="actions.toString()" data-trip-actions>
                         <span x-text="actions ? @js(__('trips.actions.hide')) : @js(__('trips.actions.show'))"></span>
                         <span aria-hidden="true" x-text="actions ? '▴' : '▾'"></span>
@@ -125,6 +146,7 @@
                 </li>
             @endforeach
         </ul>
+        </div>
         {{ $legs->links() }}
     @endif
 </x-layouts.app>

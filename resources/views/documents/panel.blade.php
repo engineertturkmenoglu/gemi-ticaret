@@ -1,5 +1,6 @@
-{{-- Documents attached to $parent (a HasDocuments model); $documents is the already-loaded list. --}}
-<x-card :title="__('documents.title')">
+{{-- Documents attached to $parent (a HasDocuments model); $documents is the already-loaded list, or one
+     cursor page of it on a parent that can hold hundreds. --}}
+<x-card :title="__('documents.title')" id="documents">
     @foreach (['file', 'document'] as $field)
         @error($field)
             <p role="alert" class="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>
@@ -35,6 +36,9 @@
                 </li>
             @endforeach
         </ul>
+        @if ($documents instanceof Illuminate\Contracts\Pagination\CursorPaginator)
+            {{ $documents->links(null, ['inline' => true]) }}
+        @endif
     @endif
 
     @can('create', [App\Models\Document::class, $parent])

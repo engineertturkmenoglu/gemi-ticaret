@@ -6,7 +6,7 @@
         @endcan
     </div>
 
-    <form method="GET" action="{{ route('settings.members.index') }}" class="grid gap-2 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+    <form method="GET" action="{{ route('settings.members.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
         <x-input name="q" type="search" :label="__('members.search')" :value="$filters['q'] ?? null" />
         <x-select name="status" :label="__('members.status_label')" :placeholder="__('members.all_statuses')" :selected="$filters['status'] ?? null"
                   :options="['active' => __('members.status.active'), 'suspended' => __('members.status.suspended')]" />
@@ -39,7 +39,7 @@
     @if ($members->isEmpty())
         <x-card><p class="text-sm text-slate-500">{{ __('members.empty') }}</p></x-card>
     @else
-        <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <ul class="divide-y divide-slate-100 surface">
             @foreach ($members as $member)
                 <li>
                     <a href="{{ route('settings.members.edit', $member) }}" class="flex flex-col gap-2 p-4 hover:bg-slate-50 md:flex-row md:items-center md:justify-between">

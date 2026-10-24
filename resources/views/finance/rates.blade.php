@@ -54,7 +54,7 @@
         </x-card>
     @endcan
 
-    <form method="GET" action="{{ route('settings.exchange-rates.index') }}" class="grid gap-2 sm:grid-cols-[14rem_auto] sm:items-end">
+    <form method="GET" action="{{ route('settings.exchange-rates.index') }}" class="surface grid gap-3 p-4 sm:p-5 sm:grid-cols-[14rem_auto] sm:items-end">
         <x-input name="pair" :label="__('finance.fields.pair')" :value="$filters['pair']" placeholder="USD/TRY" />
         <x-button variant="secondary">{{ __('ui.filter') }}</x-button>
     </form>
@@ -65,16 +65,16 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-left text-sm">
-                    <thead class="text-xs text-slate-500"><tr><th class="px-2 py-1">{{ __('finance.fields.pair') }}</th><th class="px-2 py-1 text-right">{{ __('finance.fields.rate') }}</th><th class="px-2 py-1">{{ __('finance.fields.rate_date') }}</th><th class="px-2 py-1">{{ __('finance.fields.source') }}</th><th class="px-2 py-1">{{ __('finance.fields.scope') }}</th><th class="px-2 py-1"></th></tr></thead>
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-2 py-2.5">{{ __('finance.fields.pair') }}</th><th class="px-2 py-2.5 text-right">{{ __('finance.fields.rate') }}</th><th class="px-2 py-2.5">{{ __('finance.fields.rate_date') }}</th><th class="px-2 py-2.5">{{ __('finance.fields.source') }}</th><th class="px-2 py-2.5">{{ __('finance.fields.scope') }}</th><th class="px-2 py-2.5"></th></tr></thead>
                     <tbody>
                         @foreach ($rates as $rate)
                             <tr class="border-t border-slate-100" data-rate="{{ $rate->pair() }}">
                                 <td class="whitespace-nowrap px-2 py-1 font-medium">{{ $rate->pair() }}</td>
                                 <td class="whitespace-nowrap px-2 py-1 text-right font-mono">{{ rtrim(rtrim($rate->rate, '0'), '.') }}</td>
                                 <td class="whitespace-nowrap px-2 py-1">{{ $rate->rate_date->format('d.m.Y') }}</td>
-                                <td class="px-2 py-1">{{ $rate->source }}@if ($rate->notes)<br><span class="text-xs text-slate-500">{{ $rate->notes }}</span>@endif</td>
-                                <td class="px-2 py-1 text-xs">{{ $rate->isGlobal() ? __('finance.platform_rate') : ($rate->createdBy?->name ?? __('finance.company_rate')) }}</td>
-                                <td class="px-2 py-1 text-right">
+                                <td class="px-2 py-2.5">{{ $rate->source }}@if ($rate->notes)<br><span class="text-xs text-slate-500">{{ $rate->notes }}</span>@endif</td>
+                                <td class="px-2 py-2.5 text-xs">{{ $rate->isGlobal() ? __('finance.platform_rate') : ($rate->createdBy?->name ?? __('finance.company_rate')) }}</td>
+                                <td class="px-2 py-2.5 text-right">
                                     @can('delete', $rate)
                                         <form method="POST" action="{{ route('settings.exchange-rates.destroy', $rate) }}">
                                             @csrf
@@ -88,7 +88,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="mt-3">{{ $rates->links() }}</div>
+            {{ $rates->links(null, ['inline' => true]) }}
         @endif
     </x-card>
 </x-layouts.app>

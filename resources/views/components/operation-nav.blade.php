@@ -44,7 +44,9 @@
     <div class="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:overflow-visible [scrollbar-width:thin]">
         <ul class="flex w-max min-w-full gap-1 rounded-xl bg-slate-200/60 p-1 lg:w-full lg:flex-wrap">
             @foreach ($sections as $section)
-                @php($on = $section->key === $current)
+                @php
+                    $on = $section->key === $current;
+                @endphp
                 <li>
                     <a href="{{ $section->url }}" data-nav-section="{{ $section->key }}"
                        @if ($hint = $sectionHint($section->key)) title="{{ $hint }}" @endif

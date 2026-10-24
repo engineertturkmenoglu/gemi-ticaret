@@ -19,7 +19,9 @@
     <x-card :title="__('ai.proposal.sof_fields_title')" :description="__('ai.proposal.sof_fields_help')">
         <ul class="space-y-3">
             @foreach ($proposal->fields as $field)
-                @php($event = $events[$field->id] ?? null)
+                @php
+                    $event = $events[$field->id] ?? null;
+                @endphp
                 <li class="rounded-xl border border-slate-200 p-3" data-proposal-field="{{ $field->path }}">
                     <div class="flex flex-wrap items-baseline justify-between gap-2">
                         <span class="font-medium text-slate-900" data-event-type>{{ $event ? ($types[$event->type->code] ?? $event->type->code) : __('ai.proposal.unreadable') }}</span>

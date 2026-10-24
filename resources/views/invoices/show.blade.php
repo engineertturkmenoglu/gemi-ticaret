@@ -137,7 +137,9 @@
         <x-card :title="__('invoices.workflow_title')">
             <div class="flex flex-wrap gap-2" x-data="{ target: null }">
                 @foreach ($invoice->status->targetsFor($invoice->direction) as $target)
-                    @php($allowed = in_array($target, [InvoiceStatus::Approved, InvoiceStatus::Rejected], true) ? $canApprove : $canManage)
+                    @php
+                        $allowed = in_array($target, [InvoiceStatus::Approved, InvoiceStatus::Rejected], true) ? $canApprove : $canManage;
+                    @endphp
                     @if ($allowed)
                         <x-button type="button" variant="secondary" @click="target = '{{ $target->value }}'" data-target="{{ $target->value }}">{{ __('invoices.actions.'.$target->value) }}</x-button>
                     @endif

@@ -39,6 +39,7 @@ use App\Http\Controllers\MasterData\VesselController;
 use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Operations\OperationController;
 use App\Http\Controllers\Operations\OperationVesselController;
+use App\Http\Controllers\Quantities\DischargeReportController;
 use App\Http\Controllers\Quantities\VesselFigureController;
 use App\Http\Controllers\Reconciliation\ReconciliationController;
 use App\Http\Controllers\Reporting\ExecutiveDashboardController;
@@ -180,6 +181,8 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('operations/{operation}/quantities', [VesselFigureController::class, 'index'])->name('operations.quantities.index');
         Route::post('operations/{operation}/quantities', [VesselFigureController::class, 'store'])->name('operations.quantities.store');
         Route::post('vessel-figures/{measurement}/correct', [VesselFigureController::class, 'correct'])->name('vessel-figures.correct');
+        Route::post('operations/{operation}/discharge-reports', [DischargeReportController::class, 'store'])->name('operations.discharge-reports.store');
+        Route::post('discharge-reports/{report}/void', [DischargeReportController::class, 'void'])->name('discharge-reports.void');
         Route::get('operations/{operation}/trips/imports', [TripImportController::class, 'create'])->name('operations.trips.imports.create');
         Route::post('operations/{operation}/trips/imports', [TripImportController::class, 'store'])->middleware('throttle:20,1')->name('operations.trips.imports.store');
         Route::get('trip-imports/{batch}', [TripImportController::class, 'show'])->name('trip-imports.show');

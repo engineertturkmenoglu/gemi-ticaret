@@ -9,6 +9,7 @@ use App\Domain\Contract\Actions\SaveContract;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Contract\Enums\Incoterm;
+use App\Domain\Contract\Enums\InlandLogistics;
 use App\Domain\Contract\Enums\LaytimeBasis;
 use App\Domain\Contract\Enums\PriceBasis;
 use App\Domain\Contract\Exceptions\InvalidContractTerms;
@@ -189,6 +190,7 @@ final class ContractController extends Controller
             'typeOptions' => ContractType::options(),
             'statusOptions' => $this->options(ContractStatus::cases()),
             'incoterms' => $this->options(Incoterm::cases()),
+            'inlandLogisticsOptions' => InlandLogistics::options(),
             'priceBases' => $this->options(PriceBasis::cases()),
             'laytimeBases' => $this->options(LaytimeBasis::cases()),
             'counterparties' => Counterparty::query()->active()->orderBy('name')->limit(500)->pluck('name', 'ulid')->all(),

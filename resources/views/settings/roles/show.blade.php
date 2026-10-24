@@ -35,7 +35,9 @@
             <x-card :title="__('permissions.modules.'.$module)">
                 <ul class="space-y-2 text-sm">
                     @foreach ($permissions as $permission)
-                        @php($has = in_array($permission->value, $assigned, true))
+                        @php
+                            $has = in_array($permission->value, $assigned, true);
+                        @endphp
                         <li class="flex items-start gap-2 {{ $has ? 'text-slate-900' : 'text-slate-400' }}">
                             <span aria-hidden="true" class="mt-0.5 w-4 shrink-0">{{ $has ? '✓' : '–' }}</span>
                             <span><span class="sr-only">{{ $has ? '✓' : '–' }}</span>{{ $permission->label() }}</span>

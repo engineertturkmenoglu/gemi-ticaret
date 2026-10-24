@@ -3,7 +3,27 @@
 declare(strict_types=1);
 
 return [
+    'logistics' => [
+        'title' => 'Kara lojistiği',
+        'models' => [
+            'ours' => 'Bizim kamyonlarımız',
+            'buyer' => 'Alıcı limandan teslim alıyor',
+            'mixed' => 'Karma: bizim ve alıcının',
+        ],
+        'descriptions' => [
+            'ours' => 'Yükü limandan alıcıya biz taşıyoruz: seferler, yoldaki fire ve kara nakliye maliyeti bize ait.',
+            'buyer' => 'Satış liman teslimi; alıcı kendi kamyonlarıyla çekiyor. Bizim zincirimiz tahliye survey\'inde biter; tahliye, limanın günlük tahliye raporlarıyla izlenir.',
+            'mixed' => 'Yükün bir kısmı limanda kendi kamyonlarıyla çeken alıcılara teslim ediliyor, bir kısmını biz taşıyoruz. Seferler yalnızca bizim payımızı kapsar; tahliyenin tamamı limanın tahliye raporlarıyla izlenir.',
+        ],
+        'trips_note' => 'Bu yükü alıcı kendi kamyonlarıyla çekiyor; burada bizim seferimiz beklenmez. Tahliyeyi Miktarlar sekmesindeki günlük tahliye raporlarıyla kaydedin.',
+        'trips_note_mixed' => 'Bu yükün bir kısmını alıcıları kendi kamyonlarıyla çekiyor. Buradaki seferler yalnızca bizim taşıdığımız payı kapsar; tahliyenin tamamı tahliye raporlarıyla izlenir.',
+    ],
     'progress' => [
+        'source' => [
+            'weighbridge' => 'Tahliye edilen (liman kantarı)',
+            'discharge_report' => 'Tahliye edilen (liman tahliye raporları)',
+            'none' => 'Tahliye edilen',
+        ],
         'title' => 'Operasyon ilerlemesi',
         'discharged' => 'Tahliye edilen (liman kantarı)',
         'of_reference' => ':reference konşimentonun · :remaining kaldı',

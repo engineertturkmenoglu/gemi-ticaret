@@ -7,6 +7,7 @@ namespace App\Domain\Contract\DTOs;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Contract\Enums\Incoterm;
+use App\Domain\Contract\Enums\InlandLogistics;
 use App\Domain\Contract\Enums\LaytimeBasis;
 use App\Domain\Contract\Enums\PriceBasis;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
@@ -50,5 +51,7 @@ final readonly class ContractData
         public ?string $demurrageCurrency = null,
         public ?int $claimTimeBarDays = null,
         public ?string $notes = null,
+        // A sale only: who trucks the cargo inland; null follows the Incoterm.
+        public ?InlandLogistics $inlandLogistics = null,
     ) {}
 }

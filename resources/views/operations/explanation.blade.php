@@ -31,7 +31,9 @@
     @endif
 
     <x-card :title="__('ai.explain.facts_title')" :description="__('ai.explain.facts_help')">
-        @php($cited = $interpretation ? $interpretation->citedIds() : [])
+        @php
+            $cited = $interpretation ? $interpretation->citedIds() : [];
+        @endphp
         <ul class="divide-y divide-slate-100 text-sm">
             @foreach ($pack->facts as $fact)
                 <li class="grid gap-1 py-2 sm:grid-cols-[2.5rem_16rem_minmax(0,1fr)] sm:items-baseline sm:gap-3" data-fact="{{ $fact->key }}">

@@ -1,4 +1,6 @@
-@php($dec = fn ($v) => $v === null ? null : rtrim(rtrim((string) $v, '0'), '.'))
+@php
+    $dec = fn ($v) => $v === null ? null : rtrim(rtrim((string) $v, '0'), '.');
+@endphp
 <x-layouts.app :title="$contract ? __('contracts.edit') : __('contracts.new')">
     <form method="POST" action="{{ $contract ? route('contracts.update', $contract) : route('contracts.store') }}" class="space-y-6">
         @csrf
@@ -12,6 +14,7 @@
                 <x-select name="counterparty" :label="__('contracts.fields.counterparty')" :options="$counterparties" :selected="$contract?->counterparty->ulid" :placeholder="''" required />
                 <x-input name="contract_date" type="date" :label="__('contracts.fields.contract_date')" :value="$contract?->contract_date?->format('Y-m-d')" optional />
                 <x-select name="incoterm" :label="__('contracts.fields.incoterm')" :options="$incoterms" :selected="$contract?->incoterm?->value" :placeholder="__('ui.none')" />
+                <x-select name="inland_logistics" :label="__('contracts.fields.inland_logistics')" :options="$inlandLogisticsOptions" :selected="$contract?->inland_logistics?->value" :placeholder="__('contracts.inland_logistics.follow_incoterm')" :hint="__('contracts.hints.inland_logistics')" />
             </div>
         </x-card>
 

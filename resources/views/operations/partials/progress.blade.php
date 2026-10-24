@@ -16,8 +16,11 @@
         {{-- The headline: how much is ashore, and how far that is through the cargo. --}}
         <div class="surface p-5 sm:p-6">
             <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <p class="field-label">{{ __('operations.progress.discharged') }}</p>
-                {!! $conf($p->dischargedConfidence) !!}
+                <p class="field-label" data-progress-source="{{ $p->dischargedSource }}">{{ __('operations.progress.source.'.$p->dischargedSource) }}</p>
+                <span class="flex flex-wrap items-center gap-2">
+                    <span class="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700 ring-1 ring-inset ring-brand-200" title="{{ $p->logistics->description() }}" data-logistics="{{ $p->logistics->value }}">{{ $p->logistics->label() }}</span>
+                    {!! $conf($p->dischargedConfidence) !!}
+                </span>
             </div>
             <p class="mt-2 text-4xl font-semibold leading-none tracking-tight text-slate-900" data-progress-discharged>
                 {{ $quantities->format($p->discharged, scale: 3) }}@if ($p->progressPct !== null)<span class="ml-2 align-baseline text-xl font-normal text-slate-500">{{ $pct($p->progressPct) }} %</span>@endif
@@ -70,7 +73,9 @@
 
             @if ($p->laytime)
                 @can('view', [App\Models\LaytimeCalculation::class, $operation])
-                    @php($lt = $p->laytime)
+                    @php
+                        $lt = $p->laytime;
+                    @endphp
                     <x-stat :label="$lt->isOnDemurrage() ? __('laytime.expired_at') : __('laytime.remaining')"
                             :value="$lt->isOnDemurrage()
                                 ? $lt->laytimeExpiredAt?->setTimezone($zone)->isoFormat('D MMM HH:mm')

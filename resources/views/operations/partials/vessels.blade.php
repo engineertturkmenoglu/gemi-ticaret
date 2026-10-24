@@ -25,7 +25,9 @@
                         <p class="text-xs text-slate-500">
                             {{ __('operations.vessels.trips', ['count' => $link->legs]) }}
                             @if ($link->inTransit > 0) · {{ __('trips.summary.in_transit') }}: {{ $link->inTransit }}@endif
-                            @php($position = $link->vesselUlid ? ($positions[$link->vesselUlid] ?? null) : null)
+                            @php
+                                $position = $link->vesselUlid ? ($positions[$link->vesselUlid] ?? null) : null;
+                            @endphp
                             @if ($position)
                                 · <span data-vessel-position="{{ $link->vesselUlid }}">{{ $position->coordinates() }}</span>
                                 <span @class(['ml-1 rounded-full px-1.5', 'bg-amber-100 text-amber-900' => $position->isStale(), 'bg-slate-100 text-slate-600' => ! $position->isStale()])>{{ __('integrations.position.age', ['age' => $position->ageMinutes()]) }}</span>
@@ -39,6 +41,13 @@
                             <dd class="font-medium text-slate-800" data-chain-reference>{{ $link->reference ? $quantities->format($link->reference, scale: 3) : '—' }}</dd>
                             @if ($link->reference)<dd class="text-xs text-slate-500">{{ $link->referenceConfidence->label() }}</dd>@endif
                         </div>
+                        @if (($logistics ?? null) === App\Domain\Operation\Enums\LogisticsModel::Buyer)
+                            {{-- The buyer collects at the port: there is no truck chain of ours to show for this ship. --}}
+                            <div class="col-span-1 lg:col-span-4" data-chain-buyer-logistics>
+                                <dt class="text-xs text-slate-500">{{ __('operations.logistics.title') }}</dt>
+                                <dd class="text-sm text-slate-700">{{ $logistics->description() }}</dd>
+                            </div>
+                        @else
                         <div>
                             <dt class="text-xs text-slate-500">{{ __('trips.summary.port_net') }}</dt>
                             <dd class="font-medium text-slate-800" data-chain-port>{{ $quantities->format($link->portNet, scale: 3) }}</dd>
@@ -67,6 +76,7 @@
                             </dd>
                             @if ($link->truckToSitePct() !== null)<dd class="text-xs text-slate-500">{{ $link->truckToSitePct() }} %</dd>@endif
                         </div>
+                        @endif
                     </dl>
 
                     @can('update', $operation)

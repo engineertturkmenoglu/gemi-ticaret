@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Contract\Enums\Incoterm;
+use App\Domain\Contract\Enums\InlandLogistics;
 use App\Domain\Contract\Enums\LaytimeBasis;
 use App\Domain\Contract\Enums\PriceBasis;
 use App\Domain\Document\Contracts\HasDocuments;
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property string $ulid
  * @property int $company_id
  * @property ContractType $contract_type
+ * @property InlandLogistics|null $inland_logistics
  * @property string $reference
  * @property ContractStatus $status
  * @property int $counterparty_id
@@ -79,6 +81,7 @@ class Contract extends Model implements HasDocuments
             'contract_type' => ContractType::class,
             'status' => ContractStatus::class,
             'incoterm' => Incoterm::class,
+            'inland_logistics' => InlandLogistics::class,
             'price_basis' => PriceBasis::class,
             'laytime_basis' => LaytimeBasis::class,
             'contract_date' => 'immutable_date',
@@ -95,6 +98,28 @@ class Contract extends Model implements HasDocuments
             'notice_time_hours' => 'integer',
             'claim_time_bar_days' => 'integer',
         ];
+    }
+
+    /**
+     * Who trucks the cargo inland under this contract: what it states, otherwise what its Incoterm implies, and
+     * — for a sale with neither — ourselves, as the product has always assumed. Null for anything but a sale.
+     */
+    public function effectiveInlandLogistics(): ?InlandLogistics
+    {
+        if ($this->contract_type !== ContractType::Sales) {
+            return null;
+        }
+
+        return $this->inland_logistics
+            ?? ($this->incoterm !== null && ! $this->incoterm->sellerCarriesInland() ? InlandLogistics::Buyer : InlandLogistics::Ours);
+    }
+
+    /**
+     * Whether the effective value was stated on the contract rather than read from its Incoterm.
+     */
+    public function inlandLogisticsStated(): bool
+    {
+        return $this->inland_logistics !== null;
     }
 
     public function quantity(): ?Quantity

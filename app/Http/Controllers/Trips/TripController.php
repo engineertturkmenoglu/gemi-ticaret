@@ -19,6 +19,7 @@ use App\Domain\Logistics\Services\TripSummary;
 use App\Domain\Logistics\ValueObjects\WeighbridgeReading;
 use App\Domain\Measurement\Enums\Dimension;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
+use App\Domain\Operation\Services\OperationLogistics;
 use App\Domain\Operation\Services\OperationVesselRegistry;
 use App\Domain\Reconciliation\Enums\DataConfidence;
 use App\Domain\Reconciliation\Enums\MeasurementPoint;
@@ -46,7 +47,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class TripController extends Controller
 {
-    public function index(Request $request, Operation $operation, TripSummary $summary, IdentifierNormalizer $normalizer, TenantContext $tenant, OperationVesselRegistry $vessels, CargoChainReport $chain): View
+    public function index(Request $request, Operation $operation, TripSummary $summary, IdentifierNormalizer $normalizer, TenantContext $tenant, OperationVesselRegistry $vessels, CargoChainReport $chain, OperationLogistics $logistics): View
     {
         Gate::authorize('viewAny', [TransportLeg::class, $operation]);
 
@@ -73,6 +74,7 @@ final class TripController extends Controller
             'legs' => $legs,
             'summary' => $summary->for($operation),
             'chain' => $chain->for($operation),
+            'logistics' => $logistics->for($operation),
             'vessels' => $vessels->options($operation),
             'filters' => $filters,
             'zone' => $operation->dischargePort->zone(),

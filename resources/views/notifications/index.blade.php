@@ -12,7 +12,9 @@
     @else
         <ul class="space-y-2">
             @foreach ($notifications as $notification)
-                @php($data = $notification->data)
+                @php
+                    $data = $notification->data;
+                @endphp
                 <li @class(['rounded-xl border bg-white p-3 shadow-sm', 'border-brand-300' => $notification->read_at === null, 'border-slate-200' => $notification->read_at !== null]) data-notification="{{ $data['kind'] ?? 'other' }}" data-unread="{{ $notification->read_at === null ? '1' : '0' }}">
                     @if (($data['kind'] ?? null) === 'claim_time_bar')
                         <a href="{{ $data['url'] }}" class="font-semibold text-brand-700 hover:underline">{{ ($data['days_left'] ?? 0) < 0 ? __('notifications.time_bar_missed', $data) : __('notifications.time_bar_approaching', $data) }}</a>

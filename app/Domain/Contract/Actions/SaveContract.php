@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Contract\Actions;
 
 use App\Domain\Contract\DTOs\ContractData;
+use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Contract\Enums\PriceBasis;
 use App\Domain\Contract\Exceptions\InvalidContractTerms;
 use App\Domain\Measurement\ValueObjects\Quantity;
@@ -36,6 +37,8 @@ final class SaveContract
             'commodity_id' => $data->commodity?->id,
             'contract_date' => $data->contractDate,
             'incoterm' => $data->incoterm,
+            // Only a sale says who trucks the cargo inland.
+            'inland_logistics' => $data->type === ContractType::Sales ? $data->inlandLogistics : null,
             'load_port_id' => $data->loadPort?->id,
             'discharge_port_id' => $data->dischargePort?->id,
             'laycan_start' => $data->laycanStart,

@@ -38,7 +38,9 @@
              The vessel leads each row because that is what people look for. --}}
         <ul class="divide-y divide-slate-200 overflow-hidden surface">
             @foreach ($operations as $operation)
-                @php($reasons = $attention->reasons($operation))
+                @php
+                    $reasons = $attention->reasons($operation);
+                @endphp
                 <li>
                     <a href="{{ route('operations.show', $operation) }}" class="block px-4 py-4 transition-colors hover:bg-slate-50 sm:px-5">
                         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

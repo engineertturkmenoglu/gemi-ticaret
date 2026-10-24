@@ -81,7 +81,9 @@
                     </h2>
                     <ol class="relative mt-2 space-y-3 border-l-2 border-slate-200 pl-5">
                         @foreach ($events as $event)
-                            @php($isWarned = collect($warnings)->contains(fn ($w) => in_array($event->ulid, $w->eventUlids, true)))
+                            @php
+                                $isWarned = collect($warnings)->contains(fn ($w) => in_array($event->ulid, $w->eventUlids, true));
+                            @endphp
                             <li class="relative" x-data="{ editing: false, removing: false }">
                                 <span @class([
                                     'absolute -left-[1.72rem] top-3 h-3 w-3 rounded-full ring-4 ring-slate-50',

@@ -23,7 +23,9 @@
             @enderror
         </div>
 
-        @php($checked = old('permissions', $assigned))
+        @php
+            $checked = old('permissions', $assigned);
+        @endphp
 
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($groups as $module => $permissions)
@@ -31,7 +33,9 @@
                     <legend class="px-1 text-sm font-semibold text-slate-900">{{ __('permissions.modules.'.$module) }}</legend>
                     <ul class="mt-2 space-y-1">
                         @foreach ($permissions as $permission)
-                            @php($canGrant = in_array($permission->value, $grantable, true))
+                            @php
+                                $canGrant = in_array($permission->value, $grantable, true);
+                            @endphp
                             <li>
                                 <label @class([
                                     'flex min-h-11 items-start gap-3 rounded-lg px-2 py-2 text-sm',

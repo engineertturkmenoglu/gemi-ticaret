@@ -203,6 +203,14 @@ class Operation extends Model implements HasDocuments, ReconciliationSubject
     }
 
     /**
+     * @return HasMany<DischargeReport, $this>
+     */
+    public function dischargeReports(): HasMany
+    {
+        return $this->hasMany(DischargeReport::class);
+    }
+
+    /**
      * @return HasMany<MeasurementEvent, $this>
      */
     public function measurements(): HasMany

@@ -3,6 +3,48 @@
 declare(strict_types=1);
 
 return [
+    'reports' => [
+        'title' => 'Tahliye raporları',
+        'help' => 'Limanın gemiden çıkan yük için kendi kümülatif sayımı: acentenin veya stevedorun vardiya raporu, sörveyörün tally\'si, terminal ya da kaptan. Rapor varsa tahliye ilerlemesi, hız ve tahmini bitiş bunlardan hesaplanır — yükü kim taşırsa taşısın.',
+        'none' => 'Henüz tahliye raporu kaydedilmedi.',
+        'record' => 'Tahliye raporu kaydet',
+        'submit' => 'Raporu kaydet',
+        'void' => 'İptal et',
+        'void_reason' => 'Bu rapor neden yanlış?',
+        'voided' => 'İptal edildi: :reason',
+        'fields' => [
+            'reported_at' => 'Rapor zamanı (liman saati)',
+            'cumulative' => 'Kümülatif tahliye',
+            'unit' => 'Birim',
+            'source' => 'Bildiren',
+            'document' => 'Kaynak belge',
+            'remarks' => 'Açıklama',
+            'vessel' => 'Gemi',
+        ],
+        'columns' => [
+            'reported_at' => 'Rapor',
+            'cumulative' => 'Kümülatif',
+            'since_previous' => 'Öncekinden bu yana',
+            'source' => 'Kaynak',
+        ],
+        'sources' => [
+            'agent' => 'Liman acentesi',
+            'stevedore' => 'Stevedor',
+            'surveyor' => 'Sörveyör',
+            'terminal' => 'Terminal',
+            'master' => 'Kaptan',
+        ],
+        'errors' => [
+            'future' => 'Tahliye raporu ileri bir tarihe atılamaz.',
+            'below_previous' => 'Kümülatif rakam bu geminin daha önceki bir raporundan düşük olamaz.',
+            'above_next' => 'Kümülatif rakam bu geminin daha sonraki bir raporundan yüksek olamaz.',
+            'already_voided' => 'Bu rapor zaten iptal edilmiş.',
+        ],
+        'flash' => [
+            'recorded' => 'Tahliye raporu kaydedildi.',
+            'voided' => 'Tahliye raporu iptal edildi.',
+        ],
+    ],
     'title' => 'Gemi miktarları',
     'open' => 'Miktarlar',
     'subtitle' => ':commodity · :load → :discharge. Mutabakatta karşılaştırılan konşimento, draft survey ve gemi rakamları.',

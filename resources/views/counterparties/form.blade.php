@@ -18,7 +18,9 @@
 
         <x-card :title="__('counterparties.fields.types')">
             @error('types') <p role="alert" class="mb-2 text-sm text-red-600">{{ $message }}</p> @enderror
-            @php($checkedTypes = (array) old('types', $selectedTypes))
+            @php
+                $checkedTypes = (array) old('types', $selectedTypes);
+            @endphp
             <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($typeOptions as $value => $label)
                     <label class="flex min-h-11 items-center gap-3 rounded-lg px-2 text-sm hover:bg-slate-50">

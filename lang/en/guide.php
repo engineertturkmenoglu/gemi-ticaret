@@ -96,8 +96,8 @@ return [
         'quantities' => [
             'index' => [
                 'summary' => 'The vessel\'s quantity evidence: bill of lading, draft surveys, ship\'s figures and moisture.',
-                'shows' => 'For each ship at the load and discharge port: the bill of lading (BL) quantity, the independent surveyor\'s draft survey results, ship\'s figures and moisture, each with its source and confidence.',
-                'source' => 'Entered from survey reports and the bill of lading; a correction supersedes the earlier record rather than deleting it.',
+                'shows' => 'For each ship at the load and discharge port: the bill of lading (BL) quantity, the independent surveyor\'s draft survey results, ship\'s figures and moisture; plus the port\'s daily discharge reports (agent, stevedore, surveyor, terminal, master) and the operation\'s inland logistics model.',
+                'source' => 'Entered from survey reports and the bill of lading; a correction supersedes the earlier record rather than deleting it. When discharge reports exist, the discharge progress, rate and estimated completion are calculated from them — even when the buyer collects with their own trucks.',
                 'actions' => 'Record a measurement, correct one, link its source document.',
             ],
         ],

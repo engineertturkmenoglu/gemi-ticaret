@@ -47,8 +47,12 @@
             </ul>
         </x-card>
     @else
-        @php([$verdictKey, $verdictClass] = $verdict($result->withinTolerance))
-        @php($headline = $result->headline())
+        @php
+            [$verdictKey, $verdictClass] = $verdict($result->withinTolerance);
+        @endphp
+        @php
+            $headline = $result->headline();
+        @endphp
         <section class="rounded-xl border bg-white p-4 shadow-sm {{ $result->withinTolerance === false ? 'border-amber-300' : 'border-slate-200' }}" data-headline data-stage="{{ $result->stage->value }}">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200">{{ $result->stage->label() }}</span>
@@ -86,7 +90,9 @@
                     </thead>
                     <tbody>
                         @foreach ($result->comparisons as $comparison)
-                            @php([$vKey, $vClass] = $verdict($comparison->withinTolerance))
+                            @php
+                                [$vKey, $vClass] = $verdict($comparison->withinTolerance);
+                            @endphp
                             <tr class="border-t border-slate-100 align-top" data-comparison="{{ $comparison->key }}">
                                 <td class="px-2 py-2">
                                     <p class="font-medium text-slate-900">{{ __('reconciliation.comparisons.'.$comparison->key) }}</p>
@@ -137,7 +143,9 @@
                         <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-2 py-2.5">{{ __('trips.fields.vehicle') }}</th><th class="px-2 py-2.5 text-right">{{ __('trips.port') }}</th><th class="px-2 py-2.5 text-right">{{ __('trips.destination') }}</th><th class="px-2 py-2.5 text-right">{{ __('trips.difference') }}</th><th class="px-2 py-2.5">{{ __('reconciliation.verdict_label') }}</th></tr></thead>
                         <tbody>
                             @foreach ($legRows as $row)
-                                @php([$vKey, $vClass] = $verdict($row['within']))
+                                @php
+                                    [$vKey, $vClass] = $verdict($row['within']);
+                                @endphp
                                 <tr class="border-t border-slate-100" data-leg-row>
                                     <td class="whitespace-nowrap px-2 py-1">@if ($canTrips)<a class="font-mono text-brand-700 hover:underline" href="{{ route('operations.trips.index', [$operation, 'q' => $row['leg']->vehicle]) }}">{{ $row['leg']->vehicle }}</a>@else<span class="font-mono text-slate-800">{{ $row['leg']->vehicle }}</span>@endif <span class="text-xs text-slate-500">#{{ $row['leg']->sequence }}</span></td>
                                     <td class="whitespace-nowrap px-2 py-1 text-right">{{ $quantities->format($row['leg']->portNet, scale: 3) }}</td>
@@ -162,7 +170,9 @@
                     <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-2 py-2.5">{{ __('reconciliation.run_at') }}</th><th class="px-2 py-2.5">{{ __('reconciliation.stage') }}</th><th class="px-2 py-2.5 text-right">{{ __('reconciliation.variance') }}</th><th class="px-2 py-2.5">{{ __('reconciliation.verdict_label') }}</th><th class="px-2 py-2.5 text-right">{{ __('reconciliation.exposure') }}</th><th class="px-2 py-2.5">{{ __('reconciliation.fingerprint') }}</th></tr></thead>
                     <tbody>
                         @foreach ($runs as $run)
-                            @php([$vKey, $vClass] = $verdict($run->within_tolerance))
+                            @php
+                                [$vKey, $vClass] = $verdict($run->within_tolerance);
+                            @endphp
                             <tr class="border-t border-slate-100" data-run-row>
                                 <td class="whitespace-nowrap px-2 py-1">{{ $time->format($run->created_at ?? now()) }}<br><span class="text-xs text-slate-500">{{ $run->runBy?->name }}</span></td>
                                 <td class="px-2 py-2.5">{{ $run->stage->label() }}</td>

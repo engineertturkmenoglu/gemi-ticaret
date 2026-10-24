@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 return [
+    'inland_logistics' => [
+        'ours' => 'Bizde — alıcıya biz taşıyoruz',
+        'buyer' => 'Alıcıda — limandan teslim alıyor',
+        'follow_incoterm' => 'Incoterm\'e göre',
+        'from_incoterm' => 'Incoterm\'den (:incoterm)',
+    ],
     'title' => 'Sözleşmeler',
     'subtitle' => 'Yapısal ticari ve kiralama şartları. İmzalı orijinali belge olarak ekleyin; buradaki şartlar starya, demuraj ve faturalamayı yönlendirir.',
     'new' => 'Yeni sözleşme',
@@ -28,6 +34,7 @@ return [
         'laytime' => 'Starya ve demuraj',
     ],
     'fields' => [
+        'inland_logistics' => 'Kara lojistiği',
         'contract_type' => 'Tip',
         'reference' => 'Sözleşme numarası',
         'status' => 'Durum',
@@ -60,6 +67,7 @@ return [
         'operation' => 'Operasyon',
     ],
     'hints' => [
+        'inland_logistics' => 'Yalnızca satış: yükü tahliye limanından kim taşıyor. Boş bırakılırsa Incoterm belirler — FOB, CFR, CIF gibi şartlarda alıcıya, DAP, DDP gibi şartlarda bize aittir.',
         'unit_price' => 'Çarter partide bu navlun oranıdır; deadfreight bununla değerlenir.',
         'laytime_allowed_hours' => 'Sabit süre. Boş bırakılırsa yük miktarı ÷ günlük tahliye hızı kullanılır.',
         'price_formula' => 'Ör. "Konşimento ayı API2 aylık ortalaması + 2,50 USD/t". Yazıldığı gibi kaydedilir; nihai fiyat faturalamada uygulanır.',

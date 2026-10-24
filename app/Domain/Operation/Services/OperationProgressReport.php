@@ -24,6 +24,7 @@ use App\Domain\Reconciliation\Services\VesselFigureSelector;
 use App\Domain\Reconciliation\ValueObjects\ReconciliationResult;
 use App\Models\Anomaly;
 use App\Models\CaseFile;
+use App\Models\DischargeReport;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
 use Brick\Math\BigDecimal;
@@ -45,6 +46,7 @@ final readonly class OperationProgressReport
         private ReconciliationEngine $engine,
         private VesselFigureSelector $figures,
         private LaytimeWorkbench $laytime,
+        private OperationLogistics $logistics,
     ) {}
 
     public function for(Operation $operation, ?CarbonImmutable $now = null): OperationProgress
@@ -77,6 +79,42 @@ final readonly class OperationProgressReport
             : null;
 
         $averagePerDay = null;
+        $dischargedSource = $first !== null ? 'weighbridge' : 'none';
+
+        // The port's own discharge reports count the whole ship, whoever trucks the cargo away; when there are
+        // any they are the measure of the discharge, and our weighbridge stays the measure of our trucks.
+        $reports = DischargeReport::query()->standing()->where('operation_id', $operation->id)->where('dimension', Dimension::Mass->value)
+            ->orderBy('reported_at')->orderBy('id')->get(['id', 'operation_vessel_id', 'reported_at', 'dimension', 'cumulative_base', 'confidence']);
+        if ($reports->isNotEmpty()) {
+            $byVessel = $reports->groupBy(fn (DischargeReport $report): int => $report->operation_vessel_id ?? 0);
+            // Cumulative discharge at an instant: each ship's last report at or before it, added up.
+            $at = fn (CarbonImmutable $instant): BigDecimal => $byVessel->reduce(function (BigDecimal $carry, $rows) use ($instant): BigDecimal {
+                $last = $rows->last(fn (DischargeReport $report): bool => $report->reported_at->lessThanOrEqualTo($instant));
+
+                return $last instanceof DischargeReport ? $carry->plus($last->cumulative()->base) : $carry;
+            }, BigDecimal::zero());
+
+            $discharged = Quantity::fromStorage((string) $at($now), Dimension::Mass);
+            $dischargedConfidence = DataConfidence::weakest($reports->pluck('confidence')->all());
+            $last24 = Quantity::fromStorage((string) BigDecimal::max($discharged->base->minus($at($now->subDay())), BigDecimal::zero()), Dimension::Mass);
+            $dischargedSource = 'discharge_report';
+
+            $firstAt = $reports->first()->reported_at;
+            $lastAt = $reports->last()->reported_at;
+            $span = (int) $firstAt->diffInMinutes($lastAt);
+            if ($span >= 60) {
+                $gained = $at($lastAt)->minus($at($firstAt));
+                $averagePerDay = Quantity::fromStorage((string) $gained->multipliedBy(1440)->dividedBy($span, 3, RoundingMode::HalfUp), Dimension::Mass);
+            }
+            $first = null; // the weighbridge window below does not apply
+            $progress = $reference !== null && $reference->base->isPositive()
+                ? $discharged->base->multipliedBy(100)->dividedBy($reference->base, 1, RoundingMode::HalfUp)
+                : null;
+            $remaining = $reference !== null
+                ? Quantity::fromStorage((string) BigDecimal::max($reference->base->minus($discharged->base), BigDecimal::zero()), Dimension::Mass)
+                : null;
+        }
+
         if ($first !== null) {
             // Once the discharge is over the rate is measured to its last weighing, not to today: a finished
             // operation must not look slower every day that passes after it.
@@ -118,6 +156,8 @@ final readonly class OperationProgressReport
             openCases: CaseFile::query()->where('operation_id', $operation->id)->whereNotIn('status', [CaseStatus::Recovered, CaseStatus::WrittenOff])->count(),
             laytime: $laytime['result'],
             laytimeReceivable: $laytime['loaded']?->contract->contract_type === ContractType::Sales,
+            dischargedSource: $dischargedSource,
+            logistics: $this->logistics->for($operation),
         );
     }
 

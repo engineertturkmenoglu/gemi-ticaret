@@ -96,8 +96,8 @@ return [
         'quantities' => [
             'index' => [
                 'summary' => 'Geminin miktar kanıtları: konşimento, draft survey, gemi rakamları ve nem.',
-                'shows' => 'Yükleme ve tahliye limanında her gemi için konşimento (BL) miktarı, bağımsız sörveyör draft survey sonuçları, gemi rakamları ve nem oranları; her birinin kaynağı ve güven seviyesi.',
-                'source' => 'Sörvey raporları ve konşimentodan girilir; düzeltmeler eski kaydı silmez, yerine geçer.',
+                'shows' => 'Yükleme ve tahliye limanında her gemi için konşimento (BL) miktarı, bağımsız sörveyör draft survey sonuçları, gemi rakamları ve nem oranları; ayrıca limanın günlük tahliye raporları (acente, stevedor, sörveyör, terminal, kaptan) ve operasyonun kara lojistiği modeli.',
+                'source' => 'Sörvey raporları ve konşimentodan girilir; düzeltmeler eski kaydı silmez, yerine geçer. Tahliye raporu varsa tahliye ilerlemesi, hız ve tahmini bitiş bu raporlardan hesaplanır — alıcı kendi kamyonlarıyla çekse bile.',
                 'actions' => 'Yeni ölçüm kaydedin, bir ölçümü düzeltin, kaynak belgeyi bağlayın.',
             ],
         ],

@@ -14,7 +14,9 @@
 
         <x-card :title="__('cargo.fields.secondary_measures')">
             @error('secondary_measures') <p role="alert" class="mb-2 text-sm text-red-600">{{ $message }}</p> @enderror
-            @php($secondary = (array) old('secondary_measures', $commodity?->secondary_measures->map->value->all() ?? []))
+            @php
+                $secondary = (array) old('secondary_measures', $commodity?->secondary_measures->map->value->all() ?? []);
+            @endphp
             <div class="grid grid-cols-1 gap-1 sm:grid-cols-4">
                 @foreach ($measureOptions as $value => $label)
                     <label class="flex min-h-11 items-center gap-3 rounded-lg px-2 text-sm hover:bg-slate-50">

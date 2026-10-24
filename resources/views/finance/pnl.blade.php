@@ -79,7 +79,9 @@
     @endif
 
     @foreach (['revenue', 'cost', 'credit'] as $section)
-        @php($rows = $pnl->section($section))
+        @php
+            $rows = $pnl->section($section);
+        @endphp
         @if ($rows !== [])
             <x-card :title="__('finance.pnl.sections.'.$section)">
                 <div class="overflow-x-auto">
@@ -108,7 +110,9 @@
                                     </td>
                                     <td class="whitespace-nowrap px-2 py-1 text-right tabular-nums">
                                         {{ $line->closing?->converted->format() ?? '—' }}
-                                        @php($fx = $line->fxEffect())
+                                        @php
+                                            $fx = $line->fxEffect();
+                                        @endphp
                                         @if ($fx !== null && ! $fx->isZero())<span @class(['block text-xs', 'text-red-700' => $fx->isNegative(), 'text-emerald-700' => ! $fx->isNegative()])>{{ $fx->format() }}</span>@endif
                                     </td>
                                 </tr>

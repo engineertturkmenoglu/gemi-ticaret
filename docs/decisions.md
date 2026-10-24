@@ -1391,3 +1391,28 @@ the security guarantees and a call to action — and sends a signed-in member st
 screen (sign-in, registration, password, two-factor, invitations, errors) uses a split layout on a desk: the brand side
 in the navy/blue/cyan gradient with the promise, three proof points and the same sample card; the form side plain and
 calm. On a phone the brand side becomes a band above the form. All copy in `lang/{en,tr}/welcome.php`.
+
+## ADR-079 — Who trucks the cargo: the sale decides, and the port's reports measure the discharge
+
+**Context.** The product assumed our own trucks carried every cargo from the port: discharge progress, rate and
+ETA were read only from our port weighbridge. A cargo bought FOB Novorossiysk and sold CFR Iskenderun is collected by
+its buyer at the port — no trucks of ours — so its discharge showed 0 %, no ETA and a false "below rate" warning.
+The Incoterm was stored on contracts but no calculation read it.
+
+**Decision.**
+- **Inland logistics on the sale.** `contracts.inland_logistics` (`ours` | `buyer`) states who trucks the cargo
+  inland under a sales contract; left empty it follows the Incoterm (`Incoterm::sellerCarriesInland()`: CPT, CIP,
+  DAP, DPU, DDP → ours; EXW, FCA, FAS, FOB, CFR, CIF → buyer), and a sale with neither keeps the old assumption.
+  Only a sale carries it; anything else stores null.
+- **The operation's logistics model** (`OperationLogistics`): ours, buyer or mixed, from its live sales contracts;
+  no sale yet → ours. Shown on the operation, its progress panel, the quantities and trips screens and the live board.
+- **Discharge reports** (`discharge_reports`, `RecordDischargeReport`, `VoidDischargeReport`): the port's own
+  cumulative count — agent, stevedore, surveyor (confidence *surveyor*), terminal, master (confidence *imported*) —
+  entered in port time, stored in UTC, per ship once an operation carries several, never decreasing against an earlier
+  report or exceeding a later one, never in the future; a wrong one is voided with a reason and stays on record.
+- **Progress reads the reports when there are any**, whoever trucks the cargo: discharged = each ship's latest
+  cumulative added up; last 24 h = now minus the figure standing 24 h ago; average = growth across the reporting
+  window; ETA and "below the required rate" follow (the latter now asks for any discharge, not for trips). Without
+  reports the port weighbridge stays the measure. `OperationProgress` says which (`dischargedSource`).
+- Unchanged on purpose: reconciliation and invoicing already end at the discharge draft survey or tally when there
+  are no trucks; "delivered to site" and transit loss count only our trucks, which is what they mean.

@@ -3,7 +3,27 @@
 declare(strict_types=1);
 
 return [
+    'logistics' => [
+        'title' => 'Inland logistics',
+        'models' => [
+            'ours' => 'Our trucks',
+            'buyer' => 'Buyer collects at port',
+            'mixed' => 'Mixed: ours and the buyer\'s',
+        ],
+        'descriptions' => [
+            'ours' => 'We truck the cargo from the port to the buyer: trips, transit loss and inland cost are ours.',
+            'buyer' => 'The sale is delivered at the port and the buyer collects with their own trucks. Our chain ends at the discharge outturn; the discharge is followed through the port\'s discharge reports.',
+            'mixed' => 'Some of the cargo is delivered at the port to buyers who collect it themselves, some is trucked by us. Trips cover our share only; the discharge is followed through the port\'s discharge reports.',
+        ],
+        'trips_note' => 'The buyer collects this cargo with their own trucks, so no trips of ours are expected here. Record the discharge through the port\'s discharge reports on the Quantities tab.',
+        'trips_note_mixed' => 'Part of this cargo is collected by its buyers with their own trucks. Trips here cover only the share we truck ourselves; the whole discharge is followed through the port\'s discharge reports.',
+    ],
     'progress' => [
+        'source' => [
+            'weighbridge' => 'Discharged (port weighbridge)',
+            'discharge_report' => 'Discharged (port discharge reports)',
+            'none' => 'Discharged',
+        ],
         'title' => 'Operation progress',
         'discharged' => 'Discharged (port weighbridge)',
         'of_reference' => 'of :reference BL · :remaining remaining',

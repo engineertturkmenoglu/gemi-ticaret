@@ -8,6 +8,7 @@ use App\Domain\Contract\DTOs\ContractData;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\ContractType;
 use App\Domain\Contract\Enums\Incoterm;
+use App\Domain\Contract\Enums\InlandLogistics;
 use App\Domain\Contract\Enums\LaytimeBasis;
 use App\Domain\Contract\Enums\PriceBasis;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
@@ -54,6 +55,7 @@ final class ContractRequest extends FormRequest
             'commodity' => ['nullable', 'ulid', $this->visible(Commodity::class)],
             'contract_date' => ['nullable', 'date_format:Y-m-d'],
             'incoterm' => ['nullable', Rule::enum(Incoterm::class)],
+            'inland_logistics' => ['nullable', Rule::enum(InlandLogistics::class)],
             'load_port' => ['nullable', 'ulid', $this->visible(Port::class)],
             'discharge_port' => ['nullable', 'ulid', $this->visible(Port::class)],
             'laycan_start' => ['nullable', 'date_format:Y-m-d'],
@@ -138,6 +140,7 @@ final class ContractRequest extends FormRequest
             demurrageCurrency: $this->filled('demurrage_currency') ? strtoupper((string) $this->input('demurrage_currency')) : null,
             claimTimeBarDays: $int('claim_time_bar_days'),
             notes: $string('notes'),
+            inlandLogistics: InlandLogistics::tryFrom((string) $this->input('inland_logistics')),
         );
     }
 }

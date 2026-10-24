@@ -278,6 +278,10 @@
                 {{-- Trucks --}}
                 <div class="bg-white px-5 py-5 sm:px-6">
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ __('live.card.trucks') }}</p>
+                    @if (! $progress->logistics->hasOurTrucks())
+                        <p class="mt-3 rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-600 ring-1 ring-inset ring-slate-200">{{ $progress->logistics->label() }}</p>
+                        <p class="mt-2 text-xs text-slate-500">{{ $progress->logistics->description() }}</p>
+                    @else
                     <div class="mt-3 grid grid-cols-2 gap-3">
                         <div class="rounded-xl bg-violet-50 px-3 py-2.5 ring-1 ring-inset ring-violet-100">
                             <p class="text-xl font-semibold tabular-nums text-violet-700">{{ number_format($progress->legs) }}</p>
@@ -292,6 +296,7 @@
                         {{ __('live.card.vehicles', ['count' => $progress->activeVehicles24Hours]) }}
                         @if ($progress->averagePayload) · {{ __('live.card.payload', ['quantity' => $quantities->format($progress->averagePayload, scale: 1)]) }} @endif
                     </p>
+                    @endif
                 </div>
 
                 {{-- Exceptions and the ship's last sighting --}}

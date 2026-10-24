@@ -20,15 +20,21 @@
 
     <div class="grid gap-4 lg:grid-cols-2">
         @foreach ($kinds as $kind)
-            @php($figures = $byKind[$kind->value])
-            @php($port = $operation->portFor($kind->side()))
+            @php
+                $figures = $byKind[$kind->value];
+            @endphp
+            @php
+                $port = $operation->portFor($kind->side());
+            @endphp
             <x-card :title="$kind->label()" :description="$port->name.' · '.$port->timezone">
                 @if ($figures->isEmpty())
                     <p class="text-sm text-slate-500" data-empty-kind="{{ $kind->value }}">{{ __('quantities.none') }}</p>
                 @else
                     <ul class="divide-y divide-slate-100">
                         @foreach ($figures as $figure)
-                            @php($current = $figure->superseded_at === null)
+                            @php
+                                $current = $figure->superseded_at === null;
+                            @endphp
                             <li class="py-2 text-sm" x-data="{ correcting: false }" data-figure="{{ $kind->value }}" data-current="{{ $current ? '1' : '0' }}">
                                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                                     <p @class(['font-semibold text-slate-900', 'line-through text-slate-400' => ! $current])>
@@ -85,6 +91,98 @@
             </x-card>
         @endforeach
     </div>
+
+    {{-- The port's own count of what has come off the ship: the measure of the discharge whoever trucks the cargo. --}}
+    <x-card :title="__('quantities.reports.title')" :description="__('quantities.reports.help')" id="discharge-reports" data-discharge-reports>
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+            <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200">{{ __('operations.logistics.title') }}: {{ $logistics->label() }}</span>
+            <span class="text-xs text-slate-500">{{ $logistics->description() }}</span>
+        </div>
+
+        @foreach (['report_cumulative', 'report_unit', 'report_reported_at', 'report_source', 'report_vessel', 'report_document', 'report_remarks', 'report_reason', 'report_report', 'reason'] as $key)
+            @error($key)<div role="alert" class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
+        @endforeach
+
+        @if ($reports->isEmpty())
+            <p class="text-sm text-slate-500">{{ __('quantities.reports.none') }}</p>
+        @else
+            @php
+                $zone = $operation->dischargePort->zone();
+                $standing = $reports->whereNull('voided_at')->sortBy('reported_at')->values();
+                $previous = [];
+                $delta = [];
+                foreach ($standing as $row) {
+                    $key = $row->operation_vessel_id ?? 0;
+                    $delta[$row->id] = isset($previous[$key]) ? $row->cumulative()->minus($previous[$key]->cumulative()) : null;
+                    $previous[$key] = $row;
+                }
+            @endphp
+            <div class="-mx-2 overflow-x-auto">
+                <table class="w-full min-w-[36rem] text-left text-sm">
+                    <thead class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <tr>
+                            <th class="px-2 py-2.5">{{ __('quantities.reports.columns.reported_at') }}</th>
+                            @if (count($vessels) > 1)<th class="px-2 py-2.5">{{ __('quantities.reports.fields.vessel') }}</th>@endif
+                            <th class="px-2 py-2.5 text-right">{{ __('quantities.reports.columns.cumulative') }}</th>
+                            <th class="px-2 py-2.5 text-right">{{ __('quantities.reports.columns.since_previous') }}</th>
+                            <th class="px-2 py-2.5">{{ __('quantities.reports.columns.source') }}</th>
+                            <th class="px-2 py-2.5"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($reports as $report)
+                            <tr @class(['opacity-50' => $report->voided_at !== null]) data-discharge-report>
+                                <td class="whitespace-nowrap px-2 py-2.5">{{ $report->reported_at->setTimezone($zone)->format('d.m.Y H:i') }}</td>
+                                @if (count($vessels) > 1)<td class="px-2 py-2.5">{{ $report->operationVessel?->vessel->name ?? '—' }}</td>@endif
+                                <td @class(['whitespace-nowrap px-2 py-2.5 text-right font-semibold tabular-nums', 'line-through' => $report->voided_at !== null])>{{ $quantities->format($report->cumulative(), scale: 3) }}</td>
+                                <td class="whitespace-nowrap px-2 py-2.5 text-right tabular-nums text-slate-600">{{ isset($delta[$report->id]) ? '+'.$quantities->format($delta[$report->id], scale: 3) : '—' }}</td>
+                                <td class="px-2 py-2.5">
+                                    {{ $report->source->label() }}
+                                    <span class="block text-xs text-slate-500">{{ $report->confidence->label() }}@if ($report->sourceDocument) · {{ $report->sourceDocument->title }}@endif @if ($report->remarks) · {{ $report->remarks }}@endif</span>
+                                    @if ($report->voided_at)<span class="block text-xs text-red-700">{{ __('quantities.reports.voided', ['reason' => $report->void_reason]) }}</span>@endif
+                                </td>
+                                <td class="px-2 py-2.5 text-right">
+                                    @if ($report->voided_at === null)
+                                        @can('recordVesselFigure', [App\Models\MeasurementEvent::class, $operation])
+                                            <div x-data="{ open: false }">
+                                                <button type="button" class="whitespace-nowrap text-xs font-medium text-red-700 hover:underline" @click="open = !open">{{ __('quantities.reports.void') }}</button>
+                                                <form x-cloak x-show="open" method="POST" action="{{ route('discharge-reports.void', $report) }}" class="mt-2 flex gap-2">
+                                                    @csrf
+                                                    <input name="reason" required minlength="5" placeholder="{{ __('quantities.reports.void_reason') }}" class="{{ $field }} mt-0 min-w-48">
+                                                    <x-button variant="danger">{{ __('quantities.reports.void') }}</x-button>
+                                                </form>
+                                            </div>
+                                        @endcan
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+
+        @can('recordVesselFigure', [App\Models\MeasurementEvent::class, $operation])
+            <form method="POST" action="{{ route('operations.discharge-reports.store', $operation) }}" class="mt-5 space-y-3 border-t border-slate-100 pt-5">
+                @csrf
+                <p class="text-sm font-semibold text-slate-900">{{ __('quantities.reports.record') }}</p>
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    @if (count($vessels) > 1)
+                        <x-select name="report_vessel" :label="__('quantities.reports.fields.vessel')" :options="$vessels" :selected="old('report_vessel')" :placeholder="''" required />
+                    @endif
+                    <x-input name="report_reported_at" type="datetime-local" :label="__('quantities.reports.fields.reported_at')" :value="old('report_reported_at')" required />
+                    <div class="grid grid-cols-[1fr_8.5rem] gap-2">
+                        <x-input name="report_cumulative" inputmode="decimal" :label="__('quantities.reports.fields.cumulative')" :value="old('report_cumulative')" required />
+                        <x-select name="report_unit" :label="__('quantities.reports.fields.unit')" :options="$reportUnits" :selected="old('report_unit', $defaultUnit)" />
+                    </div>
+                    <x-select name="report_source" :label="__('quantities.reports.fields.source')" :options="$reportSources" :selected="old('report_source', 'agent')" />
+                    <x-select name="report_document" :label="__('quantities.reports.fields.document')" :options="$documents" :placeholder="__('ui.none')" />
+                </div>
+                <x-input name="report_remarks" :label="__('quantities.reports.fields.remarks')" :value="old('report_remarks')" optional />
+                <x-button class="w-full sm:w-auto">{{ __('quantities.reports.submit') }}</x-button>
+            </form>
+        @endcan
+    </x-card>
 
     @can('recordVesselFigure', [App\Models\MeasurementEvent::class, $operation])
         <x-card :title="__('quantities.record')" :description="__('quantities.record_help')">

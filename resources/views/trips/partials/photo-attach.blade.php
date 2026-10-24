@@ -1,5 +1,7 @@
 {{-- Attaching a ticket photo to one measurement. --}}
-@php($attachLabel = $measurement->point->value === 'weighbridge_port' ? __('trips.port') : __('trips.destination'))
+@php
+    $attachLabel = $measurement->point->value === 'weighbridge_port' ? __('trips.port') : __('trips.destination');
+@endphp
 @can('capture', [App\Models\TransportLeg::class, $operation])
     <form method="POST" action="{{ route('measurements.photos.store', $measurement) }}" enctype="multipart/form-data" class="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end">
         @csrf

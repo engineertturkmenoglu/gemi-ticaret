@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 return [
+    'inland_logistics' => [
+        'ours' => 'Ours — we truck it to the buyer',
+        'buyer' => 'The buyer\'s — collected at the port',
+        'follow_incoterm' => 'Follow the Incoterm',
+        'from_incoterm' => 'from the Incoterm (:incoterm)',
+    ],
     'title' => 'Contracts',
     'subtitle' => 'Structured commercial and chartering terms. Attach the signed original as a document; the terms here drive laytime, demurrage and invoicing.',
     'new' => 'New contract',
@@ -28,6 +34,7 @@ return [
         'laytime' => 'Laytime & demurrage',
     ],
     'fields' => [
+        'inland_logistics' => 'Inland logistics',
         'contract_type' => 'Type',
         'reference' => 'Contract number',
         'status' => 'Status',
@@ -60,6 +67,7 @@ return [
         'operation' => 'Operation',
     ],
     'hints' => [
+        'inland_logistics' => 'Sales only: who trucks the cargo from the discharge port. Left empty, the Incoterm decides — FOB, CFR, CIF and the like leave it to the buyer; DAP, DDP and the like make it ours.',
         'unit_price' => 'For a charter party this is the freight rate; it values deadfreight.',
         'laytime_allowed_hours' => 'Fixed allowance. Leave empty to use cargo quantity ÷ discharge rate per day.',
         'price_formula' => 'E.g. "API2 monthly average of BL month + USD 2.50/t". Recorded as written; final pricing is applied at invoicing.',

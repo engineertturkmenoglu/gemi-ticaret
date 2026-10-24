@@ -33,7 +33,7 @@ class DatabaseSeeder extends Seeder
             AnomalyDetectionTrigger::paused(fn () => $this->call(DemoIntegrationsSeeder::class));
             Artisan::call('cargoflow:detect-anomalies');
             // More ships on the move for the live board — before the readings, which are fingerprinted on the portfolio.
-            $this->call(DemoLiveFleetSeeder::class);
+            $this->call([DemoLiveFleetSeeder::class, DemoBuyerLogisticsSeeder::class]);
             // Last of all: the seeded AI readings are stored against the fingerprint of the facts as they
             // finally stand, so the screens show them instead of treating them as stale.
             $this->call(DemoIntelligenceSeeder::class);

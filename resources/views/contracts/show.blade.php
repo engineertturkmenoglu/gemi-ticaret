@@ -6,6 +6,9 @@
         __('contracts.fields.commodity') => $contract->commodity?->name,
         __('contracts.fields.contract_date') => $contract->contract_date?->isoFormat('D MMM YYYY'),
         __('contracts.fields.incoterm') => $contract->incoterm?->value,
+        __('contracts.fields.inland_logistics') => $contract->effectiveInlandLogistics() !== null
+            ? $contract->effectiveInlandLogistics()->label().($contract->inlandLogisticsStated() ? '' : ' · '.__('contracts.inland_logistics.from_incoterm', ['incoterm' => $contract->incoterm?->value ?? '—']))
+            : null,
         __('contracts.fields.load_port') => $contract->loadPort?->label(),
         __('contracts.fields.discharge_port') => $contract->dischargePort?->label(),
         __('contracts.fields.laycan_start').' – '.__('contracts.fields.laycan_end') => $contract->laycan_start ? $contract->laycan_start->isoFormat('D MMM').' – '.$contract->laycan_end?->isoFormat('D MMM YYYY') : null,

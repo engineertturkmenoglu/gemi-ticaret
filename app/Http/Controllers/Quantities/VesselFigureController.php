@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Quantities;
 
 use App\Domain\Counterparty\Enums\CounterpartyType;
 use App\Domain\Measurement\Enums\UnitOfMeasure;
+use App\Domain\Operation\Enums\DischargeReportSource;
+use App\Domain\Operation\Services\OperationLogistics;
 use App\Domain\Operation\Services\OperationVesselRegistry;
 use App\Domain\Reconciliation\Actions\RecordVesselFigure;
 use App\Domain\Reconciliation\Enums\MeasurementPoint;
@@ -14,6 +16,7 @@ use App\Domain\Reconciliation\Exceptions\InvalidVesselFigure;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Quantities\VesselFigureRequest;
 use App\Models\Counterparty;
+use App\Models\DischargeReport;
 use App\Models\MeasurementEvent;
 use App\Models\Operation;
 use App\Models\User;
@@ -23,7 +26,7 @@ use Illuminate\Support\Facades\Gate;
 
 final class VesselFigureController extends Controller
 {
-    public function index(Operation $operation, OperationVesselRegistry $vessels): View
+    public function index(Operation $operation, OperationVesselRegistry $vessels, OperationLogistics $logistics): View
     {
         Gate::authorize('viewVesselFigures', [MeasurementEvent::class, $operation]);
         $operation->loadMissing(['commodity', 'loadPort', 'dischargePort', 'vessel']);
@@ -50,6 +53,13 @@ final class VesselFigureController extends Controller
             'documents' => $operation->documents()->latest('id')->limit(100)->pluck('title', 'ulid')->all(),
             // Each ship's papers are her own: a figure names the vessel once an operation carries several.
             'vessels' => $vessels->options($operation),
+            // The port's discharge reports, newest first, with what each added since the one before it.
+            'reports' => DischargeReport::query()->where('operation_id', $operation->id)
+                ->with(['recordedBy:id,name', 'sourceDocument:id,ulid,title', 'operationVessel.vessel:id,name'])
+                ->orderByDesc('reported_at')->orderByDesc('id')->limit(200)->get(),
+            'reportSources' => DischargeReportSource::options(),
+            'reportUnits' => UnitOfMeasure::options($operation->commodity->primary_measure->dimension()),
+            'logistics' => $logistics->for($operation),
         ]);
     }
 

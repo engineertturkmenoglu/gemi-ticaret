@@ -27,7 +27,7 @@ Members); it has no account until somebody accepts it.
 
 ## What is in the data
 
-Nine operations: two under way, one planned, and a year of finished voyages behind them. The finished ones were
+Fourteen operations: those under way, the ones coming up, and a year of finished voyages behind them. The finished ones were
 recorded on the days they happened, so their status changes, invoices and audit entries carry those dates and the
 home page's twelve months, the vessel records and "detected → recovered" all have a history to show.
 
@@ -79,6 +79,14 @@ existing demo database with `php artisan db:seed --class=DemoLiveFleetSeeder` an
 
 Each has its purchase and sale (and a voyage charter where Atlas fixed the ship), its signed copies, an AIS sighting
 from a few minutes to two hours old, and — where she has loaded — her bill of lading and load port survey.
+
+**Buyer's logistics: MV Euxine Venture — OP-2026-0014, discharging.** 33,000 t of Russian steam coal bought FOB
+Novorossiysk from Azov Black Sea Commodities, carried on a Supramax chartered from Aurora Maritime (CP-EUXINE-2026-10)
+and sold CFR Iskenderun to Hatay Enerji, a power plant that trucks the coal away with its own haulier. The sale leaves
+inland logistics to the Incoterm, so the operation counts as the buyer's logistics and has no trips at all: its
+progress comes from the port's discharge reports — the agent's every six hours, a surveyor's tally with its PDF, and a
+stevedore figure that counted hold 3 twice and was withdrawn with that reason. About 62 % ashore after two days, around
+10 kt a day, finishing in a little over a day, still inside laytime.
 
 **The year before** — finished, reconciled, invoiced and paid:
 

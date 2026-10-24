@@ -3,6 +3,48 @@
 declare(strict_types=1);
 
 return [
+    'reports' => [
+        'title' => 'Discharge reports',
+        'help' => 'The port\'s own cumulative count of what has come off the ship — the agent\'s or stevedore\'s shift report, the surveyor\'s tally, the terminal or the master. When there are any, they measure the discharge progress, rate and estimated completion, whoever trucks the cargo away.',
+        'none' => 'No discharge report recorded yet.',
+        'record' => 'Record a discharge report',
+        'submit' => 'Record report',
+        'void' => 'Void',
+        'void_reason' => 'Why is this report wrong?',
+        'voided' => 'Voided: :reason',
+        'fields' => [
+            'reported_at' => 'Reported at (port time)',
+            'cumulative' => 'Cumulative discharged',
+            'unit' => 'Unit',
+            'source' => 'Reported by',
+            'document' => 'Source document',
+            'remarks' => 'Remarks',
+            'vessel' => 'Vessel',
+        ],
+        'columns' => [
+            'reported_at' => 'Reported',
+            'cumulative' => 'Cumulative',
+            'since_previous' => 'Since previous',
+            'source' => 'Source',
+        ],
+        'sources' => [
+            'agent' => 'Port agent',
+            'stevedore' => 'Stevedore',
+            'surveyor' => 'Surveyor',
+            'terminal' => 'Terminal',
+            'master' => 'Master',
+        ],
+        'errors' => [
+            'future' => 'A discharge report cannot be dated in the future.',
+            'below_previous' => 'The cumulative figure cannot be lower than an earlier report for this ship.',
+            'above_next' => 'The cumulative figure cannot be higher than a later report for this ship.',
+            'already_voided' => 'This report has already been voided.',
+        ],
+        'flash' => [
+            'recorded' => 'Discharge report recorded.',
+            'voided' => 'Discharge report voided.',
+        ],
+    ],
     'title' => 'Vessel quantities',
     'open' => 'Quantities',
     'subtitle' => ':commodity · :load → :discharge. Bill of lading, draft surveys and ship\'s figures that the reconciliation compares.',

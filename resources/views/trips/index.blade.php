@@ -8,6 +8,13 @@
 <x-layouts.app :title="__('trips.title').' · '.$operation->reference">
     <x-operation-nav :operation="$operation" current="trips" />
 
+    @if ($logistics !== App\Domain\Operation\Enums\LogisticsModel::Ours)
+        <div class="flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3" data-logistics-note="{{ $logistics->value }}">
+            <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700" aria-hidden="true">i</span>
+            <p class="text-sm text-sky-900"><span class="font-semibold">{{ $logistics->label() }}.</span> {{ $logistics === App\Domain\Operation\Enums\LogisticsModel::Buyer ? __('operations.logistics.trips_note') : __('operations.logistics.trips_note_mixed') }}</p>
+        </div>
+    @endif
+
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <p class="max-w-xl text-sm text-slate-600">{{ __('trips.subtitle') }}</p>
         @can('capture', [App\Models\TransportLeg::class, $operation])
@@ -43,7 +50,7 @@
     </form>
 
     @if ($chain->hasSeveralVessels() || $chain->hasUnassigned())
-        @include('operations.partials.vessels', ['chain' => $chain, 'vesselOptions' => [], 'positions' => [], 'fleet' => []])
+        @include('operations.partials.vessels', ['chain' => $chain, 'vesselOptions' => [], 'positions' => [], 'fleet' => [], 'logistics' => $logistics])
     @endif
 
     @error('photo')

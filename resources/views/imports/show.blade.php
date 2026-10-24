@@ -47,7 +47,9 @@
                 @csrf
                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($fields as $f)
-                        @php($current = old('mapping.'.$f->value, $mapping[$f->value] ?? ''))
+                        @php
+                            $current = old('mapping.'.$f->value, $mapping[$f->value] ?? '');
+                        @endphp
                         <div>
                             <label for="map-{{ $f->value }}" class="block text-sm font-medium text-slate-700">{{ $f->label() }} @if ($f->isRequired())<span class="font-normal text-red-700">({{ __('imports.required') }})</span>@endif</label>
                             <select id="map-{{ $f->value }}" name="mapping[{{ $f->value }}]" class="{{ $field }}">

@@ -186,6 +186,7 @@ on any third party.
 | 11.3 | Live board: every ship under way with contracts, lifecycle, progress, laytime, latest events and a fleet map of ships in port and at sea; five more ships in the demo fleet | ✅ |
 | 11.4 | Production image and single-host compose, nightly database + document backup, CI on every push | ✅ |
 | 11.5 | A welcome page for visitors and a split brand/form layout for every guest screen | ✅ |
+| 11.6 | Who trucks the cargo: inland logistics on the sale (stated or from the Incoterm), the operation's logistics model (ours / buyer / mixed), the port's discharge reports as the measure of the discharge, screens that say whose logistics it is | ✅ |
 
 ## Later (moat)
 Anonymized cross-tenant benchmarking (aggregate only) · tamper-evident audit anchoring

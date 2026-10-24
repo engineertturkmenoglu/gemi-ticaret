@@ -62,7 +62,7 @@
         <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
     @enderror
 
-    @include('operations.partials.vessels', ['chain' => $chain, 'vesselOptions' => $vesselOptions])
+    @include('operations.partials.vessels', ['chain' => $chain, 'vesselOptions' => $vesselOptions, 'logistics' => $progress->logistics])
 
     @can('transition', $operation)
         @if ($transitions !== [])
@@ -125,6 +125,10 @@
                 <div><dt class="text-slate-500">{{ __('operations.fields.vessel') }}</dt><dd class="font-medium text-slate-800">
                     @if ($operation->vessel)@can('view', $operation->vessel)<a class="text-brand-600 hover:underline" href="{{ route('vessels.show', $operation->vessel) }}">{{ $operation->vessel->name }}</a>@else{{ $operation->vessel->name }}@endcan @else — @endif
                     @if ($chain->hasSeveralVessels())<span class="block text-xs font-normal text-slate-500">{{ __('operations.vessels.lead_of', ['count' => count($chain->links)]) }}</span>@endif
+                </dd></div>
+                <div class="sm:col-span-2"><dt class="text-slate-500">{{ __('operations.logistics.title') }}</dt><dd class="font-medium text-slate-800">
+                    {{ $progress->logistics->label() }}
+                    <span class="block text-xs font-normal text-slate-500">{{ $progress->logistics->description() }}</span>
                 </dd></div>
             </dl>
         </x-card>

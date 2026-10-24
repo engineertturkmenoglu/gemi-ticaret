@@ -45,7 +45,9 @@
         @else
             <ul class="space-y-2">
                 @foreach ($inTransit as $leg)
-                    @php($out = $leg->measurements->first())
+                    @php
+                        $out = $leg->measurements->first();
+                    @endphp
                     <li x-data="{ open: false }" class="rounded-lg border border-slate-200">
                         <button type="button" class="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left" @click="open = !open" :aria-expanded="open.toString()">
                             <span><span class="font-mono font-semibold">{{ $leg->vehicle_display }}</span> <span class="text-sm text-slate-500">#{{ $leg->sequence }}</span></span>

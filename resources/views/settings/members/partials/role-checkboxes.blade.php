@@ -3,7 +3,9 @@
 @enderror
 <ul class="grid gap-1 md:grid-cols-2">
     @foreach ($roles as $role)
-        @php($canGrant = in_array($role->ulid, $grantable, true))
+        @php
+            $canGrant = in_array($role->ulid, $grantable, true);
+        @endphp
         <li>
             <label @class([
                 'flex min-h-11 items-start gap-3 rounded-lg px-2 py-2 text-sm',

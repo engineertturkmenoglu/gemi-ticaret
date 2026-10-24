@@ -43,6 +43,7 @@ use App\Models\Cost;
 use App\Models\Counterparty;
 use App\Models\CounterpartyContact;
 use App\Models\CurrencyRate;
+use App\Models\DischargeReport;
 use App\Models\Document;
 use App\Models\Driver;
 use App\Models\ErpExport;
@@ -169,6 +170,7 @@ class AppServiceProvider extends ServiceProvider
             'tolerance_profile' => ToleranceProfile::class,
             'operation' => Operation::class,
             'operation_vessel' => OperationVessel::class,
+            'discharge_report' => DischargeReport::class,
             'document' => Document::class,
             'contract' => Contract::class,
             'sof_event' => SofEvent::class,

@@ -24,6 +24,9 @@ return [
         'forgot' => 'Forgot your password?',
         'no_account' => 'New to CargoFlow?',
         'register_link' => 'Create a company account',
+        'demo_title' => 'Demo account',
+        'demo_hint' => 'Owner of a sample trading company with voyages, contracts, laytime and finance data.',
+        'demo_fill' => 'Fill in',
     ],
     'register' => [
         'title' => 'Create your company account',

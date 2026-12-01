@@ -24,6 +24,9 @@ return [
         'forgot' => 'Parolanızı mı unuttunuz?',
         'no_account' => 'CargoFlow\'da yeni misiniz?',
         'register_link' => 'Şirket hesabı oluşturun',
+        'demo_title' => 'Demo hesap',
+        'demo_hint' => 'Seferler, sözleşmeler, laytime ve finans verileriyle dolu örnek ticaret şirketinin sahibi.',
+        'demo_fill' => 'Bilgileri doldur',
     ],
     'register' => [
         'title' => 'Şirket hesabınızı oluşturun',

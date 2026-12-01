@@ -18,6 +18,11 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+     * Public demo: show the seeded demo account on the sign-in page.
+     */
+    'demo_login' => (bool) env('APP_DEMO_LOGIN', false),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

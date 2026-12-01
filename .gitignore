@@ -26,3 +26,7 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /storage/phpstan
+
+.claude/settings.local.json
+.phpunit.result.cache
+.DS_Store
